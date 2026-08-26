@@ -3,9 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\HomeController;
 
-// When someone visits the main URL, send them to the login page
+// Main URL
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -14,14 +13,30 @@ Route::get('/', function () {
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 
-// Routes that require login
+// Authenticated routes
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // Admin Dashboard
+    Route::get('/admin/dashboard', function () {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Unauthorized access.');
+        }
 
+        return view('admin.dashboard');
+    })->name('admin.dashboard');
+
+    // Employee Dashboard
+    Route::get('/employee/dashboard', function () {
+        if (auth()->user()->role !== 'employee') {
+            abort(403, 'Unauthorized access.');
+        }
+
+        return view('employee.dashboard');
+    })->name('employee.dashboard');
+
+    // Categories
     Route::resource('categories', CategoryController::class);
+
 });
 
 // Logout

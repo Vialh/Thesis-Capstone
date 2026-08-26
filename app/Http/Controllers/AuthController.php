@@ -22,7 +22,21 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            // Check if the account is archived
+            if (Auth::user()->status !== 'active') {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'username' => 'This account has been archived.',
+                ])->onlyInput('username');
+            }
+
+            // Redirect based on the user's role
+            if (Auth::user()->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->route('employee.dashboard');
         }
 
         return back()->withErrors([
