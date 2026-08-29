@@ -6,7 +6,7 @@
 
     <title>Admin Dashboard - Camayo Magic Touch</title>
 
-    <!-- Chart.js -->
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -38,6 +38,7 @@
         }
 
         .logo {
+            
             height: 95px;
             background: #10223c;
             display: flex;

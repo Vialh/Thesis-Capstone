@@ -213,7 +213,7 @@
                 <input
                     type="text"
                     name="username"
-                    placeholder="USERNAME"
+                    placeholder="EMAIL OR USERNAME"
                     value="{{ old('username') }}"
                     required
                 >
