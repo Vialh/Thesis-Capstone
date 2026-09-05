@@ -20,8 +20,13 @@
         .content { margin-left: 235px; min-height: 100vh; padding: 28px 32px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
         .page-title { font-size: 34px; font-weight: 700; margin: 0; }
-        .admin { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .admin { position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
         .admin-avatar { width: 34px; height: 34px; background: #e7ebf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8792a3; font-size: 18px; }
+        .admin-menu { display: none; position: absolute; top: calc(100% + 10px); right: 0; min-width: 140px; padding: 8px; background: white; border: 1px solid #e0e5ed; border-radius: 9px; box-shadow: 0 8px 20px rgba(23, 32, 51, 0.12); z-index: 110; }
+        .admin.open .admin-menu { display: block; }
+        .admin-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: #172033; font: inherit; text-align: left; cursor: pointer; }
+        .admin-menu button:hover { background: #f1f4f9; }
+        .admin-menu form { margin: 0; }
         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
         .search { display: flex; gap: 8px; flex: 1; max-width: 420px; }
@@ -53,20 +58,29 @@
     <aside class="sidebar">
         <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-            <a href="{{ route('categories.index') }}"><span class="nav-icon">▣</span><span class="nav-text">Products</span></a>
-            <a href="#"><span class="nav-icon">▤</span><span class="nav-text">Reports</span></a>
-            <a href="#"><span class="nav-icon">▥</span><span class="nav-text">Sales</span></a>
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
+            <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Product</span></a>
+            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon">▤</span><span class="nav-text">Report</span></a>
+            <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon">▥</span><span class="nav-text">Sale</span></a>
             <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
             <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
         </nav>
-        <div class="logout"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">⇥ &nbsp; <span class="nav-text">Logout</span></button></form></div>
     </aside>
     <main class="content">
-        <header class="topbar"><h1 class="page-title">@yield('heading')</h1><div class="admin"><div class="admin-avatar">♟</div><span>{{ auth()->user()->name }}</span><span>⌄</span></div></header>
+        <header class="topbar"><h1 class="page-title">@yield('heading')</h1><div class="admin"><div class="admin-avatar">♟</div><span>{{ auth()->user()->name }}</span><span>⌄</span><div class="admin-menu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div></div></header>
         @if (session('success')) <div class="flash">{{ session('success') }}</div> @endif
         @if ($errors->any()) <div class="errors"><strong>Please correct the following:</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
         @yield('content')
     </main>
+    <script>
+        const adminMenuToggle = document.querySelector('.admin');
+        const setAdminMenuState = (isOpen) => adminMenuToggle.classList.toggle('open', isOpen);
+        adminMenuToggle.addEventListener('click', (event) => {
+            if (!event.target.closest('button')) setAdminMenuState(!adminMenuToggle.classList.contains('open'));
+        });
+        document.addEventListener('click', (event) => {
+            if (!adminMenuToggle.contains(event.target)) setAdminMenuState(false);
+        });
+    </script>
 </body>
 </html>

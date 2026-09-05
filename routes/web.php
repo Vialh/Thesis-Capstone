@@ -4,10 +4,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\DashboardController;
 
 // Main URL
 Route::get('/', function () {
-    return redirect()->route('login');
+    return view('welcome');
 });
 
 // Login
@@ -17,23 +18,27 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 // Authenticated routes
 Route::middleware('auth')->group(function () {
 
-    // Admin Dashboard
-    Route::get('/admin/dashboard', function () {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Unauthorized access.');
-        }
+    // Dashboard (for both Admin and Employee)
+    Route::get('/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
 
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+    // Admin Dashboard (legacy route)
+    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard.legacy');
 
-    // Employee Dashboard
-    Route::get('/employee/dashboard', function () {
-        if (auth()->user()->role !== 'employee') {
-            abort(403, 'Unauthorized access.');
-        }
+    // Employee Dashboard (legacy route)
+    Route::get('/employee/dashboard', [DashboardController::class, 'employee'])->name('employee.dashboard');
 
-        return view('employee.dashboard');
-    })->name('employee.dashboard');
+    // UI screens
+    Route::get('/products', function () {
+        return view('products.index');
+    })->name('products.index');
+
+    Route::get('/reports', function () {
+        return view('reports.index');
+    })->name('reports.index');
+
+    Route::get('/sales', function () {
+        return view('sales.index');
+    })->name('sales.index');
 
     // Categories
     Route::resource('categories', CategoryController::class);

@@ -167,10 +167,12 @@
         }
 
         .admin {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 10px;
             font-size: 14px;
+            cursor: pointer;
         }
 
         .admin-avatar {
@@ -183,6 +185,45 @@
             justify-content: center;
             color: #8792a3;
             font-size: 18px;
+        }
+
+        .admin-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 140px;
+            padding: 8px;
+            background: white;
+            border: 1px solid #e0e5ed;
+            border-radius: 9px;
+            box-shadow: 0 8px 20px rgba(23, 32, 51, 0.12);
+            z-index: 110;
+        }
+
+        .admin.open .admin-menu {
+            display: block;
+        }
+
+        .admin-menu button {
+            display: block;
+            width: 100%;
+            padding: 10px 12px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: #172033;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .admin-menu button:hover {
+            background: #f1f4f9;
+        }
+
+        .admin-menu form {
+            margin: 0;
         }
 
         /* ================= STAT CARDS ================= */
@@ -519,41 +560,22 @@
                 <span class="nav-text">Dashboard</span>
             </a>
 
-            <a href="/categories">
+            <a href="{{ route('products.index') }}">
                 <span class="nav-icon">▣</span>
-                <span class="nav-text">Products</span>
+                <span class="nav-text">Product</span>
             </a>
 
-            <a href="#">
+            <a href="{{ route('reports.index') }}">
                 <span class="nav-icon">▤</span>
-                <span class="nav-text">Reports</span>
+                <span class="nav-text">Report</span>
             </a>
 
-            <a href="#">
+            <a href="{{ route('sales.index') }}">
                 <span class="nav-icon">▥</span>
-                <span class="nav-text">Sales</span>
+                <span class="nav-text">Sale</span>
             </a>
 
         </nav>
-
-        <div class="logout">
-
-            @auth
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <button type="submit">
-                        ⇥ &nbsp;
-                        <span class="nav-text">Logout</span>
-                    </button>
-                </form>
-            @else
-                <a href="/login" style="color:white; text-decoration:none;">
-                    ⇥ &nbsp; Login
-                </a>
-            @endauth
-
-        </div>
 
     </aside>
 
@@ -577,7 +599,7 @@
                     <input type="text" placeholder="Search...">
                 </div>
 
-                <div class="admin">
+                <div class="admin" id="adminMenuToggle" tabindex="0" role="button" aria-expanded="false" aria-controls="adminMenu">
 
                     <div class="admin-avatar">
                         👤
@@ -588,6 +610,13 @@
                     </span>
 
                     <span>⌄</span>
+
+                    <div class="admin-menu" id="adminMenu">
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit">Logout</button>
+                        </form>
+                    </div>
 
                 </div>
 
@@ -603,15 +632,15 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Products
+                    Total Product
                 </div>
 
                 <div class="stat-value">
-                    152
+                    {{ $productCount ?? '' }}
                 </div>
 
                 <div class="stat-change positive">
-                    ↑ 12% <span style="color:#596273;">from last month</span>
+                    {{ $productCount > 0 ? 'Available' : '' }}
                 </div>
 
                 <div class="stat-icon blue-icon">
@@ -628,11 +657,11 @@
                 </div>
 
                 <div class="stat-value">
-                    18
+                    {{ $lowStockCount ?? '' }}
                 </div>
 
                 <div class="stat-change negative">
-                    ↓ 5% <span style="color:#596273;">from last month</span>
+                    {{ $lowStockCount > 0 ? 'Needs restock' : '' }}
                 </div>
 
                 <div class="stat-icon red-icon">
@@ -645,15 +674,15 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Sales (This Month)
+                    Total Sale (This Month)
                 </div>
 
                 <div class="stat-value">
-                    ₱ 78,450.00
+                    {{ $totalSalesThisMonth > 0 ? '₱ ' . number_format($totalSalesThisMonth, 2) : '' }}
                 </div>
 
                 <div class="stat-change positive">
-                    ↑ 18% <span style="color:#596273;">from last month</span>
+                    {{ $totalSalesThisMonth > 0 ? 'Updated' : '' }}
                 </div>
 
                 <div class="stat-icon green-icon">
@@ -670,11 +699,11 @@
                 </div>
 
                 <div class="stat-value">
-                    64
+                    {{ $totalOrdersThisMonth ?? '' }}
                 </div>
 
                 <div class="stat-change positive">
-                    ↑ 8% <span style="color:#596273;">from last month</span>
+                    {{ $totalOrdersThisMonth > 0 ? 'Updated' : '' }}
                 </div>
 
                 <div class="stat-icon purple-icon">
@@ -697,7 +726,7 @@
                 <div class="chart-header">
 
                     <h2 class="chart-title">
-                        Sales Overview
+                        Sale Overview
                     </h2>
 
                     <select class="period-select">
@@ -769,19 +798,19 @@
                         <div class="legend-item">
                             <span class="legend-dot legend-green"></span>
                             <span>In Stock</span>
-                            <span class="legend-number">98 (64%)</span>
+                            <span class="legend-number"></span>
                         </div>
 
                         <div class="legend-item">
                             <span class="legend-dot legend-orange"></span>
                             <span>Low Stock</span>
-                            <span class="legend-number">18 (12%)</span>
+                            <span class="legend-number"></span>
                         </div>
 
                         <div class="legend-item">
                             <span class="legend-dot legend-red"></span>
                             <span>Out of Stock</span>
-                            <span class="legend-number">36 (24%)</span>
+                            <span class="legend-number"></span>
                         </div>
 
                     </div>
@@ -798,7 +827,7 @@
                 <div class="sales-header">
 
                     <h2 class="chart-title">
-                        Recent Sales
+                        Recent Sale
                     </h2>
 
                     <button class="view-all">
@@ -820,66 +849,6 @@
                     </thead>
 
                     <tbody>
-
-                        <tr>
-                            <td><strong>#INV-1001</strong></td>
-                            <td>Juan Dela Cruz</td>
-                            <td>May 25, 2026</td>
-                            <td>₱ 2,450.00</td>
-                            <td>
-                                <span class="status completed">
-                                    Completed
-                                </span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td><strong>#INV-1002</strong></td>
-                            <td>Maria Santos</td>
-                            <td>May 25, 2026</td>
-                            <td>₱ 1,150.00</td>
-                            <td>
-                                <span class="status completed">
-                                    Completed
-                                </span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td><strong>#INV-1003</strong></td>
-                            <td>Pedro Reyes</td>
-                            <td>May 24, 2026</td>
-                            <td>₱ 3,980.00</td>
-                            <td>
-                                <span class="status completed">
-                                    Completed
-                                </span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td><strong>#INV-1004</strong></td>
-                            <td>Ana Garcia</td>
-                            <td>May 24, 2026</td>
-                            <td>₱ 950.00</td>
-                            <td>
-                                <span class="status pending">
-                                    Pending
-                                </span>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td><strong>#INV-1005</strong></td>
-                            <td>Luis Mendoza</td>
-                            <td>May 23, 2026</td>
-                            <td>₱ 1,780.00</td>
-                            <td>
-                                <span class="status completed">
-                                    Completed
-                                </span>
-                            </td>
-                        </tr>
 
                     </tbody>
 
@@ -910,28 +879,12 @@
 
             data: {
 
-                labels: [
-                    'May 1',
-                    'May 6',
-                    'May 11',
-                    'May 16',
-                    'May 21',
-                    'May 26',
-                    'May 31'
-                ],
+                labels: [],
 
                 datasets: [{
                     label: 'Sales',
 
-                    data: [
-                        4000,
-                        5500,
-                        8800,
-                        11200,
-                        15000,
-                        7000,
-                        10500
-                    ],
+                    data: [],
 
                     borderWidth: 3,
 
@@ -1007,23 +960,11 @@
 
             data: {
 
-                labels: [
-                    'Ink Cartridge Black',
-                    'Bond Paper A4',
-                    'USB Flash Drive 32GB',
-                    'Keyboard Wired',
-                    'Mouse Wireless'
-                ],
+                labels: [],
 
                 datasets: [{
 
-                    data: [
-                        120,
-                        98,
-                        76,
-                        64,
-                        52
-                    ],
+                    data: [],
 
                     backgroundColor: '#2563eb',
 
@@ -1091,19 +1032,11 @@
 
             data: {
 
-                labels: [
-                    'In Stock',
-                    'Low Stock',
-                    'Out of Stock'
-                ],
+                labels: [],
 
                 datasets: [{
 
-                    data: [
-                        98,
-                        18,
-                        36
-                    ],
+                    data: [],
 
                     backgroundColor: [
                         '#3bb65d',
@@ -1138,6 +1071,40 @@
 
         });
 
+    </script>
+
+    <script>
+        const adminMenuToggle = document.getElementById('adminMenuToggle');
+
+        const setAdminMenuState = (isOpen) => {
+            adminMenuToggle.classList.toggle('open', isOpen);
+            adminMenuToggle.setAttribute('aria-expanded', String(isOpen));
+        };
+
+        adminMenuToggle.addEventListener('click', (event) => {
+            if (event.target.closest('button')) {
+                return;
+            }
+
+            setAdminMenuState(!adminMenuToggle.classList.contains('open'));
+        });
+
+        adminMenuToggle.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setAdminMenuState(!adminMenuToggle.classList.contains('open'));
+            }
+
+            if (event.key === 'Escape') {
+                setAdminMenuState(false);
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!adminMenuToggle.contains(event.target)) {
+                setAdminMenuState(false);
+            }
+        });
     </script>
 
 </body>
