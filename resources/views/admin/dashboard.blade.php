@@ -561,22 +561,22 @@
 
             <a href="{{ route('admin.dashboard') }}" class="active">
                 <span class="nav-icon">⌂</span>
-                <span class="nav-text">Dashboard</span>
+                <span class="nav-text">Home</span>
             </a>
 
             <a href="{{ route('products.index') }}">
-                <span class="nav-icon">▣</span>
-                <span class="nav-text">Product</span>
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">Products</span>
             </a>
 
             <a href="{{ route('reports.index') }}">
-                <span class="nav-icon">▤</span>
-                <span class="nav-text">Report</span>
+                <span class="nav-icon">▦</span>
+                <span class="nav-text">Reports</span>
             </a>
 
             <a href="{{ route('sales.index') }}">
-                <span class="nav-icon">▥</span>
-                <span class="nav-text">Sale</span>
+                <span class="nav-icon">₱</span>
+                <span class="nav-text">Sales</span>
             </a>
 
             @if(auth()->user()->role === 'admin')

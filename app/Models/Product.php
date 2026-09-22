@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Category;
 
 class Product extends Model
 {
@@ -13,6 +14,7 @@ class Product extends Model
         'price',
         'stock',
         'low_stock_threshold',
+        'category_id',
     ];
 
     protected $casts = [
@@ -25,4 +27,12 @@ class Product extends Model
     {
         return $this->hasMany(Sale::class);
     }
+    public function category()
+{
+    return $this->belongsTo(Category::class);
+}
+public function stockMovements()
+{
+    return $this->hasMany(StockMovement::class);
+}
 }

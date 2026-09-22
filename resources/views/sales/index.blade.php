@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales POS</title>
+    <title>Sales</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -58,10 +58,10 @@
     <aside class="sidebar">
         <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-            <a href="{{ route('products.index') }}"><span class="nav-icon">▣</span><span class="nav-text">Product</span></a>
-            <a href="{{ route('reports.index') }}"><span class="nav-icon">▤</span><span class="nav-text">Report</span></a>
-            <a href="{{ route('sales.index') }}" class="active"><span class="nav-icon">▥</span><span class="nav-text">Sale</span></a>
+            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}" class="active"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
                 <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
@@ -71,7 +71,7 @@
 
     <main class="content">
         <header class="topbar">
-            <h1 class="page-title">Sale POS</h1>
+            <h1 class="page-title">Sales</h1>
             <div class="admin">
                 <div class="admin-avatar">♟</div>
                 <span>{{ auth()->user()->name ?? 'Cashier' }}</span>

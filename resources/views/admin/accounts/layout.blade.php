@@ -58,10 +58,10 @@
     <aside class="sidebar">
         <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-            <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Product</span></a>
-            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon">▤</span><span class="nav-text">Report</span></a>
-            <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon">▥</span><span class="nav-text">Sale</span></a>
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon">⌂</span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
             <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
             <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
         </nav>

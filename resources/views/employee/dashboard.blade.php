@@ -557,22 +557,22 @@
 
             <a href="{{ route('employee.dashboard') }}" class="active">
                 <span class="nav-icon">⌂</span>
-                <span class="nav-text">Dashboard</span>
+                <span class="nav-text">Home</span>
             </a>
 
             <a href="{{ route('products.index') }}">
-                <span class="nav-icon">▣</span>
-                <span class="nav-text">Product</span>
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">Products</span>
             </a>
 
             <a href="{{ route('reports.index') }}">
-                <span class="nav-icon">▤</span>
-                <span class="nav-text">Report</span>
+                <span class="nav-icon">▦</span>
+                <span class="nav-text">Reports</span>
             </a>
 
             <a href="{{ route('sales.index') }}">
-                <span class="nav-icon">▥</span>
-                <span class="nav-text">Sale</span>
+                <span class="nav-icon">₱</span>
+                <span class="nav-text">Sales</span>
             </a>
 
         </nav>
@@ -632,9 +632,9 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Product
+                    Total Products
                 </div>
-
+ 
                 <div class="stat-value">
                     {{ $productCount ?? '' }}
                 </div>
@@ -674,7 +674,7 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Sale (This Month)
+                    Total Sales (This Month)
                 </div>
 
                 <div class="stat-value">
@@ -827,7 +827,7 @@
                 <div class="sales-header">
 
                     <h2 class="chart-title">
-                        Recent Sale
+                        Recent Sales
                     </h2>
 
                     <button class="view-all">

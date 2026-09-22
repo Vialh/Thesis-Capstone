@@ -5,6 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports</title>
     <style>
+        .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.pdf-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pdf-button:hover {
+    background: #b91c1c;
+}
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -53,10 +76,10 @@
     <aside class="sidebar">
         <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-            <a href="{{ route('products.index') }}"><span class="nav-icon">▣</span><span class="nav-text">Product</span></a>
-            <a href="{{ route('reports.index') }}" class="active"><span class="nav-icon">▤</span><span class="nav-text">Report</span></a>
-            <a href="{{ route('sales.index') }}"><span class="nav-icon">▥</span><span class="nav-text">Sale</span></a>
+            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}" class="active"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
                 <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
@@ -66,14 +89,29 @@
 
     <main class="content">
         <header class="topbar">
-            <h1 class="page-title">Sale Reports</h1>
-            <div class="admin">
-                <div class="admin-avatar">♟</div>
-                <span>{{ auth()->user()->name ?? 'Admin' }}</span>
-                <span>⌄</span>
-                <div class="admin-menu" id="adminMenu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div>
+    <h1 class="page-title">Sales Report</h1>
+
+    <div class="topbar-actions">
+
+        <button type="button" class="pdf-button">
+            📄 Generate PDF
+        </button>
+
+        <div class="admin">
+            <div class="admin-avatar">♟</div>
+            <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+            <span>⌄</span>
+
+            <div class="admin-menu" id="adminMenu">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit">Logout</button>
+                </form>
             </div>
-        </header>
+        </div>
+
+    </div>
+</header>
 
         <div class="grid">
             <div class="stat-card">

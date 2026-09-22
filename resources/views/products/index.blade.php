@@ -63,10 +63,10 @@
     <aside class="sidebar">
         <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Dashboard</span></a>
-            <a href="{{ route('products.index') }}" class="active"><span class="nav-icon">▣</span><span class="nav-text">Product</span></a>
-            <a href="{{ route('reports.index') }}"><span class="nav-icon">▤</span><span class="nav-text">Report</span></a>
-            <a href="{{ route('sales.index') }}"><span class="nav-icon">▥</span><span class="nav-text">Sale</span></a>
+            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}" class="active"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
                 <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
@@ -76,7 +76,7 @@
 
     <main class="content">
         <header class="topbar">
-            <h1 class="page-title">Print Inventory</h1>
+            <h1 class="page-title">Product Inventory</h1>
             <div class="admin">
                 <div class="admin-avatar">♟</div>
                 <span>{{ auth()->user()->name ?? 'Admin' }}</span>
@@ -85,88 +85,140 @@
             </div>
         </header>
 
-        <div class="stat-grid">
-            <div class="stat-card">
-                <div class="stat-label">Products</div>
-                <div class="stat-value">86</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Paper Stock</div>
-                <div class="stat-value">61</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Low Stock</div>
-                <div class="stat-value">12</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Out of Stock</div>
-                <div class="stat-value">3</div>
-            </div>
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-label">Products</div>
+        <div class="stat-value">{{ $products->count() }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Total Stock</div>
+        <div class="stat-value">{{ $products->sum('stock') }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Low Stock</div>
+        <div class="stat-value">
+            {{ $products->where('stock', '>', 0)->filter(function ($product) {
+                return $product->stock <= $product->low_stock_threshold;
+            })->count() }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Out of Stock</div>
+        <div class="stat-value">
+            {{ $products->where('stock', 0)->count() }}
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <div class="search">
+            <input type="search"
+                   placeholder="Search print item or SKU..."
+                   aria-label="Search print item">
         </div>
 
-        <div class="panel">
-            <div class="toolbar">
-                <div class="search">
-                    <input type="search" placeholder="Search print item or SKU..." aria-label="Search print item">
-                </div>
-                <button type="button">+ Add Item</button>
-            </div>
+        <a href="{{ route('products.create') }}" class="button">
+            + Add Item
+        </a>
+    </div>
 
-            <div class="chip-list">
-                <span class="chip">All</span>
-                <span class="chip">Business Cards</span>
-                <span class="chip">Flyers</span>
-                <span class="chip">Tarpaulin</span>
-                <span class="chip">Stickers</span>
-            </div>
+    <div class="chip-list">
+        <span class="chip">All</span>
+        <span class="chip">Business Cards</span>
+        <span class="chip">Flyers</span>
+        <span class="chip">Tarpaulin</span>
+        <span class="chip">Stickers</span>
+    </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Item</th>
-                        <th>Category</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Premium Business Card</strong><div class="muted">SKU: BC-101</div></td>
-                        <td>Business Cards</td>
-                        <td>₱ 299.00</td>
-                        <td>42</td>
-                        <td><span class="stock-pill in-stock">Available</span></td>
-                        <td><div class="actions"><button type="button" class="button secondary">Edit</button><button type="button" class="button danger">Remove</button></div></td>
-                    </tr>
-                    <tr>
-                        <td><strong>5x7 Flyer Pack</strong><div class="muted">SKU: FL-204</div></td>
-                        <td>Flyers</td>
-                        <td>₱ 180.00</td>
-                        <td>9</td>
-                        <td><span class="stock-pill low-stock">Low Stock</span></td>
-                        <td><div class="actions"><button type="button" class="button secondary">Edit</button><button type="button" class="button danger">Remove</button></div></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Tarpaulin 8x12</strong><div class="muted">SKU: TP-309</div></td>
-                        <td>Tarpaulin</td>
-                        <td>₱ 540.00</td>
-                        <td>0</td>
-                        <td><span class="stock-pill out-stock">Out of Stock</span></td>
-                        <td><div class="actions"><button type="button" class="button secondary">Edit</button><button type="button" class="button danger">Remove</button></div></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Die Cut Sticker</strong><div class="muted">SKU: ST-117</div></td>
-                        <td>Stickers</td>
-                        <td>₱ 230.00</td>
-                        <td>27</td>
-                        <td><span class="stock-pill in-stock">Available</span></td>
-                        <td><div class="actions"><button type="button" class="button secondary">Edit</button><button type="button" class="button danger">Remove</button></div></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @forelse($products as $product)
+                <tr>
+                    <td>
+                        <strong>{{ $product->name }}</strong>
+
+                        @if($product->description)
+                            <div class="muted">
+                                {{ $product->description }}
+                            </div>
+                        @endif
+                    </td>
+
+                    <td>
+                        ₱ {{ number_format($product->price, 2) }}
+                    </td>
+
+                    <td>
+                        {{ $product->stock }}
+                    </td>
+
+                    <td>
+                        @if($product->stock <= 0)
+                            <span class="stock-pill out-stock">
+                                Out of Stock
+                            </span>
+                        @elseif($product->stock <= $product->low_stock_threshold)
+                            <span class="stock-pill low-stock">
+                                Low Stock
+                            </span>
+                        @else
+                            <span class="stock-pill in-stock">
+                                Available
+                            </span>
+                        @endif
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <a href="{{ route('products.edit', $product) }}"
+                               class="button secondary">
+                                Edit
+                            </a>
+
+                            <form action="{{ route('products.destroy', $product) }}"
+                                  method="POST"
+                                  style="display:inline;">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="button danger"
+                                        onclick="return confirm('Are you sure you want to remove this product?')">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+            @empty
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:30px;">
+                        <div class="muted">
+                            No products found.
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+
+
     </main>
     <script>
         const adminMenuToggle = document.querySelector('.admin');
