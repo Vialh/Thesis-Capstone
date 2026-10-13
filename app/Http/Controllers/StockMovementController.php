@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductActivity;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 
@@ -30,6 +31,7 @@ class StockMovementController extends Controller
         $product = Product::findOrFail($validated['product_id']);
 
         // Add stock
+        $previousStock = $product->stock;
         $product->increment('stock', $validated['quantity']);
 
         // Record stock movement
@@ -39,6 +41,12 @@ class StockMovementController extends Controller
             'quantity' => $validated['quantity'],
             'remarks' => $validated['remarks'] ?? null,
         ]);
+
+        ProductActivity::recordForEmployee(
+            'stock_in',
+            $product->name,
+            'added '.$validated['quantity'].' units to '.$product->name.'; stock changed from '.$previousStock.' to '.($previousStock + $validated['quantity']).'.'
+        );
 
         return redirect()
             ->route('stock.in')
@@ -77,6 +85,7 @@ class StockMovementController extends Controller
         }
 
         // Remove stock
+        $previousStock = $product->stock;
         $product->decrement('stock', $validated['quantity']);
 
         // Record stock movement
@@ -86,6 +95,12 @@ class StockMovementController extends Controller
             'quantity' => $validated['quantity'],
             'remarks' => $validated['remarks'] ?? null,
         ]);
+
+        ProductActivity::recordForEmployee(
+            'stock_out',
+            $product->name,
+            'removed '.$validated['quantity'].' units from '.$product->name.'; stock changed from '.$previousStock.' to '.($previousStock - $validated['quantity']).'.'
+        );
 
         return redirect()
             ->route('stock.out')

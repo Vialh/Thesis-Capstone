@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductActivity;
 use Illuminate\Http\Request;
 use App\Models\Category;
 
@@ -12,38 +13,47 @@ class ProductController extends Controller
     public function index()
     {
         $products = Product::latest()->get();
+        $categories = Category::orderBy('name')->get();
 
-        return view('products.index', compact('products'));
+        return view('products.index', compact('products', 'categories'));
     }
 
     // Show the add product form
-    
-public function create()
-{
-    $categories = Category::orderBy('name')->get();
+    public function create()
+    {
+        $categories = Category::orderBy('name')->get();
 
-    return view('products.create', compact('categories'));
-}
+        return view('products.create', compact('categories'));
+    }
 
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric|min:0',
-        'stock' => 'required|integer|min:0',
-        'low_stock_threshold' => 'required|integer|min:0',
-        'category_id' => 'nullable|exists:categories,id',
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'low_stock_threshold' => 'required|integer|min:0',
+            'category_id' => 'nullable|exists:categories,id',
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+        ]);
 
-    Product::create($validated);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
-    return redirect()
-        ->route('products.index')
-        ->with('success', 'Product added successfully.');
-}
+        $product = Product::create($validated);
 
+        ProductActivity::recordForEmployee(
+            'created',
+            $product->name,
+            'added item '.$product->name.' at price ₱'.number_format((float) $product->price, 2).' with stock '.$product->stock.'.'
+        );
 
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product added successfully.');
+    }
 
     // Show one product
     public function show(Product $product)
@@ -53,33 +63,67 @@ public function store(Request $request)
 
     // Show the edit form
     public function edit(Product $product)
-{
-    $categories = Category::orderBy('name')->get();
+    {
+        $categories = Category::orderBy('name')->get();
 
-    return view('products.edit', compact('product', 'categories'));
-}
+        return view('products.edit', compact('product', 'categories'));
+    }
 
-  
-// Update a product
-public function update(Request $request, Product $product)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'description' => 'nullable|string',
-        'price' => 'required|numeric|min:0',
-        'stock' => 'required|integer|min:0',
-        'low_stock_threshold' => 'required|integer|min:0',
-        'category_id' => 'nullable|exists:categories,id',
-    ]);
+    // Update a product
+    public function update(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'stock' => 'required|integer|min:0',
+            'low_stock_threshold' => 'required|integer|min:0',
+            'category_id' => 'nullable|exists:categories,id',
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+        ]);
 
-    $product->update($validated);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
-    return redirect()
-        ->route('products.index')
-        ->with('success', 'Product updated successfully.');
-}
+        $changes = [];
+        $trackedFields = [
+            'name' => 'name',
+            'price' => 'price',
+            'stock' => 'stock',
+            'low_stock_threshold' => 'low stock threshold',
+            'category_id' => 'category',
+            'description' => 'description',
+        ];
 
+        foreach ($trackedFields as $field => $label) {
+            if ((string) $product->getAttribute($field) !== (string) ($validated[$field] ?? null)) {
+                $oldValue = $product->getAttribute($field);
+                $newValue = $validated[$field] ?? null;
 
+                if ($field === 'price') {
+                    $oldValue = '₱'.number_format((float) $oldValue, 2);
+                    $newValue = '₱'.number_format((float) $newValue, 2);
+                }
+
+                $changes[] = $label.' changed from '.($oldValue ?? 'empty').' to '.($newValue ?? 'empty');
+            }
+        }
+
+        $product->update($validated);
+
+        if ($changes) {
+            ProductActivity::recordForEmployee(
+                'updated',
+                $product->name,
+                'updated item '.$product->name.': '.implode('; ', $changes).'.'
+            );
+        }
+
+        return redirect()
+            ->route('products.index')
+            ->with('success', 'Product updated successfully.');
+    }
 
     // Delete a product
     public function destroy(Product $product)

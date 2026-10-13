@@ -31,6 +31,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'admin'])
         ->name('admin.dashboard.legacy');
 
+    Route::post('/admin/product-activities/read', [DashboardController::class, 'markProductActivitiesRead'])
+        ->name('admin.product-activities.read');
+
     // Employee Dashboard
     Route::get('/employee/dashboard', [DashboardController::class, 'employee'])
         ->name('employee.dashboard');

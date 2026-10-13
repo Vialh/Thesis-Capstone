@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\ProductActivity;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,5 +61,71 @@ class DashboardInventoryTest extends TestCase
         $response->assertOk();
         $response->assertSee('1');
         $response->assertSee('₱ 1,000.00');
+    }
+
+    public function test_admin_dashboard_notifies_about_employee_product_changes(): void
+    {
+        $employee = User::factory()->create([
+            'name' => 'Jamie Employee',
+            'role' => 'employee',
+            'status' => 'active',
+        ]);
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        $createResponse = $this->actingAs($employee)->post('/products', [
+            'name' => 'Sample Product',
+            'description' => 'Sample description',
+            'price' => 12.50,
+            'stock' => 10,
+            'low_stock_threshold' => 5,
+            'category_id' => null,
+        ]);
+
+        $createResponse->assertRedirect('/products');
+        $product = Product::where('name', 'Sample Product')->firstOrFail();
+
+        $updateResponse = $this->actingAs($employee)->put('/products/'.$product->id, [
+            'name' => 'Sample Product',
+            'description' => 'Sample description',
+            'price' => 17.75,
+            'stock' => 7,
+            'low_stock_threshold' => 5,
+            'category_id' => null,
+        ]);
+
+        $updateResponse->assertRedirect('/products');
+        $this->assertDatabaseCount('product_activities', 2);
+
+        $response = $this->actingAs($admin)->get('/admin/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Recent item activity');
+        $response->assertSee('Jamie Employee');
+        $response->assertSee('price changed from ₱12.50 to ₱17.75');
+        $response->assertSee('stock changed from 10 to 7');
+        $response->assertSee('class="notification-count">2</span>', false);
+        $this->assertSame('Sample Product', ProductActivity::latest()->firstOrFail()->product_name);
+
+        $this->postJson(route('admin.product-activities.read'))->assertNoContent();
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+            'product_activity_last_seen_id' => ProductActivity::max('id'),
+        ]);
+        $this->get('/admin/dashboard')->assertDontSee('class="notification-count"', false);
+
+        ProductActivity::create([
+            'actor_id' => $employee->id,
+            'actor_name' => $employee->name,
+            'action' => 'created',
+            'product_name' => 'Another Product',
+            'message' => 'Jamie Employee created Another Product.',
+        ]);
+        $this->get('/admin/dashboard')->assertSee('class="notification-count">1</span>', false);
+
+        $employeeDashboard = $this->actingAs($employee)->get('/employee/dashboard');
+        $employeeDashboard->assertDontSee('Recent item activity');
     }
 }

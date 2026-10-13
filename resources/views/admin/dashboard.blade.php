@@ -167,6 +167,100 @@
             font-size: 14px;
         }
 
+        .notification-wrap {
+            position: relative;
+        }
+
+        .notification-toggle {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid #e0e5ed;
+            border-radius: 9px;
+            background: white;
+            color: #344054;
+            cursor: pointer;
+        }
+
+        .notification-toggle:hover,
+        .notification-toggle[aria-expanded="true"] {
+            background: #f3f6fb;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f7f9fc;
+            border-radius: 10px;
+            background: #d92d20;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .notification-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: min(360px, calc(100vw - 32px));
+            max-height: 420px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e0e5ed;
+            border-radius: 9px;
+            box-shadow: 0 12px 28px rgba(23, 32, 51, 0.16);
+            z-index: 120;
+        }
+
+        .notification-wrap.open .notification-panel {
+            display: block;
+        }
+
+        .notification-heading {
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .notification-item {
+            padding: 13px 16px;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .notification-item:last-child {
+            border-bottom: 0;
+        }
+
+        .notification-message {
+            color: #344054;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .notification-meta {
+            margin-top: 6px;
+            color: #7d8797;
+            font-size: 11px;
+        }
+
+        .notification-empty {
+            padding: 20px 16px;
+            color: #7d8797;
+            font-size: 13px;
+        }
+
         .admin {
             position: relative;
             display: flex;
@@ -614,6 +708,30 @@
                     🔍
                     <input type="text" placeholder="Search...">
                 </div>
+
+                @if(auth()->user()->role === 'admin')
+                    <div class="notification-wrap" id="notificationMenu">
+                        <button class="notification-toggle" id="notificationToggle" type="button" aria-label="Recent item notifications" aria-expanded="false" aria-controls="notificationPanel" data-read-url="{{ route('admin.product-activities.read') }}" data-csrf-token="{{ csrf_token() }}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            @if($unreadProductActivityCount > 0)
+                                <span class="notification-count">{{ $unreadProductActivityCount }}</span>
+                            @endif
+                        </button>
+                        <div class="notification-panel" id="notificationPanel" role="region" aria-label="Recent item activity">
+                            <div class="notification-heading">Recent item activity</div>
+                            @forelse($productActivities as $activity)
+                                <div class="notification-item">
+                                    <div class="notification-message">{{ $activity->message }}</div>
+                                    <div class="notification-meta">{{ $activity->actor_name }} · {{ $activity->created_at->diffForHumans() }}</div>
+                                </div>
+                            @empty
+                                <div class="notification-empty">No item activity yet.</div>
+                            @endforelse
+                        </div>
+                    </div>
+                @endif
 
                 <div class="admin" id="adminMenuToggle" tabindex="0" role="button" aria-expanded="false" aria-controls="adminMenu">
 
@@ -1088,6 +1206,38 @@
         });
 
         const adminMenuToggle = document.getElementById('adminMenuToggle');
+        const notificationMenu = document.getElementById('notificationMenu');
+        const notificationToggle = document.getElementById('notificationToggle');
+
+        if (notificationMenu && notificationToggle) {
+            notificationToggle.addEventListener('click', () => {
+                const isOpen = notificationMenu.classList.toggle('open');
+                notificationToggle.setAttribute('aria-expanded', String(isOpen));
+
+                const notificationCount = notificationToggle.querySelector('.notification-count');
+                if (isOpen && notificationCount) {
+                    fetch(notificationToggle.dataset.readUrl, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': notificationToggle.dataset.csrfToken,
+                            'Accept': 'application/json',
+                        },
+                    }).then((response) => {
+                        if (response.ok) {
+                            notificationCount.remove();
+                        }
+                    });
+                }
+            });
+
+            notificationMenu.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    notificationMenu.classList.remove('open');
+                    notificationToggle.setAttribute('aria-expanded', 'false');
+                    notificationToggle.focus();
+                }
+            });
+        }
 
         const setAdminMenuState = (isOpen) => {
             adminMenuToggle.classList.toggle('open', isOpen);
@@ -1116,6 +1266,11 @@
         document.addEventListener('click', (event) => {
             if (!adminMenuToggle.contains(event.target)) {
                 setAdminMenuState(false);
+            }
+
+            if (notificationMenu && !notificationMenu.contains(event.target)) {
+                notificationMenu.classList.remove('open');
+                notificationToggle.setAttribute('aria-expanded', 'false');
             }
         });
 

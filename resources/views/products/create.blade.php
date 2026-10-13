@@ -44,12 +44,16 @@
         }
 
         input,
-        textarea {
+        textarea,
+        select {
             width: 100%;
             padding: 11px 12px;
             border: 1px solid #dce2ea;
             border-radius: 8px;
             font-size: 14px;
+            font-family: inherit;
+            color: #172033;
+            background: white;
         }
 
         textarea {
@@ -213,4 +217,3 @@
 
 </body>
 </html>
-

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductActivity;
 use App\Models\Sale;
-use Illuminate\Support\Facades\Date;
 
 class DashboardController extends Controller
 {
@@ -63,6 +63,17 @@ class DashboardController extends Controller
         $topProductLabels = $topProducts->pluck('name')->all();
         $topProductData = $topProducts->pluck('sales_sum_quantity')->map(fn ($value) => (int) $value)->all();
 
+        $productActivities = collect();
+        $unreadProductActivityCount = 0;
+        if ($view === 'admin.dashboard' && auth()->user()->role === 'admin') {
+            $productActivities = ProductActivity::latest()->take(8)->get();
+            $unreadProductActivityCount = ProductActivity::where(
+                'id',
+                '>',
+                auth()->user()->product_activity_last_seen_id ?? 0
+            )->count();
+        }
+
         return view($view, compact(
             'productCount',
             'lowStockCount',
@@ -73,7 +84,25 @@ class DashboardController extends Controller
             'salesChartLabels',
             'salesChartData',
             'topProductLabels',
-            'topProductData'
+            'topProductData',
+            'productActivities',
+            'unreadProductActivityCount'
         ));
+    }
+
+    public function markProductActivitiesRead()
+    {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $latestActivityId = ProductActivity::max('id');
+        if ($latestActivityId) {
+            auth()->user()->forceFill([
+                'product_activity_last_seen_id' => $latestActivityId,
+            ])->save();
+        }
+
+        return response()->noContent();
     }
 }

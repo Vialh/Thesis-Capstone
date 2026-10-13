@@ -15,6 +15,7 @@ class Product extends Model
         'stock',
         'low_stock_threshold',
         'category_id',
+        'image',
     ];
 
     protected $casts = [
