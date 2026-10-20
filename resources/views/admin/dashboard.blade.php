@@ -643,7 +643,7 @@
     <aside class="sidebar">
 
         <div class="logo">
-            <div class="logo-icon">◇</div>
+            <div class="logo-icon">♛</div>
 
             <span>
                 Camayo Magic<br>
@@ -654,7 +654,7 @@
         <nav class="nav">
 
             <a href="{{ route('admin.dashboard') }}" class="active">
-                <span class="nav-icon">⌂</span>
+                <span class="nav-icon">🏠︎</span>
                 <span class="nav-text">Home</span>
             </a>
 

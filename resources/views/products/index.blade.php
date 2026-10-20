@@ -87,9 +87,9 @@
 </head>
 <body>
     <aside class="sidebar">
-        <div class="logo"><div class="logo-icon">◇</div><span>Camayo Magic<br>Touch</span></div>
+        <div class="logo"><div class="logo-icon">♛</div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">⌂</span><span class="nav-text">Home</span></a>
+            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">🏠︎</span><span class="nav-text">Home</span></a>
             <a href="{{ route('products.index') }}" class="active"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
             <a href="{{ route('reports.index') }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
             <a href="{{ route('sales.index') }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>

@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
+use App\Http\Controllers\ReportController;
 
 // Main URL
 Route::get('/', function () {
@@ -39,9 +40,8 @@ Route::middleware('auth')->group(function () {
         ->name('employee.dashboard');
 
     // Reports
-    Route::get('/reports', function () {
-        return view('reports.index');
-    })->name('reports.index');
+Route::get('/reports', [ReportController::class, 'index'])
+    ->name('reports.index');
 
     // Sales
     Route::get('/sales', function () {
