@@ -731,19 +731,23 @@
                 <div class="chart-header">
 
                     <h2 class="chart-title">
-                        Sale Overview
+                        Sales Overview
                     </h2>
 
-                    <select class="period-select">
-                        <option>This Month</option>
-                        <option>Last Month</option>
-                        <option>This Year</option>
-                    </select>
+                    <form method="GET">
+                        <select class="period-select" name="period" aria-label="Sales reporting period" onchange="this.form.requestSubmit()">
+                            <option value="this_month" @selected($period === 'this_month')>This Month</option>
+                            <option value="last_month" @selected($period === 'last_month')>Last Month</option>
+                            <option value="this_year" @selected($period === 'this_year')>This Year</option>
+                        </select>
+                        <noscript><button type="submit">Apply</button></noscript>
+                    </form>
 
                 </div>
 
-                <div class="chart-container">
-                    <canvas id="salesChart"></canvas>
+                <div class="chart-container" style="position: relative;">
+                    <canvas id="salesChart" role="img" aria-label="Sales revenue by day"></canvas>
+                    @unless($hasSales)<p style="position: absolute; inset: 40% 0 auto; text-align: center; background: white;">No completed sales in this period.</p>@endunless
                 </div>
 
             </div>
@@ -759,16 +763,20 @@
                         Top Selling Products
                     </h2>
 
-                    <select class="period-select">
-                        <option>This Month</option>
-                        <option>Last Month</option>
-                        <option>This Year</option>
-                    </select>
+                    <form method="GET">
+                        <select class="period-select" name="period" aria-label="Sales reporting period" onchange="this.form.requestSubmit()">
+                            <option value="this_month" @selected($period === 'this_month')>This Month</option>
+                            <option value="last_month" @selected($period === 'last_month')>Last Month</option>
+                            <option value="this_year" @selected($period === 'this_year')>This Year</option>
+                        </select>
+                        <noscript><button type="submit">Apply</button></noscript>
+                    </form>
 
                 </div>
 
-                <div class="chart-container">
-                    <canvas id="productsChart"></canvas>
+                <div class="chart-container" style="position: relative;">
+                    <canvas id="productsChart" role="img" aria-label="Top products by units sold"></canvas>
+                    @if(empty($topProductLabels))<p style="position: absolute; inset: 40% 0 auto; text-align: center; background: white;">No products sold in this period.</p>@endif
                 </div>
 
             </div>
@@ -835,9 +843,7 @@
                         Recent Sales
                     </h2>
 
-                    <button class="view-all">
-                        View All
-                    </button>
+                    <a class="view-all" href="{{ route('sales.index') }}">Open Sales</a>
 
                 </div>
 
@@ -845,8 +851,8 @@
 
                     <thead>
                         <tr>
-                            <th>Order ID</th>
-                            <th>Customer</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
                             <th>Date</th>
                             <th>Total</th>
                             <th>Status</th>
@@ -854,7 +860,17 @@
                     </thead>
 
                     <tbody>
-
+                        @forelse($recentSales as $sale)
+                            <tr>
+                                <td>{{ $sale->product->name ?? 'Deleted product' }}</td>
+                                <td>{{ number_format($sale->quantity) }}</td>
+                                <td>{{ $sale->sold_at->format('M d, Y H:i') }}</td>
+                                <td>&#8369; {{ number_format((float) $sale->total_price, 2) }}</td>
+                                <td>Paid</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5">No completed sales yet.</td></tr>
+                        @endforelse
                     </tbody>
 
                 </table>
@@ -876,7 +892,8 @@
         ============================================
         */
 
-        window.addEventListener('load', () => {
+        window.addEventListener('DOMContentLoaded', () => {
+        if (typeof Chart === 'undefined') return;
         const salesCtx = document.getElementById('salesChart');
 
         new Chart(salesCtx, {
@@ -885,12 +902,12 @@
 
             data: {
 
-                labels: [],
+                labels: @js($salesChartLabels),
 
                 datasets: [{
                     label: 'Sales',
 
-                    data: [],
+                    data: @js($salesChartData),
 
                     borderWidth: 3,
 
@@ -966,11 +983,12 @@
 
             data: {
 
-                labels: [],
+                labels: @js($topProductLabels),
 
                 datasets: [{
 
-                    data: [],
+                    label: 'Units sold',
+                    data: @js($topProductData),
 
                     backgroundColor: '#2563eb',
 

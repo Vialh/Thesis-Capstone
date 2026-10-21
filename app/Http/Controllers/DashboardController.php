@@ -50,18 +50,41 @@ class DashboardController extends Controller
 
         $totalSalesThisMonth = $dailySales->sum('total');
         $totalOrdersThisMonth = (int) $dailySales->sum('order_count');
-        $salesChartLabels = $dailySales->map(fn ($day) => \Illuminate\Support\Carbon::parse($day->sale_date)->format('M d'))->all();
-        $salesChartData = $dailySales->map(fn ($day) => (float) $day->total)->all();
 
-        $topProducts = Product::query()
-            ->whereNull('archived_at')
-            ->withSum('sales', 'quantity')
-            ->orderByDesc('sales_sum_quantity')
-            ->take(5)
-            ->get();
+        $period = request()->validate(['period' => 'nullable|in:this_month,last_month,this_year'])['period'] ?? 'this_month';
+        [$rangeStart, $rangeEnd] = match ($period) {
+            'last_month' => [$monthStart->copy()->subMonth(), $monthStart->copy()],
+            'this_year' => [now()->startOfYear(), now()->startOfYear()->addYear()],
+            default => [$monthStart->copy(), $monthStart->copy()->addMonth()],
+        };
+        $rangeSales = $period === 'this_month' ? $dailySales : Sale::query()
+            ->where('sold_at', '>=', $rangeStart)
+            ->where('sold_at', '<', $rangeEnd)
+            ->selectRaw('DATE(sold_at) as sale_date, SUM(total_price) as total')
+            ->groupByRaw('DATE(sold_at)')->orderBy('sale_date')->get();
+        $salesByDate = $rangeSales->keyBy('sale_date');
+        $salesChartLabels = [];
+        $salesChartData = [];
+        for ($day = $rangeStart->copy(); $day->lt($rangeEnd); $day->addDay()) {
+            $salesChartLabels[] = $day->format('M d');
+            $salesChartData[] = (float) ($salesByDate->get($day->toDateString())->total ?? 0);
+        }
+        $hasSales = $rangeSales->isNotEmpty();
 
+        // Rank actual sales, including historical sales of archived products.
+        $topProducts = Sale::query()
+            ->join('products', 'products.id', '=', 'sales.product_id')
+            ->where('sales.sold_at', '>=', $rangeStart)
+            ->where('sales.sold_at', '<', $rangeEnd)
+            ->select('products.id', 'products.name')
+            ->selectRaw('SUM(sales.quantity) as units_sold')
+            ->groupBy('products.id', 'products.name')
+            ->havingRaw('SUM(sales.quantity) > 0')
+            ->orderByDesc('units_sold')->orderBy('products.id')
+            ->limit(5)->get();
         $topProductLabels = $topProducts->pluck('name')->all();
-        $topProductData = $topProducts->pluck('sales_sum_quantity')->map(fn ($value) => (int) $value)->all();
+        $topProductData = $topProducts->pluck('units_sold')->map(fn ($value) => (int) $value)->all();
+        $recentSales = Sale::with('product:id,name')->orderByDesc('sold_at')->orderByDesc('id')->limit(5)->get();
 
         $productActivities = collect();
         $unreadProductActivityCount = 0;
@@ -75,6 +98,9 @@ class DashboardController extends Controller
         }
 
         return view($view, compact(
+            'period',
+            'hasSales',
+            'recentSales',
             'productCount',
             'lowStockCount',
             'inStockCount',
