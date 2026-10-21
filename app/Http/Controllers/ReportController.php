@@ -48,24 +48,6 @@ class ReportController extends Controller
 
         $products = $productQuery->get();
 
-        // Inventory alerts: out-of-stock and low-stock products
-        $inventoryAlerts = Product::with('category')
-            ->whereNull('archived_at')
-            ->where(function ($query) {
-                $query->where('stock', '<=', 0)
-                    ->orWhere(function ($subQuery) {
-                        $subQuery->where('stock', '>', 0)
-                            ->whereColumn(
-                                'stock',
-                                '<=',
-                                'low_stock_threshold'
-                            );
-                    });
-            })
-            ->orderBy('stock')
-            ->orderBy('name')
-            ->get();
-
         // Stock movement history
         $movementQuery = StockMovement::with('product');
 
@@ -102,7 +84,6 @@ class ReportController extends Controller
             'lowStockCount',
             'outOfStockCount',
             'products',
-            'inventoryAlerts',
             'movements',
             'filters'
         ));

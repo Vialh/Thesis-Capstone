@@ -62,6 +62,7 @@
         .checkout:disabled { background: #aab3c2; cursor: not-allowed; }
         @media (max-width: 980px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar { align-items: flex-start; flex-direction: column; } .pos-layout { grid-template-columns: 1fr; } }
     </style>
+    @include('partials.navigation')
 </head>
 <body>
     <aside class="sidebar">
@@ -111,7 +112,7 @@
                                 <div class="stock">{{ $product->stock > 0 ? 'In stock: ' . $product->stock : 'Out of stock' }}</div>
                             </div>
                             @if ($product->image)
-                                <img class="product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
+                                <img loading="lazy" decoding="async" class="product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                             @else
                                 <div class="product-image placeholder" role="img" aria-label="No image for {{ $product->name }}">Image</div>
                             @endif

@@ -28,31 +28,30 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        $products = Product::query()->whereNull('archived_at')->get();
-        $productCount = $products->count();
-        $lowStockCount = $products->filter(fn ($product) => $product->stock <= $product->low_stock_threshold)->count();
-        $inStockCount = $products->sum('stock');
-        $outOfStockCount = $products->filter(fn ($product) => $product->stock <= 0)->count();
+        // Aggregate in SQL rather than loading every product and sale into PHP.
+        $inventory = Product::query()->whereNull('archived_at')
+            ->selectRaw('COUNT(*) as product_count, COALESCE(SUM(stock), 0) as stock_count')
+            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= low_stock_threshold THEN 1 ELSE 0 END), 0) as low_stock_count')
+            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
+            ->first();
+        $productCount = (int) $inventory->product_count;
+        $lowStockCount = (int) $inventory->low_stock_count;
+        $inStockCount = (int) $inventory->stock_count;
+        $outOfStockCount = (int) $inventory->out_of_stock_count;
 
-        $salesThisMonth = Sale::query()
-            ->whereMonth('sold_at', now()->month)
-            ->whereYear('sold_at', now()->year)
+        $monthStart = now()->startOfMonth();
+        $dailySales = Sale::query()
+            ->where('sold_at', '>=', $monthStart)
+            ->where('sold_at', '<', $monthStart->copy()->addMonth())
+            ->selectRaw('DATE(sold_at) as sale_date, SUM(total_price) as total, COUNT(*) as order_count')
+            ->groupByRaw('DATE(sold_at)')
+            ->orderBy('sale_date')
             ->get();
 
-        $totalSalesThisMonth = $salesThisMonth->sum('total_price');
-        $totalOrdersThisMonth = $salesThisMonth->count();
-
-        $salesChartLabels = $salesThisMonth
-            ->groupBy(fn ($sale) => $sale->sold_at->format('M d'))
-            ->keys()
-            ->values()
-            ->all();
-
-        $salesChartData = $salesThisMonth
-            ->groupBy(fn ($sale) => $sale->sold_at->format('M d'))
-            ->map(fn ($group) => $group->sum('total_price'))
-            ->values()
-            ->all();
+        $totalSalesThisMonth = $dailySales->sum('total');
+        $totalOrdersThisMonth = (int) $dailySales->sum('order_count');
+        $salesChartLabels = $dailySales->map(fn ($day) => \Illuminate\Support\Carbon::parse($day->sale_date)->format('M d'))->all();
+        $salesChartData = $dailySales->map(fn ($day) => (float) $day->total)->all();
 
         $topProducts = Product::query()
             ->whereNull('archived_at')

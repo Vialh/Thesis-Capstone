@@ -84,6 +84,7 @@
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
         @media (max-width: 800px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar, .toolbar { align-items: flex-start; flex-direction: column; } .search { max-width: none; width: 100%; } .panel { padding: 16px; overflow-x: auto; } table { min-width: 820px; } .stat-grid { grid-template-columns: 1fr 1fr; } .form-grid { grid-template-columns: 1fr; } }
     </style>
+    @include('partials.navigation')
 </head>
 <body>
     <aside class="sidebar">
@@ -203,7 +204,7 @@
                     <td>
                         <div style="display:flex; align-items:center; gap:12px;">
                             @if($product->image)
-                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image-preview">
+                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image-preview">
                             @else
                                 <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:11px;">No image</div>
                             @endif

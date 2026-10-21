@@ -53,6 +53,7 @@
         .empty { text-align: center; color: #7d8797; padding: 35px; }
         @media (max-width: 800px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar, .toolbar { align-items: flex-start; flex-direction: column; } .search { max-width: none; width: 100%; } .panel { padding: 16px; overflow-x: auto; } table { min-width: 820px; } .form-grid { grid-template-columns: 1fr; } }
     </style>
+    @include('partials.navigation')
 </head>
 <body>
     <aside class="sidebar">

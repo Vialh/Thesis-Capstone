@@ -451,6 +451,7 @@
     background: #d1d5db;
 }
     </style>
+    @include('partials.navigation')
 </head>
 
 <body>
@@ -664,66 +665,6 @@
         </div>
     @endif
 </section>
-
-{{-- Inventory Alerts --}}
-<section class="panel">
-    <h2 class="section-title">Inventory Alerts</h2>
-
-    <p style="color: #6b7280; margin-top: -5px; margin-bottom: 18px;">
-        Products that need restocking attention.
-    </p>
-
-    <div class="table-wrap">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Current Stock</th>
-                    <th>Low-Stock Threshold</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse ($inventoryAlerts as $product)
-                    <tr>
-                        <td>{{ $product->name }}</td>
-
-                        <td>
-                            {{ $product->category->name ?? 'Uncategorized' }}
-                        </td>
-
-                        <td>{{ number_format($product->stock) }}</td>
-
-                        <td>
-                            {{ number_format($product->low_stock_threshold) }}
-                        </td>
-
-                        <td>
-                            @if ($product->stock <= 0)
-                                <span class="tag tag-out">
-                                    Out of Stock
-                                </span>
-                            @else
-                                <span class="tag tag-low">
-                                    Low Stock
-                                </span>
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="empty">
-                            No inventory alerts. All products are sufficiently stocked.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
-
 
         {{-- Current inventory report --}}
         <section class="panel">

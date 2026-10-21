@@ -507,6 +507,7 @@
             }
         }
     </style>
+    @include('partials.navigation')
 </head>
 
 <body>
