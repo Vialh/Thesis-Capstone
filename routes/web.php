@@ -7,7 +7,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
-use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\SalesController;
 
 // Main URL
@@ -40,9 +40,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/employee/dashboard', [DashboardController::class, 'employee'])
         ->name('employee.dashboard');
 
-    // Reports
-Route::get('/reports', [ReportController::class, 'index'])
-    ->name('reports.index');
+    // Raw materials
+    Route::resource('raw-materials', RawMaterialController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::post('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stock'])->name('raw-materials.stock');
 
     // Sales
     Route::get('/sales', [SalesController::class, 'index'])

@@ -1,6 +1,7 @@
 @props(['name', 'title' => null])
 @php
     $paths = [
+        'layers' => 'm12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',
         'home' => 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
         'package' => 'm3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4',
         'chart' => 'M4 3v17h17M8 16v-5M13 16V7M18 16V4',

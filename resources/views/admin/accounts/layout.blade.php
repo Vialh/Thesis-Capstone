@@ -61,10 +61,12 @@
         <nav class="nav">
             <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Home</span></a>
             <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="package" /></span><span class="nav-text">Products</span></a>
-            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="chart" /></span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('raw-materials.index') }}" class="{{ request()->routeIs('raw-materials.*') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="layers" /></span><span class="nav-text">Raw Materials</span></a>
             <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="wallet" /></span><span class="nav-text">Sales</span></a>
+            @if(auth()->user()->role === 'admin')
             <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
             <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="archive" /></span><span class="nav-text">Archived Accounts</span></a>
+            @endif
         </nav>
     </aside>
     <main class="content">

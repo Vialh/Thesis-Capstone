@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\Sale;
+use App\Models\RawMaterial;
 
 class DashboardController extends Controller
 {
@@ -35,7 +36,7 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(CASE WHEN stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
             ->first();
         $productCount = (int) $inventory->product_count;
-        $lowStockCount = (int) $inventory->low_stock_count;
+        $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
         $inStockCount = (int) $inventory->stock_count;
         $outOfStockCount = (int) $inventory->out_of_stock_count;
 

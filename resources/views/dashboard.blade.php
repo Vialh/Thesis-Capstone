@@ -537,9 +537,9 @@
                 <span class="nav-text">Product</span>
             </a>
 
-            <a href="#">
-                <span class="nav-icon"><x-icon name="chart" /></span>
-                <span class="nav-text">Report</span>
+            <a href="{{ route('raw-materials.index') }}">
+                <span class="nav-icon"><x-icon name="layers" /></span>
+                <span class="nav-text">Raw Materials</span>
             </a>
 
             <a href="#">
@@ -620,7 +620,7 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Low Stock Items
+                    <a href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}" style="color: inherit; text-decoration: none;">Low Stock Materials</a>
                 </div>
 
                 <div class="stat-value">

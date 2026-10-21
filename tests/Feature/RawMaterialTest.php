@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Product;
+use App\Models\RawMaterial;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RawMaterialTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function login(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+    }
+
+    public function test_material_can_be_added_edited_and_filtered(): void
+    {
+        $this->login();
+        $data = ['name' => 'Glossy Paper', 'category' => 'Paper', 'unit' => 'ream', 'quantity' => '2.500', 'minimum_stock' => '3.000', 'unit_cost' => '125.50', 'description' => 'A4 sheets'];
+        $this->get('/raw-materials/create')->assertOk();
+        $this->post('/raw-materials', $data)->assertRedirect(route('raw-materials.index'))->assertSessionHasNoErrors();
+        $material = RawMaterial::firstOrFail();
+        $this->assertSame('2.500', $material->quantity);
+        $this->assertDatabaseHas('raw_material_movements', ['raw_material_id' => $material->id, 'type' => 'stock_in', 'quantity_after' => 2.5]);
+        $this->get('/raw-materials?search=Glossy&category=Paper&status=low_stock')->assertOk()->assertSee('Glossy Paper')->assertDontSee('Archived Accounts');
+        $this->get('/raw-materials?category=Ink')->assertOk()->assertDontSee('Glossy Paper');
+        $this->get('/raw-materials?search=missing')->assertOk()->assertSee('No materials found.');
+        $this->get(route('raw-materials.edit', $material))->assertOk();
+        $this->put(route('raw-materials.update', $material), array_replace($data, ['name' => 'Premium Paper', 'quantity' => 999]))->assertSessionHasNoErrors();
+        $this->assertSame('Premium Paper', $material->fresh()->name);
+        $this->assertSame('2.500', $material->fresh()->quantity);
+        $this->get('/reports')->assertNotFound();
+    }
+
+    public function test_stock_updates_dashboard_and_cannot_go_negative(): void
+    {
+        $this->login();
+        $material = RawMaterial::create(['name' => 'Ink', 'unit' => 'liter', 'quantity' => 1.25, 'minimum_stock' => 2, 'unit_cost' => 100]);
+        Product::create(['name' => 'Low Product', 'price' => 100, 'stock' => 0, 'low_stock_threshold' => 5]);
+        RawMaterial::create(['name' => 'Archived', 'unit' => 'piece', 'quantity' => 0, 'minimum_stock' => 2, 'unit_cost' => 0, 'archived_at' => now()]);
+        foreach (['/admin/dashboard', '/employee/dashboard'] as $url) {
+            $this->get($url)->assertOk()->assertViewHas('lowStockCount', 1)->assertSee('Low Stock Materials')->assertDontSee('Reports');
+        }
+        $this->post(route('raw-materials.stock', $material), ['type' => 'stock_in', 'quantity' => '1.125'])->assertSessionHasNoErrors();
+        $this->assertSame('2.375', $material->fresh()->quantity);
+        $this->get('/admin/dashboard')->assertViewHas('lowStockCount', 0);
+        $this->post(route('raw-materials.stock', $material), ['type' => 'adjustment_out', 'quantity' => 3])->assertSessionHasErrors('quantity');
+        $this->assertSame('2.375', $material->fresh()->quantity);
+        $this->assertDatabaseCount('raw_material_movements', 1);
+        $this->post(route('raw-materials.stock', $material), ['type' => 'adjustment_out', 'quantity' => '0.500'])->assertSessionHasNoErrors();
+        $this->assertSame('1.875', $material->fresh()->quantity);
+        $this->get('/admin/dashboard')->assertViewHas('lowStockCount', 1);
+    }
+
+    public function test_materials_require_authentication_and_valid_stock(): void
+    {
+        $this->get('/raw-materials')->assertRedirect('/login');
+        $this->post('/raw-materials', [])->assertRedirect('/login');
+        $this->login();
+        $this->post('/raw-materials', ['name' => 'Invalid', 'unit' => 'roll', 'quantity' => -1, 'minimum_stock' => -1, 'unit_cost' => -1])->assertSessionHasErrors(['quantity', 'minimum_stock', 'unit_cost']);
+        $this->assertDatabaseCount('raw_materials', 0);
+    }
+
+    public function test_jgjh_migration_archives_only_the_requested_product(): void
+    {
+        $target = Product::create(['name' => 'jgjh', 'price' => 1, 'stock' => 1, 'low_stock_threshold' => 0]);
+        $other = Product::create(['name' => 'Other', 'price' => 1, 'stock' => 1, 'low_stock_threshold' => 0]);
+        $migration = require database_path('migrations/2026_10_21_000002_remove_jgjh_from_active_products.php');
+        $migration->up();
+        $this->assertNotNull($target->fresh()->archived_at);
+        $this->assertNull($other->fresh()->archived_at);
+    }
+}

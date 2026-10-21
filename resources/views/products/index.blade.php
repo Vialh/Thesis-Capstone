@@ -92,7 +92,7 @@
         <nav class="nav">
             <a href="{{ route('admin.dashboard') }}"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Home</span></a>
             <a href="{{ route('products.index') }}" class="active"><span class="nav-icon"><x-icon name="package" /></span><span class="nav-text">Products</span></a>
-            <a href="{{ route('reports.index') }}"><span class="nav-icon"><x-icon name="chart" /></span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('raw-materials.index') }}"><span class="nav-icon"><x-icon name="layers" /></span><span class="nav-text">Raw Materials</span></a>
             <a href="{{ route('sales.index') }}"><span class="nav-icon"><x-icon name="wallet" /></span><span class="nav-text">Sales</span></a>
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
