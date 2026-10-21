@@ -38,9 +38,14 @@ class AuthController extends Controller
                 ])->onlyInput('username');
             }
 
-            // Redirect based on the user's role
-            if (Auth::user()->role === 'admin') {
+            $user = Auth::user();
+
+            if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard');
+            }
+
+            if ($user->must_change_password) {
+                return redirect()->route('password.change');
             }
 
             return redirect()->route('employee.dashboard');

@@ -18,6 +18,7 @@ use Illuminate\Notifications\Notifiable;
     'role',
     'status',
     'archived_at',
+    'must_change_password',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -36,6 +37,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'archived_at' => 'datetime',
+            'must_change_password' => 'boolean',
         ];
     }
 }

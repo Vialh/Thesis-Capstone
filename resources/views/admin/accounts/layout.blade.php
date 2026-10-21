@@ -62,8 +62,10 @@
             <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
             <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
             <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
-            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
-            <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
+            @if(auth()->user()->role === 'admin')
+                <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
+                <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
+            @endif
         </nav>
     </aside>
     <main class="content">

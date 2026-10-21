@@ -624,6 +624,12 @@
 
         </div>
 
+        @if (session('success'))
+            <div role="status" style="margin-bottom: 20px; padding: 14px 18px; border: 1px solid #bbebc9; border-radius: 8px; background: #eaf8ee; color: #166534;">
+                {{ session('success') }}
+            </div>
+        @endif
+
 
         <!-- ================= STATISTICS ================= -->
 

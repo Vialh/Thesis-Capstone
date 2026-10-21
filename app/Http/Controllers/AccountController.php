@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
@@ -60,18 +62,22 @@ class AccountController extends Controller
     {
         $validated = $this->validateAccount($request);
         $name = trim($validated['first_name'].' '.$validated['last_name']);
+        $temporaryPassword = Str::random(32);
 
         User::create([
             'name' => $name,
             'username' => $validated['email'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
+            'password' => Hash::make($temporaryPassword),
             'role' => 'employee',
             'status' => 'active',
             'archived_at' => null,
+            'must_change_password' => true,
         ]);
 
-        return redirect()->route('admin.accounts.index')->with('success', 'Employee account created successfully.');
+        return redirect()->route('admin.accounts.index')
+            ->with('success', 'Employee account created successfully.')
+            ->with('temporary_password', $temporaryPassword);
     }
 
     public function edit(User $user)
@@ -91,7 +97,6 @@ class AccountController extends Controller
             'name' => trim($validated['first_name'].' '.$validated['last_name']),
             'username' => $validated['email'],
             'email' => $validated['email'],
-            'password' => $validated['password'] ?? $user->password,
             'role' => 'employee',
             'status' => $user->status,
         ]);
@@ -117,14 +122,21 @@ class AccountController extends Controller
 
     private function validateAccount(Request $request, ?User $user = null): array
     {
-        $passwordRules = $user ? ['nullable', 'string', 'min:8', 'confirmed'] : ['required', 'string', 'min:8', 'confirmed'];
-
-        return $request->validate([
+        $rules = [
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
-            'password' => $passwordRules,
-        ]);
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user?->id),
+                Rule::unique('users', 'username')->ignore($user?->id),
+            ],
+        ];
+
+        $rules['password'] = ['prohibited'];
+
+        return $request->validate($rules);
     }
 
     private function ensureEmployee(User $user): void

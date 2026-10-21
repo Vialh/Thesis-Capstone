@@ -9,6 +9,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SalesController;
+use App\Http\Controllers\PasswordChangeController;
 
 // Main URL
 Route::get('/', function () {
@@ -23,7 +24,12 @@ Route::post('/login', [AuthController::class, 'login'])
     ->name('login.submit');
 
 // Authenticated routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'password.change.required'])->group(function () {
+
+    Route::get('/password/change', [PasswordChangeController::class, 'edit'])
+        ->name('password.change');
+    Route::post('/password/change', [PasswordChangeController::class, 'update'])
+        ->name('password.change.update');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'admin'])
