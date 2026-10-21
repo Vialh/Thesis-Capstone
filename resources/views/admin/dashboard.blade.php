@@ -660,6 +660,7 @@
     <!-- ================= MAIN CONTENT ================= -->
 
     <main class="content">
+        @if(session('success'))<div class="flash" role="status">{{ session('success') }}</div>@endif
         @if(session('notification_notice'))<p role="status" style="padding: 16px; background: #eef3fb; border-radius: 8px;">{{ session('notification_notice') }}</p>@endif
 
         <!-- TOP BAR -->

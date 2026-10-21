@@ -12,10 +12,9 @@
             <div><label for="last_name">Last Name</label><input id="last_name" name="last_name" value="{{ old('last_name') }}" required></div>
             <div><label for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" required></div>
             <div><label for="role">Role</label><select id="role" name="role"><option value="employee">Employee</option></select></div>
-            <div><label for="password">Sign-in Password</label><input id="password" type="password" name="password" minlength="8" required></div>
-            <div><label for="password_confirmation">Confirm Password</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="8" required></div>
             <div><label for="status">Status</label><select id="status" name="status"><option value="active">Active</option></select></div>
         </div>
+        <div class="account-note"><strong>A temporary password is generated for you.</strong><p>It will appear once after you create the account. Give it to the employee; they will choose their own password when they first sign in.</p></div>
         <div class="form-actions"><a class="button secondary" href="{{ route('admin.accounts.index') }}">Cancel</a><button type="submit">Create Account</button></div>
     </form>
 </div>

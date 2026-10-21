@@ -554,6 +554,7 @@
     <!-- ================= MAIN CONTENT ================= -->
 
     <main class="content">
+        @if(session('success'))<div class="flash" role="status">{{ session('success') }}</div>@endif
 
         <!-- TOP BAR -->
 

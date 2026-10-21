@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 
 class AccountController extends Controller
 {
@@ -26,7 +28,12 @@ class AccountController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.accounts.index', compact('accounts', 'search'));
+        $encryptedPassword = $request->session()->pull('temporary_password');
+        $temporaryPassword = $encryptedPassword ? Crypt::decryptString($encryptedPassword) : null;
+        $temporaryPasswordEmail = $request->session()->pull('temporary_password_email');
+
+        return response()->view('admin.accounts.index', compact('accounts', 'search', 'temporaryPassword', 'temporaryPasswordEmail'))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function archived(Request $request)
@@ -60,18 +67,24 @@ class AccountController extends Controller
     {
         $validated = $this->validateAccount($request);
         $name = trim($validated['first_name'].' '.$validated['last_name']);
+        $temporaryPassword = Str::password(20);
 
         User::create([
             'name' => $name,
             'username' => $validated['email'],
             'email' => $validated['email'],
-            'password' => $validated['password'],
+            'password' => $temporaryPassword,
+            'must_change_password' => true,
             'role' => 'employee',
             'status' => 'active',
             'archived_at' => null,
         ]);
 
-        return redirect()->route('admin.accounts.index')->with('success', 'Employee account created successfully.');
+        return redirect()->route('admin.accounts.index')->with([
+            'success' => 'Employee account created successfully.',
+            'temporary_password' => Crypt::encryptString($temporaryPassword),
+            'temporary_password_email' => $validated['email'],
+        ]);
     }
 
     public function edit(User $user)
@@ -117,13 +130,13 @@ class AccountController extends Controller
 
     private function validateAccount(Request $request, ?User $user = null): array
     {
-        $passwordRules = $user ? ['nullable', 'string', 'min:8', 'confirmed'] : ['required', 'string', 'min:8', 'confirmed'];
+        $passwordRules = ['nullable', 'string', 'min:8', 'confirmed'];
 
         return $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
-            'password' => $passwordRules,
+            'password' => $user ? $passwordRules : ['exclude'],
         ]);
     }
 

@@ -22,8 +22,13 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.submit');
 
-// Authenticated routes
 Route::middleware('auth')->group(function () {
+    Route::get('/change-password', [AuthController::class, 'showChangePassword'])->name('password.change');
+    Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1')->name('password.change.store');
+});
+
+// Authenticated routes
+Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'admin'])

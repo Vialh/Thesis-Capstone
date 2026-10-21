@@ -4,6 +4,15 @@
 @section('heading', 'Accounts')
 
 @section('content')
+@if($temporaryPassword)
+<section class="credential-note" aria-labelledby="temporary-password-heading">
+    <h2 id="temporary-password-heading">Temporary password &mdash; copy it now</h2>
+    <p>Give this password to {{ $temporaryPasswordEmail }}. It will not be shown again.</p>
+    <div class="credential-copy"><input id="temporaryPassword" type="text" value="{{ $temporaryPassword }}" readonly aria-label="Temporary employee password" autocomplete="off" spellcheck="false"><button type="button" data-copy-password="temporaryPassword">Copy password</button></div>
+    <p class="copy-status" role="status" aria-live="polite"></p>
+</section>
+<script src="{{ asset('js/account-onboarding.js') }}" defer></script>
+@endif
 <div class="panel">
     <div class="toolbar">
         <form class="search search-control" role="search" method="GET" action="{{ route('admin.accounts.index') }}">
