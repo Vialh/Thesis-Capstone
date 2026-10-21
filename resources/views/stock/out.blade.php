@@ -103,7 +103,7 @@
 <div class="container">
 
     <a href="{{ url('/dashboard') }}" class="back">
-        ← Back to Dashboard
+        <x-icon name="arrow-left" /> Back to Dashboard
     </a>
 
     <h2>Stock Out</h2>

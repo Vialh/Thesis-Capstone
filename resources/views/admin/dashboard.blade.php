@@ -380,18 +380,22 @@
         }
 
         .blue-icon {
+            color: #2563eb;
             background: #e9f0ff;
         }
 
         .red-icon {
+            color: #dc2626;
             background: #ffeded;
         }
 
         .green-icon {
+            color: #16a34a;
             background: #eaf8ee;
         }
 
         .purple-icon {
+            color: #7c3aed;
             background: #f0eaff;
         }
 
@@ -643,7 +647,7 @@
     <aside class="sidebar">
 
         <div class="logo">
-            <div class="logo-icon">♛</div>
+            <div class="logo-icon"><x-icon name="crown" /></div>
 
             <span>
                 Camayo Magic<br>
@@ -654,33 +658,33 @@
         <nav class="nav">
 
             <a href="{{ route('admin.dashboard') }}" class="active">
-                <span class="nav-icon">🏠︎</span>
+                <span class="nav-icon"><x-icon name="home" /></span>
                 <span class="nav-text">Home</span>
             </a>
 
             <a href="{{ route('products.index') }}">
-                <span class="nav-icon">▤</span>
+                <span class="nav-icon"><x-icon name="package" /></span>
                 <span class="nav-text">Products</span>
             </a>
 
             <a href="{{ route('reports.index') }}">
-                <span class="nav-icon">▦</span>
+                <span class="nav-icon"><x-icon name="chart" /></span>
                 <span class="nav-text">Reports</span>
             </a>
 
             <a href="{{ route('sales.index') }}">
-                <span class="nav-icon">₱</span>
+                <span class="nav-icon"><x-icon name="wallet" /></span>
                 <span class="nav-text">Sales</span>
             </a>
 
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.accounts.index') }}">
-                    <span class="nav-icon">♙</span>
+                    <span class="nav-icon"><x-icon name="users" /></span>
                     <span class="nav-text">Accounts</span>
                 </a>
 
                 <a href="{{ route('admin.accounts.archived') }}">
-                    <span class="nav-icon">▣</span>
+                    <span class="nav-icon"><x-icon name="archive" /></span>
                     <span class="nav-text">Archived Accounts</span>
                 </a>
             @endif
@@ -705,16 +709,14 @@
             <div class="top-right">
 
                 <div class="search-box">
-                    🔍
+                    <x-icon name="search" />
                     <input type="text" placeholder="Search...">
                 </div>
 
                 @if(auth()->user()->role === 'admin')
                     <div class="notification-wrap" id="notificationMenu">
                         <button class="notification-toggle" id="notificationToggle" type="button" aria-label="Recent item notifications" aria-expanded="false" aria-controls="notificationPanel" data-read-url="{{ route('admin.product-activities.read') }}" data-csrf-token="{{ csrf_token() }}">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
+                            <x-icon name="bell" style="font-size: 20px;" />
                             @if($unreadProductActivityCount > 0)
                                 <span class="notification-count">{{ $unreadProductActivityCount }}</span>
                             @endif
@@ -736,14 +738,14 @@
                 <div class="admin" id="adminMenuToggle" tabindex="0" role="button" aria-expanded="false" aria-controls="adminMenu">
 
                     <div class="admin-avatar">
-                        👤
+                        <x-icon name="user" />
                     </div>
 
                     <span>
                         {{ auth()->user()->name ?? 'Admin' }}
                     </span>
 
-                    <span>⌄</span>
+                    <span><x-icon name="chevron-down" /></span>
 
                     <div class="admin-menu" id="adminMenu">
                         <form method="POST" action="{{ route('logout') }}">
@@ -778,7 +780,7 @@
                 </div>
 
                 <div class="stat-icon blue-icon">
-                    📦
+                    <x-icon name="package" />
                 </div>
 
             </div>
@@ -799,7 +801,7 @@
                 </div>
 
                 <div class="stat-icon red-icon">
-                    ⚠
+                    <x-icon name="alert" />
                 </div>
 
             </div>
@@ -820,7 +822,7 @@
                 </div>
 
                 <div class="stat-icon green-icon">
-                    ↗
+                    <x-icon name="trending-up" />
                 </div>
 
             </div>
@@ -841,7 +843,7 @@
                 </div>
 
                 <div class="stat-icon purple-icon">
-                    🛒
+                    <x-icon name="cart" />
                 </div>
 
             </div>

@@ -56,18 +56,18 @@
 </head>
 <body>
     <aside class="sidebar">
-        <div class="logo"><div class="logo-icon">♛</div><span>Camayo Magic<br>Touch</span></div>
+        <div class="logo"><div class="logo-icon"><x-icon name="crown" /></div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon">🏠︎</span><span class="nav-text">Home</span></a>
-            <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
-            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
-            <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
-            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
-            <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
+            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="package" /></span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="chart" /></span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="wallet" /></span><span class="nav-text">Sales</span></a>
+            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.index', 'admin.accounts.create', 'admin.accounts.edit', 'admin.accounts.update') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
+            <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}"><span class="nav-icon"><x-icon name="archive" /></span><span class="nav-text">Archived Accounts</span></a>
         </nav>
     </aside>
     <main class="content">
-        <header class="topbar"><h1 class="page-title">@yield('heading')</h1><div class="admin"><div class="admin-avatar">♟</div><span>{{ auth()->user()->name }}</span><span>⌄</span><div class="admin-menu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div></div></header>
+        <header class="topbar"><h1 class="page-title">@yield('heading')</h1><div class="admin"><div class="admin-avatar"><x-icon name="user" /></div><span>{{ auth()->user()->name }}</span><span><x-icon name="chevron-down" /></span><div class="admin-menu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div></div></header>
         @if (session('success')) <div class="flash">{{ session('success') }}</div> @endif
         @if ($errors->any()) <div class="errors"><strong>Please correct the following:</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
         @yield('content')

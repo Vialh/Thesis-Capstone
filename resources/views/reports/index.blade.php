@@ -457,7 +457,7 @@
 
     <aside class="sidebar">
         <div class="logo">
-            <div class="logo-icon">♛</div>
+            <div class="logo-icon"><x-icon name="crown" /></div>
             <span>Camayo Magic<br>Touch</span>
         </div>
 
@@ -465,25 +465,25 @@
 
     {{-- Home --}}
     <a href="{{ route('admin.dashboard') }}">
-        <span class="nav-icon">🏠︎</span>
+        <span class="nav-icon"><x-icon name="home" /></span>
         <span class="nav-text">Home</span>
     </a>
 
     {{-- Products --}}
     <a href="{{ route('products.index') }}">
-        <span class="nav-icon">▤</span>
+        <span class="nav-icon"><x-icon name="package" /></span>
         <span class="nav-text">Products</span>
     </a>
 
     {{-- Reports --}}
     <a href="{{ route('reports.index') }}" class="active">
-        <span class="nav-icon">▦</span>
+        <span class="nav-icon"><x-icon name="chart" /></span>
         <span class="nav-text">Reports</span>
     </a>
 
     {{-- Sales --}}
     <a href="{{ route('sales.index') }}">
-        <span class="nav-icon">₱</span>
+        <span class="nav-icon"><x-icon name="wallet" /></span>
         <span class="nav-text">Sales</span>
     </a>
 
@@ -491,12 +491,12 @@
     @if(auth()->user()->role === 'admin')
 
         <a href="{{ route('admin.accounts.index') }}">
-            <span class="nav-icon">♙</span>
+            <span class="nav-icon"><x-icon name="users" /></span>
             <span class="nav-text">Accounts</span>
         </a>
 
         <a href="{{ route('admin.accounts.archived') }}">
-            <span class="nav-icon">▣</span>
+            <span class="nav-icon"><x-icon name="archive" /></span>
             <span class="nav-text">Archived Accounts</span>
         </a>
 
@@ -514,13 +514,13 @@
 
             <div class="topbar-actions">
                 <button type="button" class="pdf-button">
-                    📄 Generate PDF
+                    <x-icon name="file" /> Generate PDF
                 </button>
 
                 <div class="admin" id="adminToggle">
-                    <div class="admin-avatar">♟</div>
+                    <div class="admin-avatar"><x-icon name="user" /></div>
                     <span>{{ auth()->user()->name ?? 'Admin' }}</span>
-                    <span>⌄</span>
+                    <span><x-icon name="chevron-down" /></span>
 
                     <div class="admin-menu" id="adminMenu">
                         <form method="POST" action="{{ route('logout') }}">

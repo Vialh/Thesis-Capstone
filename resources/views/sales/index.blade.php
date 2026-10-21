@@ -65,15 +65,15 @@
 </head>
 <body>
     <aside class="sidebar">
-        <div class="logo"><div class="logo-icon">♛</div><span>Camayo Magic<br>Touch</span></div>
+        <div class="logo"><div class="logo-icon"><x-icon name="crown" /></div><span>Camayo Magic<br>Touch</span></div>
         <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon">🏠︎</span><span class="nav-text">Home</span></a>
-            <a href="{{ route('products.index') }}"><span class="nav-icon">▤</span><span class="nav-text">Products</span></a>
-            <a href="{{ route('reports.index') }}"><span class="nav-icon">▦</span><span class="nav-text">Reports</span></a>
-            <a href="{{ route('sales.index') }}" class="active"><span class="nav-icon">₱</span><span class="nav-text">Sales</span></a>
+            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Home</span></a>
+            <a href="{{ route('products.index') }}"><span class="nav-icon"><x-icon name="package" /></span><span class="nav-text">Products</span></a>
+            <a href="{{ route('reports.index') }}"><span class="nav-icon"><x-icon name="chart" /></span><span class="nav-text">Reports</span></a>
+            <a href="{{ route('sales.index') }}" class="active"><span class="nav-icon"><x-icon name="wallet" /></span><span class="nav-text">Sales</span></a>
             @if(auth()->user()->role === 'admin')
-                <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon">♙</span><span class="nav-text">Accounts</span></a>
-                <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon">▣</span><span class="nav-text">Archived Accounts</span></a>
+                <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
+                <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon"><x-icon name="archive" /></span><span class="nav-text">Archived Accounts</span></a>
             @endif
         </nav>
     </aside>
@@ -82,9 +82,9 @@
         <header class="topbar">
             <h1 class="page-title">Sales</h1>
             <div class="admin">
-                <div class="admin-avatar">♟</div>
+                <div class="admin-avatar"><x-icon name="user" /></div>
                 <span>{{ auth()->user()->name ?? 'Cashier' }}</span>
-                <span>⌄</span>
+                <span><x-icon name="chevron-down" /></span>
                 <div class="admin-menu" id="adminMenu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div>
             </div>
         </header>

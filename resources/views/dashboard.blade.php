@@ -249,18 +249,22 @@
         }
 
         .blue-icon {
+            color: #2563eb;
             background: #e9f0ff;
         }
 
         .red-icon {
+            color: #dc2626;
             background: #ffeded;
         }
 
         .green-icon {
+            color: #16a34a;
             background: #eaf8ee;
         }
 
         .purple-icon {
+            color: #7c3aed;
             background: #f0eaff;
         }
 
@@ -512,7 +516,7 @@
     <aside class="sidebar">
 
         <div class="logo">
-            <div class="logo-icon">♛</div>
+            <div class="logo-icon"><x-icon name="crown" /></div>
 
             <span>
                 Camayo Magic<br>
@@ -523,22 +527,22 @@
         <nav class="nav">
 
             <a href="/" class="active">
-                <span class="nav-icon">🏠︎</span>
+                <span class="nav-icon"><x-icon name="home" /></span>
                 <span class="nav-text">Dashboard</span>
             </a>
 
             <a href="/categories">
-                <span class="nav-icon">▣</span>
+                <span class="nav-icon"><x-icon name="package" /></span>
                 <span class="nav-text">Product</span>
             </a>
 
             <a href="#">
-                <span class="nav-icon">▤</span>
+                <span class="nav-icon"><x-icon name="chart" /></span>
                 <span class="nav-text">Report</span>
             </a>
 
             <a href="#">
-                <span class="nav-icon">▥</span>
+                <span class="nav-icon"><x-icon name="wallet" /></span>
                 <span class="nav-text">Sale</span>
             </a>
 
@@ -562,21 +566,21 @@
             <div class="top-right">
 
                 <div class="search-box">
-                    🔍
+                    <x-icon name="search" />
                     <input type="text" placeholder="Search...">
                 </div>
 
                 <div class="admin">
 
                     <div class="admin-avatar">
-                        👤
+                        <x-icon name="user" />
                     </div>
 
                     <span>
                         {{ auth()->user()->name ?? 'Admin' }}
                     </span>
 
-                    <span>⌄</span>
+                    <span><x-icon name="chevron-down" /></span>
 
                     <div class="admin-menu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div>
 
@@ -606,7 +610,7 @@
                 </div>
 
                 <div class="stat-icon blue-icon">
-                    📦
+                    <x-icon name="package" />
                 </div>
 
             </div>
@@ -627,7 +631,7 @@
                 </div>
 
                 <div class="stat-icon red-icon">
-                    ⚠
+                    <x-icon name="alert" />
                 </div>
 
             </div>
@@ -648,7 +652,7 @@
                 </div>
 
                 <div class="stat-icon green-icon">
-                    ↗
+                    <x-icon name="trending-up" />
                 </div>
 
             </div>
@@ -669,7 +673,7 @@
                 </div>
 
                 <div class="stat-icon purple-icon">
-                    🛒
+                    <x-icon name="cart" />
                 </div>
 
             </div>
