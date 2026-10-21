@@ -25,12 +25,10 @@ class ProductController extends Controller
         return view('products.archived', compact('products'));
     }
 
-    // Show the add product form
+    // Keep every add-item entry point on Products with the floating form open.
     public function create()
     {
-        $categories = Category::orderBy('name')->get();
-
-        return view('products.create', compact('categories'));
+        return $this->index()->with('openAddItem', true);
     }
 
     public function store(Request $request)

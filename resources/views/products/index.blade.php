@@ -165,7 +165,7 @@
         </div>
 
         <a href="{{ route('products.archived') }}" class="button secondary">Archived Products</a>
-        <button type="button" class="button" id="openAddItemModal">
+        <button type="button" class="button" id="openAddItemModal" aria-haspopup="dialog" aria-controls="addItemModal" aria-expanded="false">
             + Add Item
         </button>
     </div>
@@ -288,7 +288,7 @@
     </main>
 
     <div class="modal-backdrop" id="addItemModal" aria-hidden="true">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addItemModalTitle">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addItemModalTitle" tabindex="-1">
             <div class="modal-header">
                 <h2 id="addItemModalTitle">Add Product</h2>
                 <button type="button" class="button close-modal" id="closeAddItemModal" aria-label="Close">×</button>
@@ -527,13 +527,22 @@
             const toggleModal = (show) => {
                 modal.classList.toggle('open', show);
                 modal.setAttribute('aria-hidden', String(!show));
+                const isAddModal = modal === addItemModal;
+                if (isAddModal) openAddItemModal.setAttribute('aria-expanded', String(show));
+                document.body.style.overflow = show ? 'hidden' : '';
+                document.querySelector('.sidebar').inert = show;
+                document.querySelector('main.content').inert = show;
 
                 if (show) {
-                    requestAnimationFrame(centerModal);
+                    requestAnimationFrame(() => {
+                        centerModal();
+                        modalPanel.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+                    });
                 } else {
                     modalPanel.style.left = '';
                     modalPanel.style.top = '';
                     modalPanel.style.transform = 'translate(-50%, -50%)';
+                    if (isAddModal) openAddItemModal.focus();
                 }
             };
 
@@ -582,7 +591,7 @@
         const toggleAddItemModal = makeModalDraggable(addItemModal);
         const toggleEditItemModal = makeModalDraggable(editItemModal);
 
-        @if ($errors->any())
+        @if (($openAddItem ?? false) || $errors->any())
             toggleAddItemModal(true);
         @endif
 
@@ -593,6 +602,17 @@
         cancelEditItemModal.addEventListener('click', () => toggleEditItemModal(false));
 
         document.addEventListener('keydown', (event) => {
+            const activeModal = [addItemModal, editItemModal].find((modal) => modal.classList.contains('open'));
+            if (activeModal && event.key === 'Tab') {
+                const controls = [...activeModal.querySelectorAll('button, input:not([type="hidden"]), select, textarea, a[href]')].filter((control) => !control.disabled && control.getClientRects().length);
+                const first = controls[0];
+                const last = controls[controls.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault(); last?.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault(); first?.focus();
+                }
+            }
             if (event.key === 'Escape' && addItemModal.classList.contains('open')) {
                 toggleAddItemModal(false);
             }

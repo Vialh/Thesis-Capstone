@@ -37,7 +37,11 @@ class ProductCategoryFilterTest extends TestCase
         ]);
 
         $createPage = $this->actingAs($admin)->get('/products/create');
-        $createPage->assertOk();
+        $createPage->assertOk()
+            ->assertViewIs('products.index')
+            ->assertViewHas('openAddItem', true)
+            ->assertSee('id="addItemModal"', false)
+            ->assertSee('role="dialog"', false);
 
         $productsPage = $this->get('/products');
         $productsPage->assertOk()
