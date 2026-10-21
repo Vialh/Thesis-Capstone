@@ -12,7 +12,7 @@ use App\Http\Controllers\SalesController;
 
 // Main URL
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route(auth()->check() ? 'admin.dashboard' : 'login');
 });
 
 // Login

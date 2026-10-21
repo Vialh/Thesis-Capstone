@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Category - Inventory System</title>
-</head>
-<body>
-
-    <h1>Edit Category</h1>
-
-    @if($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+@extends('layouts.app')
+@section('title', 'Edit Category')
+@section('heading', 'Edit Category')
+@section('content')
+<section class="panel auxiliary-panel">
 
     <form
         action="{{ route('categories.update', $category) }}"
@@ -55,6 +42,5 @@
         </a>
 
     </form>
-
-</body>
-</html>
+</section>
+@endsection

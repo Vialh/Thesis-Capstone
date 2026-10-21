@@ -85,25 +85,14 @@
         @media (max-width: 800px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar, .toolbar { align-items: flex-start; flex-direction: column; } .search { max-width: none; width: 100%; } .panel { padding: 16px; overflow-x: auto; } table { min-width: 820px; } .stat-grid { grid-template-columns: 1fr 1fr; } .form-grid { grid-template-columns: 1fr; } }
     </style>
     @include('partials.navigation')
+    @include('partials.theme')
 </head>
 <body>
-    <aside class="sidebar">
-        <div class="logo"><div class="logo-icon"><x-icon name="crown" /></div><span>Camayo Magic<br>Touch</span></div>
-        <nav class="nav">
-            <a href="{{ route('admin.dashboard') }}"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Home</span></a>
-            <a href="{{ route('products.index') }}" class="active"><span class="nav-icon"><x-icon name="package" /></span><span class="nav-text">Products</span></a>
-            <a href="{{ route('raw-materials.index') }}"><span class="nav-icon"><x-icon name="layers" /></span><span class="nav-text">Raw Materials</span></a>
-            <a href="{{ route('sales.index') }}"><span class="nav-icon"><x-icon name="wallet" /></span><span class="nav-text">Sales</span></a>
-            @if(auth()->user()->role === 'admin')
-                <a href="{{ route('admin.accounts.index') }}"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
-                <a href="{{ route('admin.accounts.archived') }}"><span class="nav-icon"><x-icon name="archive" /></span><span class="nav-text">Archived Accounts</span></a>
-            @endif
-        </nav>
-    </aside>
+    @include('partials.sidebar')
 
     <main class="content">
         <header class="topbar">
-            <h1 class="page-title">Product Inventory</h1>
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Product Inventory</h1><p class="page-description">Manage your print products and prices.</p></div>
             <div class="admin">
                 <div class="admin-avatar"><x-icon name="user" /></div>
                 <span>{{ auth()->user()->name ?? 'Admin' }}</span>

@@ -508,48 +508,14 @@
         }
     </style>
     @include('partials.navigation')
+    @include('partials.theme')
 </head>
 
 <body>
 
     <!-- ================= SIDEBAR ================= -->
 
-    <aside class="sidebar">
-
-        <div class="logo">
-            <div class="logo-icon"><x-icon name="crown" /></div>
-
-            <span>
-                Camayo Magic<br>
-                Touch
-            </span>
-        </div>
-
-        <nav class="nav">
-
-            <a href="/" class="active">
-                <span class="nav-icon"><x-icon name="home" /></span>
-                <span class="nav-text">Dashboard</span>
-            </a>
-
-            <a href="/categories">
-                <span class="nav-icon"><x-icon name="package" /></span>
-                <span class="nav-text">Product</span>
-            </a>
-
-            <a href="{{ route('raw-materials.index') }}">
-                <span class="nav-icon"><x-icon name="layers" /></span>
-                <span class="nav-text">Raw Materials</span>
-            </a>
-
-            <a href="#">
-                <span class="nav-icon"><x-icon name="wallet" /></span>
-                <span class="nav-text">Sale</span>
-            </a>
-
-        </nav>
-
-    </aside>
+    @include('partials.sidebar')
 
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -560,9 +526,9 @@
 
         <div class="topbar">
 
-            <h1 class="page-title">
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">
                 Dashboard
-            </h1>
+            </h1></div>
 
             <div class="top-right">
 
@@ -603,11 +569,11 @@
                 </div>
 
                 <div class="stat-value">
-                    
+
                 </div>
 
                 <div class="stat-change positive">
-                    
+
                 </div>
 
                 <div class="stat-icon blue-icon">
@@ -624,11 +590,11 @@
                 </div>
 
                 <div class="stat-value">
-                    
+
                 </div>
 
                 <div class="stat-change negative">
-                    
+
                 </div>
 
                 <div class="stat-icon red-icon">
@@ -645,11 +611,11 @@
                 </div>
 
                 <div class="stat-value">
-                    
+
                 </div>
 
                 <div class="stat-change positive">
-                    
+
                 </div>
 
                 <div class="stat-icon green-icon">
@@ -666,11 +632,11 @@
                 </div>
 
                 <div class="stat-value">
-                    
+
                 </div>
 
                 <div class="stat-change positive">
-                    
+
                 </div>
 
                 <div class="stat-icon purple-icon">
@@ -864,11 +830,11 @@
 
                     fill: true,
 
-                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    backgroundColor: 'rgba(182, 76, 48, 0.06)',
 
-                    borderColor: '#2563eb',
+                    borderColor: '#b64c30',
 
-                    pointBackgroundColor: '#2563eb'
+                    pointBackgroundColor: '#b64c30'
                 }]
             },
 
@@ -934,7 +900,7 @@
 
                     data: [],
 
-                    backgroundColor: '#2563eb',
+                    backgroundColor: '#b64c30',
 
                     borderRadius: 4,
 

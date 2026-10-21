@@ -1,120 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Add Product</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f6f8fb;
-            color: #172033;
-        }
-
-        .container {
-            max-width: 700px;
-            margin: 50px auto;
-            padding: 30px;
-            background: white;
-            border: 1px solid #e4e8ef;
-            border-radius: 12px;
-        }
-
-        h1 {
-            margin-top: 0;
-            margin-bottom: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        input,
-        textarea,
-        select {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #dce2ea;
-            border-radius: 8px;
-            font-size: 14px;
-            font-family: inherit;
-            color: #172033;
-            background: white;
-        }
-
-        textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 25px;
-        }
-
-        button,
-        .button {
-            border: 0;
-            border-radius: 8px;
-            padding: 11px 16px;
-            background: #2167ed;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .button.secondary {
-            background: #eef3fb;
-            color: #21457f;
-        }
-
-        .errors {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .errors ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-    </style>
-</head>
-
-<body>
-
+@extends('layouts.app')
+@section('title', 'Add Product')
+@section('heading', 'Add Product')
+@section('content')
 <div class="container">
-
-    <h1>Add Product</h1>
-
-    @if ($errors->any())
-        <div class="errors">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     <form action="{{ route('products.store') }}" method="POST">
 
@@ -214,6 +102,4 @@
     </form>
 
 </div>
-
-</body>
-</html>
+@endsection

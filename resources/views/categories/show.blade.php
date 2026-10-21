@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>View Category - Inventory System</title>
-</head>
-<body>
-
-    <h1>Category Details</h1>
+@extends('layouts.app')
+@section('title', 'Category Details')
+@section('heading', 'Category Details')
+@section('content')
+<section class="panel auxiliary-panel">
 
     <p>
         <strong>ID:</strong>
@@ -31,6 +28,5 @@
     <a href="{{ route('categories.index') }}">
         Back to Categories
     </a>
-
-</body>
-</html>
+</section>
+@endsection

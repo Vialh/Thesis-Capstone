@@ -1,17 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Categories - Inventory System</title>
-</head>
-<body>
-
-    <h1>Categories</h1>
-
-    @if(session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
+@extends('layouts.app')
+@section('title', 'Categories')
+@section('heading', 'Categories')
+@section('content')
+<section class="panel auxiliary-panel">
 
     <a href="{{ route('categories.create') }}">
         Add Category
@@ -20,7 +11,7 @@
     <br><br>
 
     @if($categories->count())
-        <table border="1" cellpadding="10">
+        <table>
             <thead>
                 <tr>
                     <th>ID</th>
@@ -67,6 +58,5 @@
     @else
         <p>No categories found.</p>
     @endif
-
-</body>
-</html>
+</section>
+@endsection

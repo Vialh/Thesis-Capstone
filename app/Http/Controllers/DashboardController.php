@@ -39,6 +39,11 @@ class DashboardController extends Controller
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
         $inStockCount = (int) $inventory->stock_count;
         $outOfStockCount = (int) $inventory->out_of_stock_count;
+        $stockChartData = [
+            max(0, $productCount - (int) $inventory->low_stock_count),
+            max(0, (int) $inventory->low_stock_count - $outOfStockCount),
+            $outOfStockCount,
+        ];
 
         $monthStart = now()->startOfMonth();
         $dailySales = Sale::query()
@@ -103,6 +108,7 @@ class DashboardController extends Controller
             'hasSales',
             'recentSales',
             'productCount',
+            'stockChartData',
             'lowStockCount',
             'inStockCount',
             'outOfStockCount',

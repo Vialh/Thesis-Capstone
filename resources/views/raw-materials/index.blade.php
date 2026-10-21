@@ -7,7 +7,7 @@
     <a class="button" href="{{ route('raw-materials.create') }}">Add Material</a>
 </div>
 <section class="panel">
-    <form class="toolbar" method="GET" action="{{ route('raw-materials.index') }}" style="flex-wrap: wrap;">
+    <form class="toolbar material-filters" method="GET" action="{{ route('raw-materials.index') }}">
         <div><label for="search">Search materials</label><input id="search" name="search" type="search" placeholder="Search by name or description" value="{{ $filters['search'] ?? '' }}"></div>
         <div><label for="category">Category</label><select id="category" name="category"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category }}" @selected(($filters['category'] ?? '') === $category)>{{ $category }}</option>@endforeach</select></div>
         <div><label for="status">Stock Status</label><select id="status" name="status">@foreach(['all' => 'All Stocks', 'in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? 'all') === $value)>{{ $label }}</option>@endforeach</select></div>

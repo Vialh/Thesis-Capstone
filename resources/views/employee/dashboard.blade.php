@@ -541,48 +541,14 @@
         }
     </style>
     @include('partials.navigation')
+    @include('partials.theme')
 </head>
 
 <body>
 
     <!-- ================= SIDEBAR ================= -->
 
-    <aside class="sidebar">
-
-        <div class="logo">
-            <div class="logo-icon"><x-icon name="crown" /></div>
-
-            <span>
-                Camayo Magic<br>
-                Touch
-            </span>
-        </div>
-
-        <nav class="nav">
-
-            <a href="{{ route('employee.dashboard') }}" class="active">
-                <span class="nav-icon"><x-icon name="home" /></span>
-                <span class="nav-text">Home</span>
-            </a>
-
-            <a href="{{ route('products.index') }}">
-                <span class="nav-icon"><x-icon name="package" /></span>
-                <span class="nav-text">Products</span>
-            </a>
-
-            <a href="{{ route('raw-materials.index') }}">
-                <span class="nav-icon"><x-icon name="layers" /></span>
-                <span class="nav-text">Raw Materials</span>
-            </a>
-
-            <a href="{{ route('sales.index') }}">
-                <span class="nav-icon"><x-icon name="wallet" /></span>
-                <span class="nav-text">Sales</span>
-            </a>
-
-        </nav>
-
-    </aside>
+    @include('partials.sidebar')
 
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -593,9 +559,9 @@
 
         <div class="topbar">
 
-            <h1 class="page-title">
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">
                 Employee Dashboard
-            </h1>
+            </h1></div>
 
             <div class="top-right">
 
@@ -639,9 +605,9 @@
                 <div class="stat-title">
                     Total Products
                 </div>
- 
+
                 <div class="stat-value">
-                    {{ $productCount ?? '' }}
+                    {{ $productCount ?? 0 }}
                 </div>
 
                 <div class="stat-change positive">
@@ -662,7 +628,7 @@
                 </div>
 
                 <div class="stat-value">
-                    {{ $lowStockCount ?? '' }}
+                    {{ $lowStockCount ?? 0 }}
                 </div>
 
                 <div class="stat-change negative">
@@ -683,7 +649,7 @@
                 </div>
 
                 <div class="stat-value">
-                    {{ $totalSalesThisMonth > 0 ? '₱ ' . number_format($totalSalesThisMonth, 2) : '' }}
+                    {{ '₱ ' . number_format($totalSalesThisMonth, 2) }}
                 </div>
 
                 <div class="stat-change positive">
@@ -704,7 +670,7 @@
                 </div>
 
                 <div class="stat-value">
-                    {{ $totalOrdersThisMonth ?? '' }}
+                    {{ $totalOrdersThisMonth ?? 0 }}
                 </div>
 
                 <div class="stat-change positive">
@@ -795,7 +761,7 @@
                 <div class="chart-header">
 
                     <h2 class="chart-title">
-                        Stock Status
+                        Product Stock
                     </h2>
 
                 </div>
@@ -803,7 +769,11 @@
                 <div class="stock-content">
 
                     <div class="stock-chart">
-                        <canvas id="stockChart"></canvas>
+                        @if($productCount > 0)
+                        <canvas id="stockChart" role="img" aria-label="Product stock status"></canvas>
+                        @else
+                        <div class="workspace-empty">No active product stock yet.</div>
+                        @endif
                     </div>
 
                     <div class="stock-legend">
@@ -811,19 +781,19 @@
                         <div class="legend-item">
                             <span class="legend-dot legend-green"></span>
                             <span>In Stock</span>
-                            <span class="legend-number"></span>
+                            <span class="legend-number">{{ $stockChartData[0] }}</span>
                         </div>
 
                         <div class="legend-item">
                             <span class="legend-dot legend-orange"></span>
                             <span>Low Stock</span>
-                            <span class="legend-number"></span>
+                            <span class="legend-number">{{ $stockChartData[1] }}</span>
                         </div>
 
                         <div class="legend-item">
                             <span class="legend-dot legend-red"></span>
                             <span>Out of Stock</span>
-                            <span class="legend-number"></span>
+                            <span class="legend-number">{{ $stockChartData[2] }}</span>
                         </div>
 
                     </div>
@@ -909,21 +879,21 @@
 
                     data: @js($salesChartData),
 
-                    borderWidth: 3,
+                    borderWidth: 2,
 
-                    pointRadius: 4,
+                    pointRadius: 2,
 
-                    pointHoverRadius: 6,
+                    pointHoverRadius: 4,
 
                     tension: 0.35,
 
                     fill: true,
 
-                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    backgroundColor: 'rgba(182, 76, 48, 0.06)',
 
-                    borderColor: '#2563eb',
+                    borderColor: '#b64c30',
 
-                    pointBackgroundColor: '#2563eb'
+                    pointBackgroundColor: '#b64c30'
                 }]
             },
 
@@ -990,7 +960,7 @@
                     label: 'Units sold',
                     data: @js($topProductData),
 
-                    backgroundColor: '#2563eb',
+                    backgroundColor: '#b64c30',
 
                     borderRadius: 4,
 
@@ -1050,17 +1020,17 @@
 
         const stockCtx = document.getElementById('stockChart');
 
-        new Chart(stockCtx, {
+        if (stockCtx) new Chart(stockCtx, {
 
             type: 'doughnut',
 
             data: {
 
-                labels: [],
+                labels: ['In Stock', 'Low Stock', 'Out of Stock'],
 
                 datasets: [{
 
-                    data: [],
+                    data: @js($stockChartData),
 
                     backgroundColor: [
                         '#3bb65d',

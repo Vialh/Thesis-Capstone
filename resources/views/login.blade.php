@@ -3,241 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Login - Camayo Magic Touch</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100%;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #e9e9e9;
-            min-height: 100vh;
-        }
-
-        /* Top bar */
-        .top-bar {
-            width: 100%;
-            height: clamp(18px, 1.5vw, 30px);
-            background: #252d3a;
-        }
-
-        /* Center login area */
-        .login-container {
-            min-height: calc(100vh - clamp(18px, 1.5vw, 30px));
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 20px;
-        }
-
-        /* Login box */
-        .login-box {
-            width: min(90vw, 420px);
-            text-align: center;
-        }
-
-        /* Title */
-        .login-box h1 {
-            font-family: Georgia, serif;
-            font-size: clamp(24px, 3vw, 38px);
-            letter-spacing: clamp(1px, 0.2vw, 3px);
-            color: #a55555;
-            margin: 0 0 clamp(30px, 4vw, 50px);
-        }
-
-        /* Inputs */
-        .login-box input {
-            display: block;
-            width: min(75vw, 300px);
-            height: clamp(38px, 4vw, 48px);
-            margin: 0 auto 12px;
-            padding: 8px 14px;
-
-            border: none;
-            border-radius: 2px;
-
-            background: #dedede;
-            color: #222;
-
-            font-size: clamp(13px, 1.2vw, 16px);
-
-            outline: none;
-
-            transition: background 0.2s ease;
-        }
-
-        .login-box input::placeholder {
-            color: #555;
-        }
-
-        .login-box input:focus {
-            background: #d4d4d4;
-        }
-
-        /* Login button */
-        .login-box button {
-            width: min(35vw, 120px);
-            height: clamp(36px, 3.5vw, 45px);
-
-            margin-top: 18px;
-
-            border: none;
-            border-radius: 2px;
-
-            background: #dedede;
-            color: #222;
-
-            font-size: clamp(13px, 1.2vw, 16px);
-
-            cursor: pointer;
-
-            transition:
-                background 0.2s ease,
-                transform 0.1s ease;
-        }
-
-        .login-box button:hover {
-            background: #d0d0d0;
-        }
-
-        .login-box button:active {
-            transform: scale(0.98);
-        }
-
-        /* Error message */
-        .error {
-            width: min(75vw, 300px);
-            margin: 12px auto;
-
-            color: #a00000;
-
-            font-size: clamp(12px, 1vw, 14px);
-        }
-
-        /* Smaller screens */
-        @media (max-width: 600px) {
-
-            .login-container {
-                padding: 20px;
-            }
-
-            .login-box {
-                width: 100%;
-            }
-
-            .login-box h1 {
-                font-size: clamp(22px, 7vw, 30px);
-                margin-bottom: 35px;
-            }
-
-            .login-box input {
-                width: min(85vw, 320px);
-                height: 44px;
-            }
-
-            .login-box button {
-                width: 110px;
-                height: 42px;
-            }
-
-            .error {
-                width: min(85vw, 320px);
-            }
-        }
-
-        /* Very small phones */
-        @media (max-width: 350px) {
-
-            .login-box h1 {
-                font-size: 21px;
-            }
-
-            .login-box input {
-                width: 90vw;
-            }
-
-            .error {
-                width: 90vw;
-            }
-        }
-
-        /* Large screens */
-        @media (min-width: 1600px) {
-
-            .login-box {
-                width: 500px;
-            }
-
-            .login-box h1 {
-                font-size: 42px;
-            }
-
-            .login-box input {
-                width: 350px;
-                height: 52px;
-            }
-
-            .login-box button {
-                width: 140px;
-                height: 50px;
-            }
-        }
-    </style>
+    <title>Sign in | Camayo Magic Touch</title>
+    @include('partials.theme')
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
-
-<body>
-
-    <div class="top-bar"></div>
-
-    <div class="login-container">
-
-        <div class="login-box">
-
-            <h1>Camayo Magic Touch</h1>
-
-            <form method="POST" action="{{ route('login.submit') }}">
-                @csrf
-
-                <input
-                    type="text"
-                    name="username"
-                    placeholder="EMAIL OR USERNAME"
-                    value="{{ old('username') }}"
-                    required
-                >
-
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="PASSWORD"
-                    required
-                >
-
-                @if ($errors->any())
-                    <div class="error">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
-
-                <button type="submit">LOGIN</button>
-
-            </form>
-
-        </div>
-
-    </div>
-
+<body class="login-page">
+    <main class="login-layout">
+        <section class="login-art" aria-label="Camayo Magic Touch Printing Services">
+            <div class="studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
+            <div class="print-composition" aria-hidden="true">
+                <div class="print-sheet">
+                    <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
+                    <div class="proof-label"><span>CAMAYO / PRINT STUDIO</span><span>01</span></div>
+                    <h2>Made<br>to<br><span>print.</span></h2>
+                    <div class="proof-graphic"><span></span><span></span><span></span><span></span></div>
+                    <div class="proof-footer"><span>IDEAS ON PAPER.</span><span>C / M / Y / K</span></div>
+                </div>
+            </div>
+            <div class="art-caption"><span>From the first proof to the final print.</span><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+        </section>
+        <section class="login-form-side" aria-labelledby="login-heading">
+            <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
+            <div class="login-topnote">THE PRINT SHOP WORKSPACE</div>
+            <div class="login-box">
+                <p class="eyebrow">BACK AT THE PRINT DESK</p>
+                <h1 id="login-heading">Welcome back.</h1>
+                <p class="login-intro">Sign in to manage your products, materials<br>and daily sales.</p>
+                @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
+                <form method="POST" action="{{ route('login.submit') }}">
+                    @csrf
+                    <div class="login-field"><label for="username">Email or username</label><input id="username" name="username" type="text" value="{{ old('username') }}" placeholder="Enter your email or username" autocomplete="username" required autofocus></div>
+                    <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" id="togglePassword">Show</button></div></div>
+                    <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
+                </form>
+                <p class="login-help">Need access or help signing in?<br>Contact your shop administrator.</p>
+            </div>
+            <footer class="login-footer"><span>Camayo Magic Touch</span><span>Staff access only</span></footer>
+        </section>
+    </main>
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const password = document.getElementById('password');
+            const visible = password.type === 'password';
+            password.type = visible ? 'text' : 'password';
+            this.textContent = visible ? 'Hide' : 'Show';
+            this.setAttribute('aria-pressed', String(visible));
+        });
+    </script>
 </body>
 </html>

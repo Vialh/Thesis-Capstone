@@ -1,21 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Category - Inventory System</title>
-</head>
-<body>
-
-    <h1>Add Category</h1>
-
-    @if($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+@extends('layouts.app')
+@section('title', 'Add Category')
+@section('heading', 'Add Category')
+@section('content')
+<section class="panel auxiliary-panel">
 
     <form action="{{ route('categories.store') }}" method="POST">
 
@@ -49,6 +36,5 @@
         </a>
 
     </form>
-
-</body>
-</html>
+</section>
+@endsection

@@ -1,23 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Stock In</title>
-</head>
-<body>
-
-    <h1>Stock In</h1>
-
-    @if(session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
-
-    @if($errors->any())
-        <ul>
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    @endif
+@extends('layouts.app')
+@section('title', 'Stock In')
+@section('heading', 'Stock In')
+@section('content')
+<section class="panel auxiliary-panel">
 
     <form action="{{ route('stock.in.store') }}" method="POST">
         @csrf
@@ -48,7 +33,5 @@
 
         <button type="submit">Add Stock</button>
     </form>
-
-</body>
-</html>
-
+</section>
+@endsection
