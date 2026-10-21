@@ -12,10 +12,17 @@ class ProductController extends Controller
     // Display all products
     public function index()
     {
-        $products = Product::latest()->get();
+        $products = Product::whereNull('archived_at')->latest()->get();
         $categories = Category::orderBy('name')->get();
 
         return view('products.index', compact('products', 'categories'));
+    }
+
+    public function archived()
+    {
+        $products = Product::whereNotNull('archived_at')->latest('archived_at')->paginate(10);
+
+        return view('products.archived', compact('products'));
     }
 
     // Show the add product form
@@ -125,13 +132,21 @@ class ProductController extends Controller
             ->with('success', 'Product updated successfully.');
     }
 
-    // Delete a product
-    public function destroy(Product $product)
+    public function archive(Product $product)
     {
-        $product->delete();
+        $product->update(['archived_at' => now()]);
 
         return redirect()
             ->route('products.index')
-            ->with('success', 'Product deleted successfully.');
+            ->with('success', 'Product archived successfully.');
+    }
+
+    public function restore(Product $product)
+    {
+        $product->update(['archived_at' => null]);
+
+        return redirect()
+            ->route('products.archived')
+            ->with('success', 'Product restored successfully.');
     }
 }

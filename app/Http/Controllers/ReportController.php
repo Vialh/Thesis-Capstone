@@ -19,17 +19,18 @@ class ReportController extends Controller
         ]);
 
         // Overall inventory summary
-        $totalProducts = Product::count();
-        $totalStock = Product::sum('stock');
+        $totalProducts = Product::whereNull('archived_at')->count();
+        $totalStock = Product::whereNull('archived_at')->sum('stock');
 
-        $lowStockCount = Product::where('stock', '>', 0)
+        $lowStockCount = Product::whereNull('archived_at')
+            ->where('stock', '>', 0)
             ->whereColumn('stock', '<=', 'low_stock_threshold')
             ->count();
 
-        $outOfStockCount = Product::where('stock', '<=', 0)->count();
+        $outOfStockCount = Product::whereNull('archived_at')->where('stock', '<=', 0)->count();
 
         // Current inventory, filtered by status
-        $productQuery = Product::with('category')->orderBy('name');
+        $productQuery = Product::whereNull('archived_at')->with('category')->orderBy('name');
 
         $status = $filters['status'] ?? 'all';
 
@@ -49,6 +50,7 @@ class ReportController extends Controller
 
         // Inventory alerts: out-of-stock and low-stock products
         $inventoryAlerts = Product::with('category')
+            ->whereNull('archived_at')
             ->where(function ($query) {
                 $query->where('stock', '<=', 0)
                     ->orWhere(function ($subQuery) {

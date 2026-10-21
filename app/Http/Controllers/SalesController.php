@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Models\Sale;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class SalesController extends Controller
+{
+    public function index(): View
+    {
+        $products = Product::whereNull('archived_at')->latest()->get();
+
+        return view('sales.index', compact('products'));
+    }
+
+    public function checkout(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('products', 'id')->whereNull('archived_at'),
+            ],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'customer_type' => ['required', 'in:regular,reseller'],
+        ]);
+
+        $products = Product::query()
+            ->whereNull('archived_at')
+            ->whereIn('id', collect($validated['items'])->pluck('product_id'))
+            ->get()
+            ->keyBy('id');
+
+        foreach ($validated['items'] as $item) {
+            $product = $products->get($item['product_id']);
+
+            if ($item['quantity'] > $product->stock) {
+                throw ValidationException::withMessages([
+                    'items' => "There is not enough stock for {$product->name}.",
+                ]);
+            }
+        }
+
+        $request->session()->put('sales_order', [
+            'items' => $validated['items'],
+            'customer_type' => $validated['customer_type'],
+        ]);
+
+        return redirect()->route('sales.payment');
+    }
+
+    public function payment(Request $request): View|RedirectResponse
+    {
+        $cart = $request->session()->get('sales_order');
+
+        if (!$cart) {
+            return redirect()->route('sales.index')
+                ->with('error', 'Add products to the order before proceeding to payment.');
+        }
+
+        $products = Product::query()
+            ->whereNull('archived_at')
+            ->whereIn('id', collect($cart['items'])->pluck('product_id'))
+            ->get()
+            ->keyBy('id');
+
+        if ($products->count() !== count($cart['items'])) {
+            $request->session()->forget('sales_order');
+
+            return redirect()->route('sales.index')
+                ->with('error', 'A product in this order is no longer available. Please create the order again.');
+        }
+
+        return view('sales.payment', $this->orderDetails($cart, $products));
+    }
+
+    public function completePayment(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount_received' => ['required', 'numeric', 'min:0.01'],
+        ]);
+        $cart = $request->session()->get('sales_order');
+
+        if (!$cart) {
+            return redirect()->route('sales.index')
+                ->with('error', 'This order has expired. Please create the order again.');
+        }
+
+        $payment = DB::transaction(function () use ($cart, $validated): array {
+            $productIds = collect($cart['items'])->pluck('product_id');
+            $products = Product::query()
+                ->whereNull('archived_at')
+                ->whereIn('id', $productIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            if ($products->count() !== count($cart['items'])) {
+                throw ValidationException::withMessages([
+                    'items' => 'A product in this order is no longer available.',
+                ]);
+            }
+
+            foreach ($cart['items'] as $item) {
+                $product = $products->get($item['product_id']);
+
+                if ($item['quantity'] > $product->stock) {
+                    throw ValidationException::withMessages([
+                        'items' => "There is not enough stock for {$product->name}. Please update the order.",
+                    ]);
+                }
+            }
+
+            $order = $this->orderDetails($cart, $products);
+            $amountReceivedCents = (int) round((float) $validated['amount_received'] * 100);
+            $totalCents = (int) round((float) $order['total'] * 100);
+
+            if ($amountReceivedCents < $totalCents) {
+                throw ValidationException::withMessages([
+                    'amount_received' => 'The amount received must cover the order total.',
+                ]);
+            }
+
+            $subtotalCents = (int) round((float) $order['subtotal'] * 100);
+            $discountCents = (int) round((float) $order['discount'] * 100);
+            $lineTotalsCents = $this->allocateDiscount(
+                $cart['items'],
+                $products,
+                $subtotalCents,
+                $discountCents
+            );
+
+            foreach ($cart['items'] as $index => $item) {
+                $product = $products->get($item['product_id']);
+
+                Sale::create([
+                    'product_id' => $product->id,
+                    'quantity' => $item['quantity'],
+                    'total_price' => number_format($lineTotalsCents[$index] / 100, 2, '.', ''),
+                    'sold_at' => now(),
+                ]);
+            }
+
+            return [
+                'change' => number_format(($amountReceivedCents - $totalCents) / 100, 2),
+                'total' => $order['total'],
+            ];
+        });
+
+        $request->session()->forget('sales_order');
+
+        return redirect()->route('sales.index')->with(
+            'success',
+            'Payment recorded. Change due: ₱ '.$payment['change']
+        );
+    }
+
+    private function orderDetails(array $cart, Collection $products): array
+    {
+        $items = [];
+        $subtotalCents = 0;
+
+        foreach ($cart['items'] as $item) {
+            $product = $products->get($item['product_id']);
+            $lineTotalCents = $this->toCents($product->price) * $item['quantity'];
+            $subtotalCents += $lineTotalCents;
+            $items[] = [
+                'product' => $product,
+                'quantity' => $item['quantity'],
+                'line_total' => number_format($lineTotalCents / 100, 2, '.', ''),
+            ];
+        }
+
+        $discountCents = $cart['customer_type'] === 'reseller'
+            ? (int) round($subtotalCents * 0.15)
+            : 0;
+
+        return [
+            'items' => $items,
+            'customerType' => $cart['customer_type'],
+            'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
+            'discount' => number_format($discountCents / 100, 2, '.', ''),
+            'total' => number_format(($subtotalCents - $discountCents) / 100, 2, '.', ''),
+        ];
+    }
+
+    private function allocateDiscount(
+        array $items,
+        Collection $products,
+        int $subtotalCents,
+        int $discountCents
+    ): array {
+        $lineDiscounts = [];
+        $remainders = [];
+        $allocatedDiscountCents = 0;
+
+        foreach ($items as $index => $item) {
+            $lineSubtotalCents = $this->toCents($products->get($item['product_id'])->price) * $item['quantity'];
+            $discountNumerator = $subtotalCents > 0 ? $discountCents * $lineSubtotalCents : 0;
+            $lineDiscounts[$index] = $subtotalCents > 0
+                ? intdiv($discountNumerator, $subtotalCents)
+                : 0;
+            $remainders[$index] = $subtotalCents > 0
+                ? $discountNumerator % $subtotalCents
+                : 0;
+            $allocatedDiscountCents += $lineDiscounts[$index];
+        }
+
+        arsort($remainders);
+        $remainingDiscountCents = $discountCents - $allocatedDiscountCents;
+
+        foreach (array_keys($remainders) as $index) {
+            if ($remainingDiscountCents <= 0) {
+                break;
+            }
+
+            $lineDiscounts[$index]++;
+            $remainingDiscountCents--;
+        }
+
+        $lineTotalsCents = [];
+
+        foreach ($items as $index => $item) {
+            $lineSubtotalCents = $this->toCents($products->get($item['product_id'])->price) * $item['quantity'];
+            $lineTotalsCents[$index] = $lineSubtotalCents - $lineDiscounts[$index];
+        }
+
+        return $lineTotalsCents;
+    }
+
+    private function toCents(string|int|float $amount): int
+    {
+        return (int) round((float) $amount * 100);
+    }
+}

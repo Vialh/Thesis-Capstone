@@ -16,12 +16,14 @@ class Product extends Model
         'low_stock_threshold',
         'category_id',
         'image',
+        'archived_at',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'stock' => 'integer',
         'low_stock_threshold' => 'integer',
+        'archived_at' => 'datetime',
     ];
 
     public function sales(): HasMany

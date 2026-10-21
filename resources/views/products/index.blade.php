@@ -163,6 +163,7 @@
                    aria-label="Search print item">
         </div>
 
+        <a href="{{ route('products.archived') }}" class="button secondary">Archived Products</a>
         <button type="button" class="button" id="openAddItemModal">
             + Add Item
         </button>
@@ -256,16 +257,16 @@
                                 Edit
                             </button>
 
-                            <form action="{{ route('products.destroy', $product) }}"
+                            <form action="{{ route('products.archive', $product) }}"
                                   method="POST"
                                   style="display:inline;">
                                 @csrf
-                                @method('DELETE')
+                                @method('PATCH')
 
                                 <button type="submit"
                                         class="button danger"
-                                        onclick="return confirm('Are you sure you want to remove this product?')">
-                                    Remove
+                                        onclick="return confirm('Archive this product? It will no longer appear in Sales.')">
+                                    Archive
                                 </button>
                             </form>
                         </div>

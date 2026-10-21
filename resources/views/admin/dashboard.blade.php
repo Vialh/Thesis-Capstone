@@ -7,7 +7,7 @@
     <title>Admin Dashboard - Camayo Magic Touch</title>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 
     <style>
         * {
@@ -1005,6 +1005,7 @@
         ============================================
         */
 
+        window.addEventListener('load', () => {
         const salesCtx = document.getElementById('salesChart');
 
         new Chart(salesCtx, {
@@ -1203,6 +1204,7 @@
 
             }
 
+        });
         });
 
         const adminMenuToggle = document.getElementById('adminMenuToggle');

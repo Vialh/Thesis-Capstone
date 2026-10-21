@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SalesController;
 
 // Main URL
 Route::get('/', function () {
@@ -44,12 +45,23 @@ Route::get('/reports', [ReportController::class, 'index'])
     ->name('reports.index');
 
     // Sales
-    Route::get('/sales', function () {
-        return view('sales.index');
-    })->name('sales.index');
+    Route::get('/sales', [SalesController::class, 'index'])
+        ->name('sales.index');
+    Route::post('/sales/checkout', [SalesController::class, 'checkout'])
+        ->name('sales.checkout');
+    Route::get('/sales/payment', [SalesController::class, 'payment'])
+        ->name('sales.payment');
+    Route::post('/sales/payment', [SalesController::class, 'completePayment'])
+        ->name('sales.complete');
 
     // Products
-    Route::resource('products', ProductController::class);
+    Route::get('/products/archived', [ProductController::class, 'archived'])
+        ->name('products.archived');
+    Route::patch('/products/{product}/archive', [ProductController::class, 'archive'])
+        ->name('products.archive');
+    Route::patch('/products/{product}/restore', [ProductController::class, 'restore'])
+        ->name('products.restore');
+    Route::resource('products', ProductController::class)->except(['destroy']);
 
     // Categories
     Route::resource('categories', CategoryController::class);

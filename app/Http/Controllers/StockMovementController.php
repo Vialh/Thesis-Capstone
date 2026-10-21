@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StockMovementController extends Controller
 {
@@ -15,7 +16,7 @@ class StockMovementController extends Controller
 
     public function createIn()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::whereNull('archived_at')->orderBy('name')->get();
 
         return view('stock.in', compact('products'));
     }
@@ -23,7 +24,7 @@ class StockMovementController extends Controller
     public function storeIn(Request $request)
     {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->whereNull('archived_at')],
             'quantity' => 'required|integer|min:1',
             'remarks' => 'nullable|string|max:500',
         ]);
@@ -60,7 +61,7 @@ class StockMovementController extends Controller
 
     public function createOut()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::whereNull('archived_at')->orderBy('name')->get();
 
         return view('stock.out', compact('products'));
     }
@@ -68,7 +69,7 @@ class StockMovementController extends Controller
     public function storeOut(Request $request)
     {
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->whereNull('archived_at')],
             'quantity' => 'required|integer|min:1',
             'remarks' => 'nullable|string|max:500',
         ]);

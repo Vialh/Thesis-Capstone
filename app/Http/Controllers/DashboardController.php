@@ -28,7 +28,7 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        $products = Product::query()->get();
+        $products = Product::query()->whereNull('archived_at')->get();
         $productCount = $products->count();
         $lowStockCount = $products->filter(fn ($product) => $product->stock <= $product->low_stock_threshold)->count();
         $inStockCount = $products->sum('stock');
@@ -55,6 +55,7 @@ class DashboardController extends Controller
             ->all();
 
         $topProducts = Product::query()
+            ->whereNull('archived_at')
             ->withSum('sales', 'quantity')
             ->orderByDesc('sales_sum_quantity')
             ->take(5)
