@@ -146,12 +146,13 @@
 
 <div class="panel">
     <div class="toolbar">
-        <div class="search">
+        <form class="search search-control" id="productSearchForm" role="search">
             <input type="search"
                    id="productSearch"
                    placeholder="Search print item or SKU..."
-                   aria-label="Search print item">
-        </div>
+                   aria-label="Search print item" value="{{ $searchTerm }}">
+            <button type="submit">Search</button>
+        </form>
 
         <a href="{{ route('products.archived') }}" class="button secondary">Archived Products</a>
         <button type="button" class="button" id="openAddItemModal" aria-haspopup="dialog" aria-controls="addItemModal" aria-expanded="false">
@@ -457,6 +458,10 @@
         });
 
         productSearch.addEventListener('input', filterProducts);
+        document.getElementById('productSearchForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            filterProducts();
+        });
         filterProducts();
 
         const addItemModal = document.getElementById('addItemModal');

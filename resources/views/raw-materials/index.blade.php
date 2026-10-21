@@ -8,10 +8,10 @@
 </div>
 <section class="panel">
     <form class="toolbar material-filters" method="GET" action="{{ route('raw-materials.index') }}">
-        <div><label for="search">Search materials</label><input id="search" name="search" type="search" placeholder="Search by name or description" value="{{ $filters['search'] ?? '' }}"></div>
+        <div class="material-search"><label for="search">Search materials</label><div class="search-control"><input id="search" name="search" type="search" placeholder="Search by name or description" value="{{ $filters['search'] ?? '' }}"><button type="submit">Search</button></div></div>
         <div><label for="category">Category</label><select id="category" name="category"><option value="">All Categories</option>@foreach($categories as $category)<option value="{{ $category }}" @selected(($filters['category'] ?? '') === $category)>{{ $category }}</option>@endforeach</select></div>
         <div><label for="status">Stock Status</label><select id="status" name="status">@foreach(['all' => 'All Stocks', 'in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? 'all') === $value)>{{ $label }}</option>@endforeach</select></div>
-        <button type="submit">Search</button><a class="button secondary" href="{{ route('raw-materials.index') }}">Reset</a>
+        <a class="button secondary filter-reset" href="{{ route('raw-materials.index') }}">Reset</a>
     </form>
     <div style="overflow-x: auto;">
         <table>

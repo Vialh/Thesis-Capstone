@@ -6,7 +6,7 @@
 @section('content')
 <div class="panel">
     <div class="toolbar">
-        <form class="search" method="GET" action="{{ route('admin.accounts.index') }}">
+        <form class="search search-control" role="search" method="GET" action="{{ route('admin.accounts.index') }}">
             <input type="search" name="search" value="{{ $search }}" placeholder="Search employees..." aria-label="Search employees">
             <button type="submit">Search</button>
         </form>

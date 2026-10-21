@@ -87,10 +87,10 @@
 
         <div class="pos-layout">
             <section class="panel">
-                <div class="search-wrap">
+                <form class="search-wrap search-control" id="salesSearchForm" role="search">
                     <input type="search" id="productSearch" placeholder="Search item or SKU..." aria-label="Search item">
-                    <button type="button" id="searchProducts">Search</button>
-                </div>
+                    <button type="submit" id="searchProducts">Search</button>
+                </form>
 
                 <div class="catalog">
                     @forelse ($products as $product)
@@ -155,7 +155,10 @@
         };
 
         productSearch.addEventListener('input', filterProducts);
-        document.getElementById('searchProducts').addEventListener('click', filterProducts);
+        document.getElementById('salesSearchForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            filterProducts();
+        });
 
         const orderList = document.getElementById('orderList');
         const orderEmpty = document.getElementById('orderEmpty');

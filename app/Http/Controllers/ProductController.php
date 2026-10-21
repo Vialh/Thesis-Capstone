@@ -12,10 +12,11 @@ class ProductController extends Controller
     // Display all products
     public function index()
     {
+        $searchTerm = request()->validate(['search' => 'nullable|string|max:255'])['search'] ?? '';
         $products = Product::whereNull('archived_at')->latest()->get();
         $categories = Category::orderBy('name')->get();
 
-        return view('products.index', compact('products', 'categories'));
+        return view('products.index', compact('products', 'categories', 'searchTerm'));
     }
 
     public function archived()

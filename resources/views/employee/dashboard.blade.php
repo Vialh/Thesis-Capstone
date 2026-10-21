@@ -565,10 +565,10 @@
 
             <div class="top-right">
 
-                <div class="search-box">
-                    <x-icon name="search" />
-                    <input type="text" placeholder="Search...">
-                </div>
+                <form class="search-control dashboard-search" role="search" method="GET" action="{{ route('products.index') }}">
+                    <input type="search" name="search" placeholder="Search products..." aria-label="Search products">
+                    <button type="submit">Search</button>
+                </form>
 
                 <div class="admin" id="adminMenuToggle" tabindex="0" role="button" aria-expanded="false" aria-controls="adminMenu">
 
