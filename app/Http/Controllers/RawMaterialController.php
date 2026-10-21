@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\RawMaterial;
+use App\Models\ProductActivity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -44,6 +45,7 @@ class RawMaterialController extends Controller
         $data = $request->validate($this->rules() + ['quantity' => 'required|numeric|min:0|max:999999999.999|decimal:0,3']);
         DB::transaction(function () use ($data) {
             $material = RawMaterial::create($data);
+            ProductActivity::recordForEmployee('created', $material->name, 'added raw material '.$material->name.'.', null, $material->id);
             if ((float) $material->quantity > 0) {
                 $material->movements()->create(['type' => 'stock_in', 'quantity' => $material->quantity, 'quantity_before' => 0, 'quantity_after' => $material->quantity, 'unit_cost' => $material->unit_cost, 'notes' => 'Opening stock']);
             }
@@ -60,7 +62,13 @@ class RawMaterialController extends Controller
     public function update(Request $request, RawMaterial $rawMaterial)
     {
         abort_if($rawMaterial->archived_at, 404);
-        $rawMaterial->update($request->validate($this->rules()));
+        $rawMaterial->fill($request->validate($this->rules()));
+        if ($rawMaterial->isDirty()) {
+            DB::transaction(function () use ($rawMaterial) {
+                $rawMaterial->save();
+                ProductActivity::recordForEmployee('updated', $rawMaterial->name, 'updated raw material '.$rawMaterial->name.'.', null, $rawMaterial->id);
+            });
+        }
         return redirect()->route('raw-materials.index')->with('success', 'Material updated successfully.');
     }
 
@@ -77,6 +85,7 @@ class RawMaterialController extends Controller
             }
             $material->update(['quantity' => number_format($after / 1000, 3, '.', '')]);
             $material->movements()->create(['type' => $data['type'], 'quantity' => $data['quantity'], 'quantity_before' => $before / 1000, 'quantity_after' => $after / 1000, 'unit_cost' => $material->unit_cost, 'notes' => $data['notes'] ?? null]);
+            ProductActivity::recordForEmployee('updated', $material->name, 'updated raw material '.$material->name.' stock from '.number_format($before / 1000, 3).' to '.$material->quantity.' '.$material->unit.'.', null, $material->id);
         });
         return redirect()->route('raw-materials.index')->with('success', 'Material stock updated successfully.');
     }

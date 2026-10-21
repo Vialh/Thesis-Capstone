@@ -117,6 +117,20 @@ class DashboardController extends Controller
         ));
     }
 
+    public function openProductActivity(ProductActivity $activity)
+    {
+        abort_unless(auth()->user()->role === 'admin', 403);
+
+        if ($activity->product) {
+            return redirect()->route('products.edit', $activity->product);
+        }
+        if ($activity->rawMaterial && !$activity->rawMaterial->archived_at) {
+            return redirect()->route('raw-materials.edit', $activity->rawMaterial);
+        }
+
+        return redirect()->route('admin.dashboard')->with('notification_notice', 'This notification\'s item is no longer available, or the older notification could not be linked to a specific item.');
+    }
+
     public function markProductActivitiesRead()
     {
         if (auth()->user()->role !== 'admin') {

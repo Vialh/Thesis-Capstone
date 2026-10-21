@@ -54,7 +54,8 @@ class ProductController extends Controller
         ProductActivity::recordForEmployee(
             'created',
             $product->name,
-            'added item '.$product->name.' at price ₱'.number_format((float) $product->price, 2).' with stock '.$product->stock.'.'
+            'added item '.$product->name.' at price ₱'.number_format((float) $product->price, 2).' with stock '.$product->stock.'.',
+            $product->id
         );
 
         return redirect()
@@ -123,7 +124,8 @@ class ProductController extends Controller
             ProductActivity::recordForEmployee(
                 'updated',
                 $product->name,
-                'updated item '.$product->name.': '.implode('; ', $changes).'.'
+                'updated item '.$product->name.': '.implode('; ', $changes).'.',
+                $product->id
             );
         }
 

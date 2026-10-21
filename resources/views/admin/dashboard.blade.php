@@ -235,8 +235,16 @@
         }
 
         .notification-item {
+            display: block;
+            text-decoration: none;
             padding: 13px 16px;
             border-bottom: 1px solid #edf0f4;
+        }
+
+        .notification-item:hover, .notification-item:focus-visible {
+            background: #eef3fb;
+            outline: 2px solid #2563eb;
+            outline-offset: -2px;
         }
 
         .notification-item:last-child {
@@ -698,6 +706,7 @@
     <!-- ================= MAIN CONTENT ================= -->
 
     <main class="content">
+        @if(session('notification_notice'))<p role="status" style="padding: 16px; background: #eef3fb; border-radius: 8px;">{{ session('notification_notice') }}</p>@endif
 
         <!-- TOP BAR -->
 
@@ -725,10 +734,10 @@
                         <div class="notification-panel" id="notificationPanel" role="region" aria-label="Recent item activity">
                             <div class="notification-heading">Recent item activity</div>
                             @forelse($productActivities as $activity)
-                                <div class="notification-item">
+                                <a class="notification-item" href="{{ route('admin.product-activities.open', $activity) }}">
                                     <div class="notification-message">{{ $activity->message }}</div>
                                     <div class="notification-meta">{{ $activity->actor_name }} · {{ $activity->created_at->diffForHumans() }}</div>
-                                </div>
+                                </a>
                             @empty
                                 <div class="notification-empty">No item activity yet.</div>
                             @endforelse

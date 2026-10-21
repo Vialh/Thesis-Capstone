@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/admin/product-activities/read', [DashboardController::class, 'markProductActivitiesRead'])
         ->name('admin.product-activities.read');
+    Route::get('/admin/product-activities/{activity}', [DashboardController::class, 'openProductActivity'])
+        ->middleware('admin')->name('admin.product-activities.open');
 
     // Employee Dashboard
     Route::get('/employee/dashboard', [DashboardController::class, 'employee'])

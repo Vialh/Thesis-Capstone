@@ -12,9 +12,21 @@ class ProductActivity extends Model
         'action',
         'product_name',
         'message',
+        'product_id',
+        'raw_material_id',
     ];
 
-    public static function recordForEmployee(string $action, string $productName, string $message): void
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function rawMaterial()
+    {
+        return $this->belongsTo(RawMaterial::class);
+    }
+
+    public static function recordForEmployee(string $action, string $productName, string $message, ?int $productId = null, ?int $rawMaterialId = null): void
     {
         $actor = auth()->user();
 
@@ -28,6 +40,8 @@ class ProductActivity extends Model
             'action' => $action,
             'product_name' => $productName,
             'message' => $message,
+            'product_id' => $productId,
+            'raw_material_id' => $rawMaterialId,
         ]);
     }
 }
