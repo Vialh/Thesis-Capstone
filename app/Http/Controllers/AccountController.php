@@ -106,7 +106,8 @@ class AccountController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'] ?? $user->password,
             'role' => 'employee',
-            'status' => $user->status,
+            'status' => $validated['status'] ?? $user->status,
+            'archived_at' => ($validated['status'] ?? $user->status) === 'active' ? null : ($user->archived_at ?? now()),
         ]);
 
         return redirect()->route('admin.accounts.index')->with('success', 'Employee account updated successfully.');
@@ -137,6 +138,7 @@ class AccountController extends Controller
             'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'password' => $user ? $passwordRules : ['exclude'],
+            'status' => $user ? ['sometimes', Rule::in(['active', 'inactive'])] : ['exclude'],
         ]);
     }
 

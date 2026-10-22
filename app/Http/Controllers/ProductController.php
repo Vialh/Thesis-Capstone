@@ -34,6 +34,7 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['_product_form' => 'create']);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -79,6 +80,7 @@ class ProductController extends Controller
     // Update a product
     public function update(Request $request, Product $product)
     {
+        $request->merge(['_product_form' => 'edit', '_product_id' => $product->id]);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',

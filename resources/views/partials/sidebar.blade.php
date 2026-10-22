@@ -1,4 +1,6 @@
-<aside class="sidebar" aria-label="Main navigation">
+<button type="button" class="mobile-menu-toggle" aria-controls="workspaceSidebar" aria-expanded="false" aria-label="Open navigation"><x-icon name="menu" /><span>Menu</span></button>
+<button type="button" class="mobile-menu-backdrop" aria-label="Close navigation" tabindex="-1" hidden></button>
+<aside class="sidebar" id="workspaceSidebar" aria-label="Main navigation">
     <a class="studio-brand" href="{{ route('admin.dashboard') }}" aria-label="Camayo Magic Touch dashboard">
         <span class="brand-mark" aria-hidden="true">cm<span>t</span></span>
         <span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span>

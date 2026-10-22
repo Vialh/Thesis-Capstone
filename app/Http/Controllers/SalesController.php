@@ -159,7 +159,7 @@ class SalesController extends Controller
 
         $request->session()->forget('sales_order');
 
-        return redirect()->route('sales.index')->with(
+        return redirect()->route('sales.index')->with('sale_completed', true)->with(
             'success',
             'Payment recorded. Change due: ₱ '.$payment['change']
         );

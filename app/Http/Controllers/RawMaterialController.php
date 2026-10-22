@@ -35,6 +35,12 @@ class RawMaterialController extends Controller
         return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount'));
     }
 
+    public function history(RawMaterial $rawMaterial)
+    {
+        $movements = $rawMaterial->movements()->latest('id')->paginate(20);
+        return view('raw-materials.history', ['material' => $rawMaterial, 'movements' => $movements]);
+    }
+
     public function create()
     {
         return view('raw-materials.form', ['material' => new RawMaterial, 'categories' => $this->categories()]);

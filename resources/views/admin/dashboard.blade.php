@@ -688,8 +688,11 @@
                         </button>
                         <div class="notification-panel" id="notificationPanel" role="region" aria-label="Recent item activity">
                             <div class="notification-heading">Recent item activity</div>
+                            @if($unreadProductActivityCount > 0)
+                            <form method="POST" action="{{ route('admin.product-activities.read') }}" class="mark-all-read">@csrf<button type="submit" class="button secondary">Mark all read</button></form>
+                            @endif
                             @forelse($productActivities as $activity)
-                                <a class="notification-item" href="{{ route('admin.product-activities.open', $activity) }}">
+                                <a class="notification-item {{ $activity->id > (auth()->user()->product_activity_last_seen_id ?? 0) && !$readActivityIds->contains($activity->id) ? 'unread' : '' }}" href="{{ route('admin.product-activities.open', $activity) }}">
                                     <div class="notification-message">{{ $activity->message }}</div>
                                     <div class="notification-meta">{{ $activity->actor_name }} · {{ $activity->created_at->diffForHumans() }}</div>
                                 </a>
@@ -796,7 +799,7 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Orders (This Month)
+                    Sale Entries (This Month)
                 </div>
 
                 <div class="stat-value">
@@ -1205,20 +1208,6 @@
                 const isOpen = notificationMenu.classList.toggle('open');
                 notificationToggle.setAttribute('aria-expanded', String(isOpen));
 
-                const notificationCount = notificationToggle.querySelector('.notification-count');
-                if (isOpen && notificationCount) {
-                    fetch(notificationToggle.dataset.readUrl, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': notificationToggle.dataset.csrfToken,
-                            'Accept': 'application/json',
-                        },
-                    }).then((response) => {
-                        if (response.ok) {
-                            notificationCount.remove();
-                        }
-                    });
-                }
             });
 
             notificationMenu.addEventListener('keydown', (event) => {

@@ -667,7 +667,7 @@
             <div class="stat-card">
 
                 <div class="stat-title">
-                    Total Orders (This Month)
+                    Sale Entries (This Month)
                 </div>
 
                 <div class="stat-value">

@@ -14,7 +14,7 @@
             <div><label for="role">Role</label><select id="role" name="role"><option value="employee">Employee</option></select></div>
             <div><label for="password">New Password <small>(leave blank to keep current)</small></label><input id="password" type="password" name="password" minlength="8"></div>
             <div><label for="password_confirmation">Confirm New Password</label><input id="password_confirmation" type="password" name="password_confirmation" minlength="8"></div>
-            <div><label for="status">Status</label><select id="status" name="status"><option value="active" @selected($user->status === 'active')>Active</option><option value="inactive" @selected($user->status !== 'active')>Archived</option></select></div>
+            <div><label for="status">Status</label><select id="status" name="status"><option value="active" @selected(old('status', $user->status) === 'active')>Active</option><option value="inactive" @selected(old('status', $user->status) !== 'active')>Archived</option></select></div>
         </div>
         <div class="form-actions"><a class="button secondary" href="{{ route('admin.accounts.index') }}">Cancel</a><button type="submit">Save Changes</button></div>
     </form>

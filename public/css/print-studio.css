@@ -1,4 +1,5 @@
 /* Shared visual language for the print shop workspace. */
+.mobile-menu-toggle, .mobile-menu-backdrop { display: none; }
 :root { --paper: #f5f4f0; --surface: #fff; --ink: #242622; --muted: #73766e; --line: #e3e4dc; --accent: #b64c30; --accent-hover: #953c26; --accent-soft: #f8eee8; --success: #3d624e; --radius: 8px; font-synthesis: none; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -133,4 +134,45 @@ table, .sales-table { width: 100%; border-collapse: collapse; border: 0; font-va
     .toolbar.material-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .toolbar.material-filters > .material-search { grid-column: 1 / -1; }
     .material-filters .filter-reset { justify-self: start; }
+}
+
+/* Readable controls and concise, responsive records. */
+td, .sales-table td { font-size: 14px; }
+th, .sales-table th { font-size: 12px; }
+label, .form-group label, .status, .stock-pill, .stat-title, .stat-label { font-size: 13px; }
+button, .button, .btn, .back { min-height: 42px; font-size: 13px; }
+.actions .button, .actions button { min-height: 38px; font-size: 12px; }
+.qty-box input[type="number"] { width: 64px; min-width: 54px; min-height: 38px; padding: 6px; text-align: center; }
+.qty-box { flex-wrap: wrap; justify-content: flex-end; }
+.qty-box button { min-height: 40px; min-width: 40px; }
+.qty-box .remove-item { color: var(--accent); background: transparent; }
+.draft-status { color: var(--muted); font-size: 12px; margin: 0 0 16px; }
+.field-error { font-size: 12px; color: #a14b3b; margin: 6px 0 0; }
+[aria-invalid="true"] { border-color: #a14b3b !important; }
+.notification-item.unread { border-left: 3px solid var(--accent); background: #fcf5ef; }
+.mark-all-read { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.mark-all-read button { min-height: 34px; font-size: 12px; }
+.toolbar > .button { align-self: center; }
+.toolbar.material-filters > .filter-reset { align-self: end; }
+@media (max-width: 800px) {
+    .mobile-menu-toggle { display: inline-flex; position: fixed; top: 14px; left: 18px; z-index: 230; background: white; color: var(--ink); border-color: var(--line); min-height: 42px; }
+    .mobile-menu-backdrop:not([hidden]) { display: block; position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; background: #24262280; z-index: 210; }
+    .sidebar { width: 252px; transform: translateX(-100%); z-index: 220; transition: transform 150ms ease; padding-top: 54px; }
+    .navigation-open .sidebar { transform: translateX(0); }
+    .navigation-open { overflow: hidden; }
+    .sidebar .brand-name, .sidebar .nav-text, .sidebar .nav-label, .sidebar .studio-caption { display: block; }
+    .sidebar .studio-brand { padding: 22px 20px; }.sidebar .nav a { justify-content: flex-start; padding: 12px; min-height: 44px; }.sidebar .nav { padding: 0 12px; }.sidebar .nav-label { padding: 14px 24px; }.sidebar-bottom { padding: 22px 20px; }.sidebar .sign-out { width: 100%; }
+    main.content { margin-left: 0; padding: 80px 18px 28px; }
+    .content table.mobile-records { min-width: 0; display: block; width: 100%; }
+    .mobile-records thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .mobile-records tbody { display: block; }
+    .mobile-records tbody tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .mobile-records tbody tr[hidden] { display: none; }
+    .mobile-records tbody tr:last-child { border-bottom: 0; }
+    .mobile-records td { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 14px; padding: 7px 0; text-align: left; border: 0; overflow-wrap: anywhere; }
+    .mobile-records td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: 12px; min-width: 90px; flex-shrink: 0; }
+    .mobile-records td > * { max-width: 100%; }.mobile-records td[colspan] { justify-content: center; padding: 24px 4px; }
+    .content .panel, .content .sales-card { overflow-x: visible; }
+    .mobile-records .actions { flex-wrap: wrap; }.mobile-records details { flex-basis: 100%; }
+    .mobile-records .material-stock-form { min-width: 0; }
 }

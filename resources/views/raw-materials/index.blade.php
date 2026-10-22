@@ -27,8 +27,9 @@
                     <td><span class="status {{ $material->quantity > $material->minimum_stock ? 'active-status' : 'inactive-status' }}">{{ $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock') }}</span></td>
                     <td>
                         <a class="button secondary" href="{{ route('raw-materials.edit', $material) }}">Edit</a>
+                        <a class="button secondary" href="{{ route('raw-materials.history', $material) }}">Stock History</a>
                         <details style="margin-top: 10px;"><summary style="cursor: pointer;">Adjust Stock</summary>
-                            <form method="POST" action="{{ route('raw-materials.stock', $material) }}" style="min-width: 190px; margin-top: 12px;">
+                            <form method="POST" action="{{ route('raw-materials.stock', $material) }}" class="material-stock-form" style="margin-top: 12px;">
                                 @csrf
                                 <label for="type-{{ $material->id }}">Movement</label><select id="type-{{ $material->id }}" name="type"><option value="stock_in">Stock In</option><option value="adjustment_out">Stock Out</option></select>
                                 <label for="quantity-{{ $material->id }}">Quantity ({{ $material->unit }})</label><input id="quantity-{{ $material->id }}" name="quantity" type="number" min="0.001" max="999999999.999" step="0.001" required>

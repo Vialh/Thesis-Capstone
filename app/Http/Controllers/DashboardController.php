@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\Sale;
 use App\Models\RawMaterial;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -93,14 +94,21 @@ class DashboardController extends Controller
         $recentSales = Sale::with('product:id,name')->orderByDesc('sold_at')->orderByDesc('id')->limit(5)->get();
 
         $productActivities = collect();
+        $readActivityIds = collect();
         $unreadProductActivityCount = 0;
         if ($view === 'admin.dashboard' && auth()->user()->role === 'admin') {
             $productActivities = ProductActivity::latest()->take(8)->get();
+            $readActivityIds = DB::table('product_activity_reads')->where('user_id', auth()->id())
+                ->whereIn('product_activity_id', $productActivities->pluck('id'))->pluck('product_activity_id');
             $unreadProductActivityCount = ProductActivity::where(
                 'id',
                 '>',
                 auth()->user()->product_activity_last_seen_id ?? 0
-            )->count();
+            )->whereNotExists(function ($query) {
+                $query->selectRaw('1')->from('product_activity_reads')
+                    ->whereColumn('product_activity_reads.product_activity_id', 'product_activities.id')
+                    ->where('user_id', auth()->id());
+            })->count();
         }
 
         return view($view, compact(
@@ -119,6 +127,7 @@ class DashboardController extends Controller
             'topProductLabels',
             'topProductData',
             'productActivities',
+            'readActivityIds',
             'unreadProductActivityCount'
         ));
     }
@@ -126,6 +135,10 @@ class DashboardController extends Controller
     public function openProductActivity(ProductActivity $activity)
     {
         abort_unless(auth()->user()->role === 'admin', 403);
+        DB::table('product_activity_reads')->updateOrInsert(
+            ['user_id' => auth()->id(), 'product_activity_id' => $activity->id],
+            ['read_at' => now()]
+        );
 
         if ($activity->product) {
             return redirect()->route('products.edit', $activity->product);
@@ -150,6 +163,6 @@ class DashboardController extends Controller
             ])->save();
         }
 
-        return response()->noContent();
+        return request()->expectsJson() ? response()->noContent() : redirect()->route('admin.dashboard')->with('success', 'All notifications marked as read.');
     }
 }

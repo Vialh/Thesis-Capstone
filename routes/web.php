@@ -50,6 +50,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     // Raw materials
     Route::resource('raw-materials', RawMaterialController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::post('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stock'])->name('raw-materials.stock');
+    Route::get('/raw-materials/{raw_material}/history', [RawMaterialController::class, 'history'])->name('raw-materials.history');
 
     // Sales
     Route::get('/sales', [SalesController::class, 'index'])

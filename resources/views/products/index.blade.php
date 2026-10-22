@@ -107,7 +107,7 @@
 
         @if ($errors->any())
             <div class="flash error">
-                <strong>Product was not added.</strong>
+                <strong>Please correct the highlighted fields.</strong>
                 <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -149,7 +149,7 @@
         <form class="search search-control" id="productSearchForm" role="search">
             <input type="search"
                    id="productSearch"
-                   placeholder="Search print item or SKU..."
+                   placeholder="Search print products..."
                    aria-label="Search print item" value="{{ $searchTerm }}">
             <button type="submit">Search</button>
         </form>
@@ -291,6 +291,7 @@
                         <div class="form-group full">
                             <label for="modal_name">Product Name</label>
                             <input type="text" id="modal_name" name="name" value="{{ old('name') }}" placeholder="Enter product name" required>
+                            @if(old('_product_form', 'create') === 'create') @error('name')<p class="field-error" id="modal_name_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
@@ -303,16 +304,19 @@
                                     </option>
                                 @endforeach
                             </select>
+                            @if(old('_product_form', 'create') === 'create') @error('category_id')<p class="field-error" id="modal_category_id_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="modal_description">Description</label>
                             <textarea id="modal_description" name="description" placeholder="Enter product description">{{ old('description') }}</textarea>
+                            @if(old('_product_form', 'create') === 'create') @error('description')<p class="field-error" id="modal_description_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="modal_image">Product Image</label>
                             <input type="file" id="modal_image" name="image" accept="image/*">
+                            @if(old('_product_form', 'create') === 'create') @error('image')<p class="field-error" id="modal_image_error" role="alert">{{ $message }}</p>@enderror @endif
                             <div class="image-upload-preview" id="addImagePreview" aria-live="polite">
                                 <img id="addImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -322,16 +326,19 @@
                         <div class="form-group">
                             <label for="modal_price">Price</label>
                             <input type="number" id="modal_price" name="price" value="{{ old('price') }}" step="0.01" min="0" placeholder="0.00" required>
+                            @if(old('_product_form', 'create') === 'create') @error('price')<p class="field-error" id="modal_price_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group">
                             <label for="modal_stock">Stock</label>
                             <input type="number" id="modal_stock" name="stock" value="{{ old('stock', 0) }}" min="0" required>
+                            @if(old('_product_form', 'create') === 'create') @error('stock')<p class="field-error" id="modal_stock_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="modal_low_stock_threshold">Low Stock Threshold</label>
                             <input type="number" id="modal_low_stock_threshold" name="low_stock_threshold" value="{{ old('low_stock_threshold', 5) }}" min="0" required>
+                            @if(old('_product_form', 'create') === 'create') @error('low_stock_threshold')<p class="field-error" id="modal_low_stock_threshold_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
                     </div>
 
@@ -359,6 +366,7 @@
                         <div class="form-group full">
                             <label for="edit_name">Product Name</label>
                             <input type="text" id="edit_name" name="name" required>
+                            @if(old('_product_form', 'create') === 'edit') @error('name')<p class="field-error" id="edit_name_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
@@ -369,16 +377,19 @@
                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                                 @endforeach
                             </select>
+                            @if(old('_product_form', 'create') === 'edit') @error('category_id')<p class="field-error" id="edit_category_id_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="edit_description">Description</label>
                             <textarea id="edit_description" name="description"></textarea>
+                            @if(old('_product_form', 'create') === 'edit') @error('description')<p class="field-error" id="edit_description_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="edit_image">Product Image</label>
                             <input type="file" id="edit_image" name="image" accept="image/*">
+                            @if(old('_product_form', 'create') === 'edit') @error('image')<p class="field-error" id="edit_image_error" role="alert">{{ $message }}</p>@enderror @endif
                             <div class="image-upload-preview" id="editImagePreview" aria-live="polite">
                                 <img id="editImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -388,16 +399,19 @@
                         <div class="form-group">
                             <label for="edit_price">Price</label>
                             <input type="number" id="edit_price" name="price" step="0.01" min="0" required>
+                            @if(old('_product_form', 'create') === 'edit') @error('price')<p class="field-error" id="edit_price_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group">
                             <label for="edit_stock">Stock</label>
                             <input type="number" id="edit_stock" name="stock" min="0" required>
+                            @if(old('_product_form', 'create') === 'edit') @error('stock')<p class="field-error" id="edit_stock_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
                         <div class="form-group full">
                             <label for="edit_low_stock_threshold">Low Stock Threshold</label>
                             <input type="number" id="edit_low_stock_threshold" name="low_stock_threshold" min="0" required>
+                            @if(old('_product_form', 'create') === 'edit') @error('low_stock_threshold')<p class="field-error" id="edit_low_stock_threshold_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
                     </div>
 
@@ -585,7 +599,7 @@
         const toggleAddItemModal = makeModalDraggable(addItemModal);
         const toggleEditItemModal = makeModalDraggable(editItemModal);
 
-        @if (($openAddItem ?? false) || $errors->any())
+        @if (($openAddItem ?? false) || ($errors->any() && old('_product_form', 'create') === 'create'))
             toggleAddItemModal(true);
         @endif
 
@@ -630,6 +644,20 @@
                 editProductForm.action = `/products/${productId}`;
                 toggleEditItemModal(true);
             });
+        });
+
+        @if($errors->any() && old('_product_form') === 'edit')
+        const failedEdit = @js(collect(old())->only(['name', 'category_id', 'description', 'price', 'stock', 'low_stock_threshold'])->all());
+        editProductForm.action = @js(route('products.update', ['product' => old('_product_id', 0)]));
+        Object.entries(failedEdit).forEach(([field, value]) => {
+            const input = document.getElementById(`edit_${field}`);
+            if (input) input.value = value ?? '';
+        });
+        toggleEditItemModal(true);
+        @endif
+        document.querySelectorAll('.field-error').forEach((message) => {
+            const input = document.getElementById(message.id.replace(/_error$/, ''));
+            if (input) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', message.id); }
         });
     </script>
 </body>

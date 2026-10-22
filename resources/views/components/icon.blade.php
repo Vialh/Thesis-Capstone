@@ -1,6 +1,7 @@
 @props(['name', 'title' => null])
 @php
     $paths = [
+        'menu' => 'M3 6h18M3 12h18M3 18h18',
         'logout' => 'M9 3H4v18h5M9 12h13m-5-5 5 5-5 5',
         'layers' => 'm12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',
         'home' => 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',

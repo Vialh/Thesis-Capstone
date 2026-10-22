@@ -88,7 +88,7 @@
         <div class="pos-layout">
             <section class="panel">
                 <form class="search-wrap search-control" id="salesSearchForm" role="search">
-                    <input type="search" id="productSearch" placeholder="Search item or SKU..." aria-label="Search item">
+                    <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search item">
                     <button type="submit" id="searchProducts">Search</button>
                 </form>
 
@@ -116,7 +116,7 @@
             </section>
 
             <aside class="panel">
-                <h3>Current Order</h3>
+                <h3>Current Order</h3><p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
                 <ul class="order-list" id="orderList" aria-live="polite">
                     <li class="order-empty" id="orderEmpty">No items added yet.</li>
                 </ul>
@@ -166,6 +166,23 @@
         const checkoutButton = document.getElementById('checkoutButton');
         const checkoutForm = document.getElementById('checkoutForm');
         const cart = new Map();
+        const draftKey = 'camayo.sales-draft.v1.' + @js((string) auth()->id());
+        const draftStatus = document.getElementById('draftStatus');
+        let storageAvailable = true;
+        const saveDraft = () => {
+            try {
+                localStorage.setItem(draftKey, JSON.stringify({
+                    items: [...cart].map(([productId, entry]) => ({productId, quantity: entry.quantity})),
+                    customerType: customerType.value,
+                }));
+            } catch { storageAvailable = false; }
+            draftStatus.textContent = storageAvailable
+                ? (cart.size ? 'Draft saved on this device.' : '')
+                : 'This browser cannot save the draft. Keep this page open.';
+        };
+        if (@js((bool) session('sale_completed', false))) {
+            try { localStorage.removeItem(draftKey); } catch { storageAvailable = false; }
+        }
         const currency = new Intl.NumberFormat('en-PH', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
@@ -227,8 +244,19 @@
                         renderOrder();
                     });
 
-                    const quantity = document.createElement('span');
-                    quantity.textContent = String(entry.quantity);
+                    const quantity = document.createElement('input');
+                    quantity.type = 'number';
+                    quantity.min = '1';
+                    quantity.max = String(entry.stock);
+                    quantity.step = '1';
+                    quantity.value = String(entry.quantity);
+                    quantity.setAttribute('aria-label', `Quantity for ${entry.name}`);
+                    quantity.addEventListener('change', () => {
+                        const value = Number(quantity.value);
+                        entry.quantity = Number.isFinite(value) ? Math.min(entry.stock, Math.max(1, Math.floor(value))) : 1;
+                        updateProductButton(productId);
+                        renderOrder();
+                    });
 
                     const increase = document.createElement('button');
                     increase.type = 'button';
@@ -243,7 +271,17 @@
                         }
                     });
 
-                    quantityControls.append(decrease, quantity, increase);
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'remove-item';
+                    remove.textContent = 'Remove';
+                    remove.setAttribute('aria-label', `Remove ${entry.name} from order`);
+                    remove.addEventListener('click', () => {
+                        cart.delete(productId);
+                        updateProductButton(productId);
+                        renderOrder();
+                    });
+                    quantityControls.append(decrease, quantity, increase, remove);
                     row.append(details, quantityControls);
                     orderList.append(row);
                 });
@@ -257,7 +295,32 @@
             document.getElementById('discountAmount').textContent = formatPrice(discountCents);
             document.getElementById('total').textContent = formatPrice(subtotalCents - discountCents);
             checkoutButton.disabled = cart.size === 0;
+            saveDraft();
         };
+
+        const restoreDraft = () => {
+            cart.clear();
+            let draft;
+            try { draft = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { storageAvailable = false; }
+            if (draft && Array.isArray(draft.items)) {
+                draft.items.forEach((saved) => {
+                    const productId = String(saved?.productId);
+                    // Use the current catalog for names, prices, and stock; never trust saved prices.
+                    const item = [...document.querySelectorAll('.item[data-product-id]')].find(el => el.dataset.productId === productId);
+                    const amount = Number(saved?.quantity);
+                    const stock = Number(item?.dataset.stock ?? 0);
+                    if (!item || !Number.isFinite(amount) || amount < 1 || stock < 1) return;
+                    cart.set(productId, {name: item.dataset.productName, priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: Math.min(stock, Math.floor(amount)), stock});
+                });
+                customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
+            }
+            document.querySelectorAll('.item[data-product-id]').forEach(item => updateProductButton(item.dataset.productId));
+            renderOrder();
+        };
+        restoreDraft();
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Proceed to Payment'; }
+        });
 
         document.querySelectorAll('.add-to-cart').forEach((button) => {
             button.addEventListener('click', () => {
@@ -301,7 +364,9 @@
                 index++;
             });
 
-            checkoutForm.submit();
+            checkoutButton.disabled = true;
+            checkoutButton.textContent = 'Preparing payment…';
+            checkoutForm.requestSubmit();
         });
 
         const adminMenuToggle = document.querySelector('.admin');
