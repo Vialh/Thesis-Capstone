@@ -30,7 +30,9 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        $inventory = Product::with('rawMaterials')->whereNull('archived_at')->get();
+        $inventory = Product::select(['id', 'stock', 'low_stock_threshold'])
+            ->with(['rawMaterials' => fn ($query) => $query->select(['raw_materials.id', 'quantity', 'minimum_stock', 'archived_at'])])
+            ->whereNull('archived_at')->get();
         $productCount = $inventory->count();
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
         $inStockCount = $inventory->sum(fn ($product) => $product->availableQuantity());

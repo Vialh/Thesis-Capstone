@@ -1,4 +1,26 @@
 // Network submissions get feedback; local search and cart controls remain immediate.
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('.sidebar .nav a, .sidebar .studio-brand');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.target || link.hasAttribute('download')) return;
+    const target = new URL(link.href, location.href);
+    if (target.origin !== location.origin || target.href === location.href) return;
+    document.documentElement.classList.add('section-loading');
+    link.setAttribute('aria-busy', 'true');
+    const status = document.createElement('div');
+    status.className = 'section-loading-status';
+    status.setAttribute('role', 'status');
+    status.textContent = `Opening ${link.querySelector('.nav-text')?.textContent || 'Overview'}…`;
+    document.querySelector('.section-loading-status')?.remove();
+    document.body.append(status);
+});
+
+window.addEventListener('pageshow', () => {
+    document.documentElement.classList.remove('section-loading');
+    document.querySelector('.section-loading-status')?.remove();
+    document.querySelectorAll('.sidebar [aria-busy]').forEach(link => link.removeAttribute('aria-busy'));
+});
+
 document.addEventListener('submit', (event) => {
     const form = event.target;
     if (event.defaultPrevented || form.method.toLowerCase() !== 'post') return;

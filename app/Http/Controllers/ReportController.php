@@ -20,8 +20,12 @@ class ReportController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
         ]));
         $printing = $request->routeIs('reports.print');
-        $products = Product::with(['category', 'rawMaterials'])->whereNull('archived_at')->orderBy('name')->get();
-        $materials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
+        $products = $filters['inventory'] === 'products'
+            ? Product::with(['category:id,name', 'rawMaterials'])->whereNull('archived_at')->orderBy('name')->get()
+            : collect();
+        $materials = $filters['inventory'] === 'materials'
+            ? RawMaterial::whereNull('archived_at')->orderBy('name')->get()
+            : collect();
         $rows = $filters['inventory'] === 'products'
             ? $products->map(fn ($product) => [
                 'name' => $product->name, 'category' => $product->category?->name ?? 'Uncategorized',
