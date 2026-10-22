@@ -176,3 +176,5 @@ button, .button, .btn, .back { min-height: 42px; font-size: 13px; }
     .mobile-records .actions { flex-wrap: wrap; }.mobile-records details { flex-basis: 100%; }
     .mobile-records .material-stock-form { min-width: 0; }
 }
+.account-menu { position:relative; }.account-menu > summary { list-style:none; cursor:pointer; border-radius:6px; padding:6px; }.account-menu > summary::-webkit-details-marker { display:none; }.account-menu > summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }.account-menu-panel { position:absolute; right:0; top:calc(100% + 8px); min-width:160px; padding:8px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 20px #24262212; z-index:120; }.account-menu-panel form { margin:0; }.account-menu-panel button { width:100%; justify-content:flex-start; gap:10px; background:transparent; color:var(--ink); }.account-menu-panel button:hover { background:var(--paper); }
+@media(max-width:800px) { .account-menu .user-summary > span:nth-child(2) { display:none; } }

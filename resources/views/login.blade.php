@@ -9,26 +9,12 @@
 </head>
 <body class="login-page">
     <main class="login-layout">
-        <section class="login-art" aria-label="Camayo Magic Touch Printing Services">
-            <div class="studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
-            <div class="print-composition" aria-hidden="true">
-                <div class="print-sheet">
-                    <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
-                    <div class="proof-label"><span>CAMAYO / PRINT STUDIO</span><span>01</span></div>
-                    <h2>Made<br>to<br><span>print.</span></h2>
-                    <div class="proof-graphic"><span></span><span></span><span></span><span></span></div>
-                    <div class="proof-footer"><span>IDEAS ON PAPER.</span><span>C / M / Y / K</span></div>
-                </div>
-            </div>
-            <div class="art-caption"><span>From the first proof to the final print.</span><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-        </section>
         <section class="login-form-side" aria-labelledby="login-heading">
-            <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
-            <div class="login-topnote">THE PRINT SHOP WORKSPACE</div>
             <div class="login-box">
-                <p class="eyebrow">BACK AT THE PRINT DESK</p>
-                <h1 id="login-heading">Welcome back.</h1>
-                <p class="login-intro">Sign in to manage your products, materials<br>and daily sales.</p>
+                <div class="studio-brand login-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
+                <p class="eyebrow">STAFF WORKSPACE</p>
+                <h1 id="login-heading">Sign in to your workspace</h1>
+                <p class="login-intro">Sign in to manage your products, materials and daily sales.</p>
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
@@ -38,7 +24,7 @@
                 </form>
                 <p class="login-help">Need access or help signing in?<br>Contact your shop administrator.</p>
             </div>
-            <footer class="login-footer"><span>Camayo Magic Touch</span><span>Staff access only</span></footer>
+            <footer class="login-footer"><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Camayo Magic Touch &middot; Staff access only</span></footer>
         </section>
     </main>
     <script>

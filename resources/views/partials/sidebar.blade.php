@@ -23,6 +23,5 @@
     </nav>
     <div class="sidebar-bottom">
         <div class="studio-caption"><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>The daily print desk.</span></div>
-        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="sign-out" aria-label="Sign out"><x-icon name="logout" /><span class="nav-text">Sign out</span></button></form>
     </div>
 </aside>

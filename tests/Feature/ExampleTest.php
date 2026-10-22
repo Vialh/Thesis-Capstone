@@ -15,6 +15,6 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertRedirect(route('login'));
-        $this->get('/login')->assertOk()->assertSee('Welcome back.')->assertSee('autocomplete="username"', false);
+        $this->get('/login')->assertOk()->assertSee('Sign in to your workspace')->assertSee('autocomplete="username"', false);
     }
 }
