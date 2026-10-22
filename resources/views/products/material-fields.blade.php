@@ -1,7 +1,7 @@
 <fieldset class="form-group full product-materials" id="{{ $prefix }}_materials">
     <legend>Raw materials</legend>
     <input type="hidden" name="material_editor" value="1">
-    <p class="material-help">Select the materials used for one product and enter the quantity of each. For rolls, choose Calculate from print size to share one material across different sizes. Stock is managed in Raw Materials.</p>
+    <p class="material-help">Choose what this product uses. For tarpaulin, just enter the print size.</p>
     @php($selectedMaterials = collect($selectedMaterials ?? [])->keyBy('raw_material_id'))
     <div class="material-options">
         @forelse($rawMaterials as $material)
@@ -13,18 +13,19 @@
                 </label>
                 <div class="material-amount">
                     @if($material->roll_width_ft)
+                    <details class="material-advanced"><summary>Advanced: enter material use manually</summary>
                     <label for="{{ $prefix }}_mode_{{ $material->id }}">Material usage ({{ (float) $material->roll_width_ft }} ft-wide roll)</label>
                     <select class="material-mode" id="{{ $prefix }}_mode_{{ $material->id }}" name="materials[{{ $loop->index }}][mode]" @disabled(!$selected)>
-                        <option value="fixed">Enter quantity manually</option><option value="size" @selected(($selected['mode'] ?? (!empty($selected['print_width_ft']) ? 'size' : 'fixed')) === 'size')>Calculate from print size</option>
-                    </select>
+                        <option value="fixed">Enter quantity manually</option><option value="size" @selected(($selected['mode'] ?? (!empty($selected['quantity']) && empty($selected['print_width_ft']) ? 'fixed' : 'size')) === 'size')>Calculate from print size</option>
+                    </select></details>
                     @endif
-                    <label for="{{ $prefix }}_quantity_{{ $material->id }}">Quantity per item ({{ $material->unit }})</label>
+                    <label for="{{ $prefix }}_quantity_{{ $material->id }}">How many {{ $material->unit }}s for one item?</label>
                     <input type="number" id="{{ $prefix }}_quantity_{{ $material->id }}" name="materials[{{ $loop->index }}][quantity]" value="{{ $selected['quantity'] ?? '' }}" min="0.001" max="999999999.999" step="0.001" placeholder="e.g. 1" @disabled(!$selected) required>
                     @if($material->roll_width_ft)
                     <div class="material-size-fields" hidden>
-                        <label for="{{ $prefix }}_width_{{ $material->id }}">Print width (ft)</label><input data-dimension="print_width_ft" id="{{ $prefix }}_width_{{ $material->id }}" name="materials[{{ $loop->index }}][print_width_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_width_ft'] ?? '' }}" disabled>
-                        <label for="{{ $prefix }}_height_{{ $material->id }}">Print height (ft)</label><input data-dimension="print_height_ft" id="{{ $prefix }}_height_{{ $material->id }}" name="materials[{{ $loop->index }}][print_height_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_height_ft'] ?? '' }}" disabled>
-                        <label for="{{ $prefix }}_allowance_{{ $material->id }}">Extra cutting length per print (cm)</label><input data-dimension="allowance_cm" id="{{ $prefix }}_allowance_{{ $material->id }}" name="materials[{{ $loop->index }}][allowance_cm]" type="number" min="0" max="1000" step="0.01" value="{{ $selected['allowance_cm'] ?? 0 }}" disabled>
+                        <label for="{{ $prefix }}_width_{{ $material->id }}">Print width (feet)</label><input data-dimension="print_width_ft" id="{{ $prefix }}_width_{{ $material->id }}" name="materials[{{ $loop->index }}][print_width_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_width_ft'] ?? '' }}" disabled>
+                        <label for="{{ $prefix }}_height_{{ $material->id }}">Print height (feet)</label><input data-dimension="print_height_ft" id="{{ $prefix }}_height_{{ $material->id }}" name="materials[{{ $loop->index }}][print_height_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_height_ft'] ?? '' }}" disabled>
+                        <label for="{{ $prefix }}_allowance_{{ $material->id }}">Extra space for cutting (cm, leave 0 if none)</label><input data-dimension="allowance_cm" id="{{ $prefix }}_allowance_{{ $material->id }}" name="materials[{{ $loop->index }}][allowance_cm]" type="number" min="0" max="1000" step="0.01" value="{{ $selected['allowance_cm'] ?? 0 }}" disabled>
                     </div>
                     <p class="material-calculation" aria-live="polite"></p>
                     @endif
@@ -48,7 +49,7 @@
     .product-materials legend { font-weight:600; padding:0; margin-bottom:8px; }
     .material-help { color:#62665e; font-size:14px; line-height:1.5; margin:0 0 12px; }
     .material-options { max-height:420px; overflow:auto; border:1px solid #dedfd8; border-radius:8px; padding:12px; }
-    .material-option { display:grid; grid-template-columns:minmax(0,1fr) minmax(140px,1fr); gap:16px; align-items:start; padding:10px 0; }
+    .material-option { display:grid; grid-template-columns:1fr; gap:12px; align-items:start; padding:10px 0; }
     .material-option + .material-option { border-top:1px solid #eeeee8; }
     .material-choice { display:flex !important; align-items:center; gap:10px; margin:0 !important; cursor:pointer; }
     .material-choice input[type=checkbox] { width:18px !important; height:18px !important; flex:0 0 18px; margin:0; accent-color:#292e25; }
@@ -56,6 +57,8 @@
     .material-amount label { display:block; font-size:12px; margin-bottom:6px; }
     .material-amount select { width:100%; margin-bottom:12px; }
     .material-size-fields label { margin-top:10px; }
+    .material-advanced { margin-bottom:12px; font-size:12px; color:#62665e; }
+    .material-advanced summary { cursor:pointer; margin-bottom:8px; }
     .material-calculation { color:#62665e; font-size:12px; line-height:1.5; }
     .material-amount input { width:100%; box-sizing:border-box; }
     .material-amount input:disabled { background:#f3f3ef; }

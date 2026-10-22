@@ -7,6 +7,9 @@
         quantity.disabled = !checked;
         quantity.readOnly = Boolean(sized);
         if (mode) mode.disabled = !checked;
+        row.querySelector('.material-amount').hidden = !checked;
+        quantity.hidden = Boolean(sized);
+        quantity.previousElementSibling.hidden = Boolean(sized);
         const fields = row.querySelector('.material-size-fields');
         if (!fields) return;
         fields.hidden = !sized || !checked;
@@ -37,7 +40,7 @@
         const length = Math.min(...lengths);
         const meters = Math.ceil((length * 0.3048 + allowance / 100) * 1000 - 0.0000001) / 1000;
         quantity.value = meters.toFixed(3);
-        message.textContent = `${meters.toFixed(3)} meters per print, including ${allowance || 0} cm extra length. Uses ${length} ft along the roll; rounded up to the next millimeter. Unused width is treated as waste.`;
+        message.textContent = `One print uses ${meters.toFixed(3)} meters from this roll. Stock is deducted after payment. This includes your cutting allowance; leftover width is counted as waste.`;
     }
 
     window.setProductMaterials = (prefix, materials) => {
@@ -47,7 +50,7 @@
             row.querySelector('[type=checkbox]').checked = Boolean(material);
             row.querySelector('.material-amount > input[type=number]').value = material?.quantity ?? '';
             const mode = row.querySelector('.material-mode');
-            if (mode) mode.value = material?.mode ?? (material?.print_width_ft ? 'size' : 'fixed');
+            if (mode) mode.value = material?.mode ?? (material?.quantity && !material?.print_width_ft ? 'fixed' : 'size');
             row.querySelectorAll('[data-dimension]').forEach(input => {
                 input.value = material?.[input.dataset.dimension] ?? (input.dataset.dimension === 'allowance_cm' ? 0 : '');
             });
