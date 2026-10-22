@@ -33,7 +33,7 @@ class RawMaterialTest extends TestCase
         $this->put(route('raw-materials.update', $material), array_replace($data, ['name' => 'Premium Paper', 'quantity' => 999]))->assertSessionHasNoErrors();
         $this->assertSame('Premium Paper', $material->fresh()->name);
         $this->assertSame('2.500', $material->fresh()->quantity);
-        $this->get('/reports')->assertNotFound();
+        $this->get('/reports?inventory=materials')->assertOk()->assertSee('Premium Paper')->assertDontSee('Inventory Alerts');
     }
 
     public function test_stock_updates_dashboard_and_cannot_go_negative(): void
@@ -43,7 +43,7 @@ class RawMaterialTest extends TestCase
         Product::create(['name' => 'Low Product', 'price' => 100, 'stock' => 0, 'low_stock_threshold' => 5]);
         RawMaterial::create(['name' => 'Archived', 'unit' => 'piece', 'quantity' => 0, 'minimum_stock' => 2, 'unit_cost' => 0, 'archived_at' => now()]);
         foreach (['/admin/dashboard', '/employee/dashboard'] as $url) {
-            $this->get($url)->assertOk()->assertViewHas('lowStockCount', 1)->assertSee('Low Stock Materials')->assertDontSee('Reports');
+            $this->get($url)->assertOk()->assertViewHas('lowStockCount', 1)->assertSee('Low Stock Materials')->assertSee('Reports');
         }
         $this->post(route('raw-materials.stock', $material), ['type' => 'stock_in', 'quantity' => '1.125'])->assertSessionHasNoErrors();
         $this->assertSame('2.375', $material->fresh()->quantity);

@@ -1,0 +1,31 @@
+<section class="panel report-section">
+    <h2>Current Inventory</h2>
+    <p class="report-note">{{ $filters['inventory'] === 'products' ? 'Product availability uses linked raw-material quantities. Low-stock status follows those materials.' : 'Raw-material stock is shown in its own unit of measure.' }} Current stock is shown regardless of the movement date range.</p>
+    <table class="mobile-records">
+        <thead><tr><th>{{ $filters['inventory'] === 'products' ? 'Product' : 'Raw material' }}</th><th>Category</th><th>{{ $filters['inventory'] === 'products' ? 'Price' : 'Unit cost' }}</th><th>{{ $filters['inventory'] === 'products' ? 'Available quantity' : 'Current stock' }}</th><th>Low-stock threshold</th><th>Status</th></tr></thead>
+        <tbody>
+        @forelse($rows as $row)
+            <tr><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['category'] }}</td><td>₱ {{ number_format((float) $row['price'], 2) }}</td><td>{{ number_format((float) $row['quantity'], $filters['inventory'] === 'products' ? 0 : 3) }} {{ $row['unit'] }}</td><td>{{ $row['threshold'] }}</td><td><span class="report-status {{ $row['status'] }}">{{ ['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'][$row['status']] }}</span></td></tr>
+        @empty
+            <tr><td colspan="6" class="empty">No inventory matches the selected status.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</section>
+<section class="panel report-section">
+    <h2>Recent Stock Movements</h2>
+    <p class="report-note">{{ $filters['inventory'] === 'products' ? 'Includes raw-material usage from paid sales and existing product stock movements.' : 'Includes stock additions, adjustments, and raw materials consumed by paid sales.' }} Date and movement filters apply to this history.</p>
+    <table class="mobile-records">
+        <thead><tr><th>Item</th><th>Source</th><th>Movement type</th><th>Quantity</th><th>Remarks</th><th>Date and time</th></tr></thead>
+        <tbody>
+        @forelse($movements as $movement)
+            <tr><td><strong>{{ $movement->name ?? 'Removed item' }}</strong></td><td>{{ $movement->source }}</td><td><span class="report-status {{ $movement->direction === 'in' ? 'in_stock' : 'movement-out' }}">{{ $movement->direction === 'in' ? 'Stock In' : 'Stock Out' }}</span></td><td>{{ number_format((float) $movement->quantity, $movement->source === 'Product' ? 0 : 3) }} {{ $movement->unit }}</td><td>{{ $movement->remarks ?: '—' }}</td><td>{{ \Carbon\Carbon::parse($movement->created_at)->format('M d, Y h:i A') }}</td></tr>
+        @empty
+            <tr><td colspan="6" class="empty">No stock movements match these filters.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+    @if($movements instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
+        <div class="pagination"><span>{{ $movements->total() }} movements</span><div>@if($movements->previousPageUrl())<a href="{{ $movements->previousPageUrl() }}">Previous</a>@endif @if($movements->nextPageUrl())<a href="{{ $movements->nextPageUrl() }}">Next</a>@endif</div></div>
+    @endif
+</section>

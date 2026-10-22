@@ -9,6 +9,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\SalesController;
+use App\Http\Controllers\ReportController;
 
 // Main URL
 Route::get('/', function () {
@@ -61,6 +62,10 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         ->name('sales.payment');
     Route::post('/sales/payment', [SalesController::class, 'completePayment'])
         ->name('sales.complete');
+
+    // Reports
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/print', [ReportController::class, 'index'])->name('reports.print');
 
     // Products
     Route::get('/products/archived', [ProductController::class, 'archived'])
