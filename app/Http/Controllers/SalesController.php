@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Services\ProductMaterials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -16,7 +17,7 @@ class SalesController extends Controller
 {
     public function index(): View
     {
-        $products = Product::whereNull('archived_at')->latest()->get();
+        $products = Product::with('rawMaterials')->whereNull('archived_at')->latest()->get();
 
         return view('sales.index', compact('products'));
     }
@@ -35,7 +36,7 @@ class SalesController extends Controller
             'customer_type' => ['required', 'in:regular,reseller'],
         ]);
 
-        $products = Product::query()
+        $products = Product::with('rawMaterials')
             ->whereNull('archived_at')
             ->whereIn('id', collect($validated['items'])->pluck('product_id'))
             ->get()
@@ -44,12 +45,14 @@ class SalesController extends Controller
         foreach ($validated['items'] as $item) {
             $product = $products->get($item['product_id']);
 
-            if ($item['quantity'] > $product->stock) {
+            if ($item['quantity'] > $product->availableQuantity()) {
                 throw ValidationException::withMessages([
                     'items' => "There is not enough stock for {$product->name}.",
                 ]);
             }
         }
+
+        app(ProductMaterials::class)->check($validated['items'], $products);
 
         $request->session()->put('sales_order', [
             'items' => $validated['items'],
@@ -63,12 +66,12 @@ class SalesController extends Controller
     {
         $cart = $request->session()->get('sales_order');
 
-        if (!$cart) {
+        if (! $cart) {
             return redirect()->route('sales.index')
                 ->with('error', 'Add products to the order before proceeding to payment.');
         }
 
-        $products = Product::query()
+        $products = Product::with('rawMaterials')
             ->whereNull('archived_at')
             ->whereIn('id', collect($cart['items'])->pluck('product_id'))
             ->get()
@@ -91,14 +94,14 @@ class SalesController extends Controller
         ]);
         $cart = $request->session()->get('sales_order');
 
-        if (!$cart) {
+        if (! $cart) {
             return redirect()->route('sales.index')
                 ->with('error', 'This order has expired. Please create the order again.');
         }
 
         $payment = DB::transaction(function () use ($cart, $validated): array {
             $productIds = collect($cart['items'])->pluck('product_id');
-            $products = Product::query()
+            $products = Product::with('rawMaterials')
                 ->whereNull('archived_at')
                 ->whereIn('id', $productIds)
                 ->lockForUpdate()
@@ -114,13 +117,14 @@ class SalesController extends Controller
             foreach ($cart['items'] as $item) {
                 $product = $products->get($item['product_id']);
 
-                if ($item['quantity'] > $product->stock) {
+                if ($item['quantity'] > $product->availableQuantity()) {
                     throw ValidationException::withMessages([
                         'items' => "There is not enough stock for {$product->name}. Please update the order.",
                     ]);
                 }
             }
 
+            $materials = app(ProductMaterials::class)->check($cart['items'], $products, true);
             $order = $this->orderDetails($cart, $products);
             $amountReceivedCents = (int) round((float) $validated['amount_received'] * 100);
             $totalCents = (int) round((float) $order['total'] * 100);
@@ -150,6 +154,8 @@ class SalesController extends Controller
                     'sold_at' => now(),
                 ]);
             }
+
+            app(ProductMaterials::class)->consume($cart['items'], $products, $materials);
 
             return [
                 'change' => number_format(($amountReceivedCents - $totalCents) / 100, 2),

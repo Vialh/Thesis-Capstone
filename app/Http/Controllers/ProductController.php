@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductActivity;
+use App\Models\RawMaterial;
 use Illuminate\Http\Request;
-use App\Models\Category;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -13,10 +16,11 @@ class ProductController extends Controller
     public function index()
     {
         $searchTerm = request()->validate(['search' => 'nullable|string|max:255'])['search'] ?? '';
-        $products = Product::whereNull('archived_at')->latest()->get();
+        $products = Product::with('rawMaterials')->whereNull('archived_at')->latest()->get();
         $categories = Category::orderBy('name')->get();
+        $rawMaterials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
 
-        return view('products.index', compact('products', 'categories', 'searchTerm'));
+        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm'));
     }
 
     public function archived()
@@ -39,8 +43,9 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'low_stock_threshold' => 'required|integer|min:0',
+            'materials' => ['required', 'array', 'min:1'],
+            'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
+            'materials.*.quantity' => ['required', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
             'category_id' => 'nullable|exists:categories,id',
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
@@ -49,12 +54,19 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
-        $product = Product::create($validated);
+        $materials = $validated['materials'];
+        unset($validated['materials']);
+        $product = DB::transaction(function () use ($validated, $materials) {
+            $product = Product::create($validated);
+            $product->rawMaterials()->sync(collect($materials)->mapWithKeys(fn ($material) => [$material['raw_material_id'] => ['quantity_per_unit' => $material['quantity']]])->all());
+
+            return $product;
+        });
 
         ProductActivity::recordForEmployee(
             'created',
             $product->name,
-            'added item '.$product->name.' at price ₱'.number_format((float) $product->price, 2).' with stock '.$product->stock.'.',
+            'added item '.$product->name.' at price ₱'.number_format((float) $product->price, 2).' with linked raw materials.',
             $product->id
         );
 
@@ -73,8 +85,9 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::orderBy('name')->get();
+        $rawMaterials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
 
-        return view('products.edit', compact('product', 'categories'));
+        return view('products.edit', compact('product', 'categories', 'rawMaterials'));
     }
 
     // Update a product
@@ -85,8 +98,11 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
-            'low_stock_threshold' => 'required|integer|min:0',
+            'stock' => 'sometimes|integer|min:0',
+            'low_stock_threshold' => 'sometimes|integer|min:0',
+            'materials' => [$product->rawMaterials()->exists() || $request->has('material_editor') ? 'required' : 'sometimes', 'array', 'min:1'],
+            'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
+            'materials.*.quantity' => ['required', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
             'category_id' => 'nullable|exists:categories,id',
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
@@ -106,7 +122,7 @@ class ProductController extends Controller
         ];
 
         foreach ($trackedFields as $field => $label) {
-            if ((string) $product->getAttribute($field) !== (string) ($validated[$field] ?? null)) {
+            if (array_key_exists($field, $validated) && (string) $product->getAttribute($field) !== (string) ($validated[$field] ?? null)) {
                 $oldValue = $product->getAttribute($field);
                 $newValue = $validated[$field] ?? null;
 
@@ -119,7 +135,18 @@ class ProductController extends Controller
             }
         }
 
-        $product->update($validated);
+        DB::transaction(function () use ($product, $validated, &$changes) {
+            $materials = $validated['materials'] ?? null;
+            unset($validated['materials']);
+            $product->update($validated);
+            if ($materials !== null) {
+                $recipe = collect($materials)->mapWithKeys(fn ($material) => [$material['raw_material_id'] => ['quantity_per_unit' => $material['quantity']]])->all();
+                $result = $product->rawMaterials()->sync($recipe);
+                if (collect($result)->flatten()->isNotEmpty()) {
+                    $changes[] = 'raw materials updated';
+                }
+            }
+        });
 
         if ($changes) {
             ProductActivity::recordForEmployee(

@@ -6,7 +6,7 @@
     <form action="{{ route('products.update', $product) }}" method="POST">
         @csrf @method('PUT')
         <div class="form-grid">
-            @foreach(['name' => 'Product Name', 'price' => 'Price', 'stock' => 'Stock', 'low_stock_threshold' => 'Low Stock Threshold'] as $field => $label)
+            @foreach(['name' => 'Product Name', 'price' => 'Price'] as $field => $label)
             <div class="form-group">
                 <label for="{{ $field }}">{{ $label }}</label>
                 <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'name' ? 'text' : 'number' }}" value="{{ old($field, $product->$field) }}" @if($field !== 'name') min="0" step="{{ $field === 'price' ? '0.01' : '1' }}" @endif required>
@@ -19,6 +19,7 @@
                 @error('category_id')<p class="field-error" id="category_id_error" role="alert">{{ $message }}</p>@enderror
             </div>
             <div class="form-group full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>@error('description')<p class="field-error" id="description_error" role="alert">{{ $message }}</p>@enderror</div>
+            @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit])->all())])
         </div>
         <div class="form-actions"><a class="button secondary" href="{{ route('products.index') }}">Cancel</a><button type="submit">Update Product</button></div>
     </form>

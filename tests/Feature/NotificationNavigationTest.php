@@ -17,7 +17,8 @@ class NotificationNavigationTest extends TestCase
     {
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
-        $data = ['name' => 'Original Item', 'price' => 100, 'stock' => 20, 'low_stock_threshold' => 2];
+        $material = RawMaterial::create(['name' => 'Paper', 'unit' => 'sheet', 'quantity' => 100]);
+        $data = ['materials' => [['raw_material_id' => $material->id, 'quantity' => 1]], 'name' => 'Original Item', 'price' => 100, 'stock' => 20, 'low_stock_threshold' => 2];
         $this->actingAs($employee)->post('/products', $data)->assertSessionHasNoErrors();
         $product = Product::firstOrFail();
         $activity = ProductActivity::firstOrFail();

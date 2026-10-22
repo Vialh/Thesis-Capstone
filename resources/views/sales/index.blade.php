@@ -94,19 +94,19 @@
 
                 <div class="catalog">
                     @forelse ($products as $product)
-                        <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->stock }}">
+                        <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->availableQuantity() }}">
                             <div class="product-details">
                                 <div class="product-name">{{ $product->name }}</div>
                                 <div class="price">₱ {{ number_format((float) $product->price, 2) }}</div>
-                                <div class="stock">{{ $product->stock > 0 ? 'In stock: ' . $product->stock : 'Out of stock' }}</div>
+                                <div class="stock">{{ $product->availableQuantity() > 0 ? 'In stock: ' . $product->availableQuantity() : 'Out of stock' }}</div>
                             </div>
                             @if ($product->image)
                                 <img loading="lazy" decoding="async" class="product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
                             @else
                                 <div class="product-image placeholder" role="img" aria-label="No image for {{ $product->name }}">Image</div>
                             @endif
-                            <button type="button" class="add-to-cart" @disabled($product->stock <= 0)>
-                                {{ $product->stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                            <button type="button" class="add-to-cart" @disabled($product->availableQuantity() <= 0)>
+                                {{ $product->availableQuantity() > 0 ? 'Add to Cart' : 'Out of Stock' }}
                             </button>
                         </article>
                     @empty

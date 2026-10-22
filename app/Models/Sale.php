@@ -28,7 +28,9 @@ class Sale extends Model
     protected static function booted(): void
     {
         static::created(function (self $sale) {
-            $sale->product()->decrement('stock', $sale->quantity);
+            if (! $sale->product->rawMaterials()->exists()) {
+                $sale->product()->decrement('stock', $sale->quantity);
+            }
         });
     }
 }

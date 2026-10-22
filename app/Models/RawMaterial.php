@@ -10,6 +10,11 @@ class RawMaterial extends Model
 
     protected $casts = ['quantity' => 'decimal:3', 'minimum_stock' => 'decimal:3', 'unit_cost' => 'decimal:2', 'archived_at' => 'datetime'];
 
+    public function products()
+    {
+        return $this->belongsToMany(Product::class)->withPivot('quantity_per_unit')->withTimestamps();
+    }
+
     public function movements()
     {
         return $this->hasMany(RawMaterialMovement::class);

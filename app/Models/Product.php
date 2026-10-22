@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Category;
 
 class Product extends Model
 {
@@ -26,16 +25,46 @@ class Product extends Model
         'archived_at' => 'datetime',
     ];
 
+    public function rawMaterials()
+    {
+        return $this->belongsToMany(RawMaterial::class)->withPivot('quantity_per_unit')->withTimestamps();
+    }
+
+    public function availableQuantity(): int
+    {
+        if ($this->rawMaterials->isEmpty()) {
+            return max(0, $this->stock);
+        }
+
+        return (int) $this->rawMaterials->map(function ($material) {
+            if ($material->archived_at) {
+                return 0;
+            }
+            $needed = (int) round((float) $material->pivot->quantity_per_unit * 1000);
+
+            return $needed > 0 ? intdiv((int) round((float) $material->quantity * 1000), $needed) : 0;
+        })->min();
+    }
+
+    public function hasLowStock(): bool
+    {
+        return $this->rawMaterials->isEmpty()
+            ? $this->stock <= $this->low_stock_threshold
+            : $this->rawMaterials->contains(fn ($material) => $material->archived_at || $material->quantity <= $material->minimum_stock);
+    }
+
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
     }
+
     public function category()
-{
-    return $this->belongsTo(Category::class);
-}
-public function stockMovements()
-{
-    return $this->hasMany(StockMovement::class);
-}
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function stockMovements()
+    {
+        return $this->hasMany(StockMovement::class);
+    }
 }

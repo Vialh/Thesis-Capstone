@@ -4,15 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductActivity;
-use App\Models\Sale;
 use App\Models\RawMaterial;
+use App\Models\Sale;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function admin()
     {
-        if (!in_array(auth()->user()->role, ['admin', 'employee'])) {
+        if (! in_array(auth()->user()->role, ['admin', 'employee'])) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -30,21 +30,13 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        // Aggregate in SQL rather than loading every product and sale into PHP.
-        $inventory = Product::query()->whereNull('archived_at')
-            ->selectRaw('COUNT(*) as product_count, COALESCE(SUM(stock), 0) as stock_count')
-            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= low_stock_threshold THEN 1 ELSE 0 END), 0) as low_stock_count')
-            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count')
-            ->first();
-        $productCount = (int) $inventory->product_count;
+        $inventory = Product::with('rawMaterials')->whereNull('archived_at')->get();
+        $productCount = $inventory->count();
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
-        $inStockCount = (int) $inventory->stock_count;
-        $outOfStockCount = (int) $inventory->out_of_stock_count;
-        $stockChartData = [
-            max(0, $productCount - (int) $inventory->low_stock_count),
-            max(0, (int) $inventory->low_stock_count - $outOfStockCount),
-            $outOfStockCount,
-        ];
+        $inStockCount = $inventory->sum(fn ($product) => $product->availableQuantity());
+        $outOfStockCount = $inventory->filter(fn ($product) => $product->availableQuantity() <= 0)->count();
+        $lowProducts = $inventory->filter(fn ($product) => $product->availableQuantity() > 0 && $product->hasLowStock())->count();
+        $stockChartData = [max(0, $productCount - $lowProducts - $outOfStockCount), $lowProducts, $outOfStockCount];
 
         $monthStart = now()->startOfMonth();
         $dailySales = Sale::query()
@@ -143,7 +135,7 @@ class DashboardController extends Controller
         if ($activity->product) {
             return redirect()->route('products.edit', $activity->product);
         }
-        if ($activity->rawMaterial && !$activity->rawMaterial->archived_at) {
+        if ($activity->rawMaterial && ! $activity->rawMaterial->archived_at) {
             return redirect()->route('raw-materials.edit', $activity->rawMaterial);
         }
 

@@ -60,33 +60,7 @@
             >
         </div>
 
-        <div class="form-group">
-            <label for="stock">Stock</label>
-
-            <input
-                type="number"
-                id="stock"
-                name="stock"
-                value="{{ old('stock', 0) }}"
-                min="0"
-                required
-            >
-        </div>
-
-        <div class="form-group">
-            <label for="low_stock_threshold">
-                Low Stock Threshold
-            </label>
-
-            <input
-                type="number"
-                id="low_stock_threshold"
-                name="low_stock_threshold"
-                value="{{ old('low_stock_threshold', 5) }}"
-                min="0"
-                required
-            >
-        </div>
+        @include('products.material-fields', ['prefix' => 'create_page', 'selectedMaterials' => old('materials', [])])
 
         <div class="buttons">
             <button type="submit">

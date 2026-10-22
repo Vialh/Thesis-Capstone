@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\ProductActivity;
+use App\Models\RawMaterial;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,7 +76,9 @@ class DashboardInventoryTest extends TestCase
             'status' => 'active',
         ]);
 
+        $material = RawMaterial::create(['name' => 'Paper', 'unit' => 'sheet', 'quantity' => 100]);
         $createResponse = $this->actingAs($employee)->post('/products', [
+            'materials' => [['raw_material_id' => $material->id, 'quantity' => 1]],
             'name' => 'Sample Product',
             'description' => 'Sample description',
             'price' => 12.50,
@@ -88,6 +91,7 @@ class DashboardInventoryTest extends TestCase
         $product = Product::where('name', 'Sample Product')->firstOrFail();
 
         $updateResponse = $this->actingAs($employee)->put('/products/'.$product->id, [
+            'materials' => [['raw_material_id' => $material->id, 'quantity' => 2]],
             'name' => 'Sample Product',
             'description' => 'Sample description',
             'price' => 17.75,
@@ -105,7 +109,7 @@ class DashboardInventoryTest extends TestCase
         $response->assertSee('Recent item activity');
         $response->assertSee('Jamie Employee');
         $response->assertSee('price changed from ₱12.50 to ₱17.75');
-        $response->assertSee('stock changed from 10 to 7');
+        $response->assertSee('raw materials updated');
         $response->assertSee('class="notification-count">2</span>', false);
         $this->assertSame('Sample Product', ProductActivity::latest()->firstOrFail()->product_name);
 
