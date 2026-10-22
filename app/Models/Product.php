@@ -27,7 +27,7 @@ class Product extends Model
 
     public function rawMaterials()
     {
-        return $this->belongsToMany(RawMaterial::class)->withPivot('quantity_per_unit')->withTimestamps();
+        return $this->belongsToMany(RawMaterial::class)->withPivot('quantity_per_unit', 'print_width_ft', 'print_height_ft', 'allowance_cm')->withTimestamps();
     }
 
     public function availableQuantity(): int

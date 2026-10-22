@@ -19,7 +19,7 @@
                 @error('category_id')<p class="field-error" id="category_id_error" role="alert">{{ $message }}</p>@enderror
             </div>
             <div class="form-group full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>@error('description')<p class="field-error" id="description_error" role="alert">{{ $message }}</p>@enderror</div>
-            @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit])->all())])
+            @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->all())])
         </div>
         <div class="form-actions"><a class="button secondary" href="{{ route('products.index') }}">Cancel</a><button type="submit">Update Product</button></div>
     </form>

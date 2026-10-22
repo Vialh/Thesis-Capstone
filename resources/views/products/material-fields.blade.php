@@ -1,19 +1,33 @@
 <fieldset class="form-group full product-materials" id="{{ $prefix }}_materials">
     <legend>Raw materials</legend>
     <input type="hidden" name="material_editor" value="1">
-    <p class="material-help">Select the materials used for one product and enter the quantity of each. Stock is managed in Raw Materials.</p>
+    <p class="material-help">Select the materials used for one product and enter the quantity of each. For rolls, choose Calculate from print size to share one material across different sizes. Stock is managed in Raw Materials.</p>
     @php($selectedMaterials = collect($selectedMaterials ?? [])->keyBy('raw_material_id'))
     <div class="material-options">
         @forelse($rawMaterials as $material)
             @php($selected = $selectedMaterials->get($material->id))
-            <div class="material-option" data-material-id="{{ $material->id }}">
+            <div class="material-option" data-material-id="{{ $material->id }}" data-roll-width="{{ $material->roll_width_ft }}">
                 <label class="material-choice" for="{{ $prefix }}_material_{{ $material->id }}">
                     <input type="checkbox" id="{{ $prefix }}_material_{{ $material->id }}" name="materials[{{ $loop->index }}][raw_material_id]" value="{{ $material->id }}" @checked($selected)>
                     <span>{{ $material->name }}<small>{{ number_format((float) $material->quantity, 3) }} {{ $material->unit }} available</small></span>
                 </label>
                 <div class="material-amount">
+                    @if($material->roll_width_ft)
+                    <label for="{{ $prefix }}_mode_{{ $material->id }}">Material usage ({{ (float) $material->roll_width_ft }} ft-wide roll)</label>
+                    <select class="material-mode" id="{{ $prefix }}_mode_{{ $material->id }}" name="materials[{{ $loop->index }}][mode]" @disabled(!$selected)>
+                        <option value="fixed">Enter quantity manually</option><option value="size" @selected(($selected['mode'] ?? (!empty($selected['print_width_ft']) ? 'size' : 'fixed')) === 'size')>Calculate from print size</option>
+                    </select>
+                    @endif
                     <label for="{{ $prefix }}_quantity_{{ $material->id }}">Quantity per item ({{ $material->unit }})</label>
                     <input type="number" id="{{ $prefix }}_quantity_{{ $material->id }}" name="materials[{{ $loop->index }}][quantity]" value="{{ $selected['quantity'] ?? '' }}" min="0.001" max="999999999.999" step="0.001" placeholder="e.g. 1" @disabled(!$selected) required>
+                    @if($material->roll_width_ft)
+                    <div class="material-size-fields" hidden>
+                        <label for="{{ $prefix }}_width_{{ $material->id }}">Print width (ft)</label><input data-dimension="print_width_ft" id="{{ $prefix }}_width_{{ $material->id }}" name="materials[{{ $loop->index }}][print_width_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_width_ft'] ?? '' }}" disabled>
+                        <label for="{{ $prefix }}_height_{{ $material->id }}">Print height (ft)</label><input data-dimension="print_height_ft" id="{{ $prefix }}_height_{{ $material->id }}" name="materials[{{ $loop->index }}][print_height_ft]" type="number" min="0.001" max="999.999" step="0.001" value="{{ $selected['print_height_ft'] ?? '' }}" disabled>
+                        <label for="{{ $prefix }}_allowance_{{ $material->id }}">Extra cutting length per print (cm)</label><input data-dimension="allowance_cm" id="{{ $prefix }}_allowance_{{ $material->id }}" name="materials[{{ $loop->index }}][allowance_cm]" type="number" min="0" max="1000" step="0.01" value="{{ $selected['allowance_cm'] ?? 0 }}" disabled>
+                    </div>
+                    <p class="material-calculation" aria-live="polite"></p>
+                    @endif
                 </div>
             </div>
         @empty
@@ -33,34 +47,19 @@
     .product-materials { border:0; padding:0; min-width:0; }
     .product-materials legend { font-weight:600; padding:0; margin-bottom:8px; }
     .material-help { color:#62665e; font-size:14px; line-height:1.5; margin:0 0 12px; }
-    .material-options { max-height:300px; overflow:auto; border:1px solid #dedfd8; border-radius:8px; padding:12px; }
-    .material-option { display:grid; grid-template-columns:minmax(0,1fr) minmax(140px,1fr); gap:16px; align-items:center; padding:10px 0; }
+    .material-options { max-height:420px; overflow:auto; border:1px solid #dedfd8; border-radius:8px; padding:12px; }
+    .material-option { display:grid; grid-template-columns:minmax(0,1fr) minmax(140px,1fr); gap:16px; align-items:start; padding:10px 0; }
     .material-option + .material-option { border-top:1px solid #eeeee8; }
     .material-choice { display:flex !important; align-items:center; gap:10px; margin:0 !important; cursor:pointer; }
     .material-choice input[type=checkbox] { width:18px !important; height:18px !important; flex:0 0 18px; margin:0; accent-color:#292e25; }
     .material-choice small { display:block; color:#62665e; font-size:12px; margin-top:4px; font-weight:400; }
     .material-amount label { display:block; font-size:12px; margin-bottom:6px; }
+    .material-amount select { width:100%; margin-bottom:12px; }
+    .material-size-fields label { margin-top:10px; }
+    .material-calculation { color:#62665e; font-size:12px; line-height:1.5; }
     .material-amount input { width:100%; box-sizing:border-box; }
     .material-amount input:disabled { background:#f3f3ef; }
     @media(max-width:480px) { .material-option { grid-template-columns:1fr; gap:10px; } }
 </style>
-<script>
-    window.setProductMaterials = (prefix, materials) => {
-        const selected = new Map((materials || []).map(material => [String(material.raw_material_id), material.quantity]));
-        document.querySelectorAll(`#${prefix}_materials .material-option`).forEach(row => {
-            const checked = selected.has(row.dataset.materialId);
-            row.querySelector('[type=checkbox]').checked = checked;
-            const quantity = row.querySelector('[type=number]');
-            quantity.disabled = !checked;
-            quantity.value = checked ? selected.get(row.dataset.materialId) : '';
-        });
-    };
-    document.addEventListener('change', event => {
-        if (event.target.matches('.material-choice input[type=checkbox]')) {
-            const quantity = event.target.closest('.material-option').querySelector('[type=number]');
-            quantity.disabled = !event.target.checked;
-            if (event.target.checked) quantity.focus();
-        }
-    });
-</script>
+<script src="{{ asset('js/product-materials.js') }}?v={{ filemtime(public_path('js/product-materials.js')) }}"></script>
 @endonce

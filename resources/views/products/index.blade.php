@@ -240,7 +240,7 @@
                                     data-category-id="{{ $product->category_id ?? '' }}"
                                     data-description="{{ e($product->description ?? '') }}"
                                     data-price="{{ $product->price }}"
-                                    data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit])->toJson() }}"
+                                    data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->toJson() }}"
 
                                     data-image="{{ $product->image ? asset('storage/' . $product->image) : '' }}">
                                 Edit

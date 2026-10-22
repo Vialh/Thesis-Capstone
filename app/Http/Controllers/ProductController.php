@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\RawMaterial;
+use App\Services\ProductRecipe;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,11 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'materials' => ['required', 'array', 'min:1'],
             'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
-            'materials.*.quantity' => ['required', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
+            'materials.*.quantity' => ['nullable', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
+            'materials.*.mode' => ['nullable', 'in:fixed,size'],
+            'materials.*.print_width_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
+            'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
+            'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
@@ -54,11 +59,11 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
-        $materials = $validated['materials'];
+        $materials = app(ProductRecipe::class)->make($validated['materials']);
         unset($validated['materials']);
         $product = DB::transaction(function () use ($validated, $materials) {
             $product = Product::create($validated);
-            $product->rawMaterials()->sync(collect($materials)->mapWithKeys(fn ($material) => [$material['raw_material_id'] => ['quantity_per_unit' => $material['quantity']]])->all());
+            $product->rawMaterials()->sync($materials);
 
             return $product;
         });
@@ -102,7 +107,11 @@ class ProductController extends Controller
             'low_stock_threshold' => 'sometimes|integer|min:0',
             'materials' => [$product->rawMaterials()->exists() || $request->has('material_editor') ? 'required' : 'sometimes', 'array', 'min:1'],
             'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
-            'materials.*.quantity' => ['required', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
+            'materials.*.quantity' => ['nullable', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
+            'materials.*.mode' => ['nullable', 'in:fixed,size'],
+            'materials.*.print_width_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
+            'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
+            'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
@@ -135,13 +144,16 @@ class ProductController extends Controller
             }
         }
 
+        if (isset($validated['materials'])) {
+            $validated['materials'] = app(ProductRecipe::class)->make($validated['materials']);
+        }
+
         DB::transaction(function () use ($product, $validated, &$changes) {
             $materials = $validated['materials'] ?? null;
             unset($validated['materials']);
             $product->update($validated);
             if ($materials !== null) {
-                $recipe = collect($materials)->mapWithKeys(fn ($material) => [$material['raw_material_id'] => ['quantity_per_unit' => $material['quantity']]])->all();
-                $result = $product->rawMaterials()->sync($recipe);
+                $result = $product->rawMaterials()->sync($materials);
                 if (collect($result)->flatten()->isNotEmpty()) {
                     $changes[] = 'raw materials updated';
                 }

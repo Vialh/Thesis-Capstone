@@ -19,7 +19,7 @@
             <tbody>
             @forelse($materials as $material)
                 <tr>
-                    <td><strong>{{ $material->name }}</strong><div>{{ $material->description }}</div></td>
+                    <td><strong>{{ $material->name }}</strong>@if($material->roll_width_ft)<div>{{ (float) $material->roll_width_ft }} ft-wide roll &middot; stock tracked by length</div>@endif<div>{{ $material->description }}</div></td>
                     <td>{{ $material->category ?? 'Uncategorized' }}</td>
                     <td>{{ number_format((float) $material->quantity, 3) }} {{ $material->unit }}</td>
                     <td>{{ number_format((float) $material->minimum_stock, 3) }} {{ $material->unit }}</td>
