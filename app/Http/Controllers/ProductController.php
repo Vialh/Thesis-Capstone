@@ -43,7 +43,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
             'materials' => ['required', 'array', 'min:1'],
             'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
             'materials.*.quantity' => ['nullable', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
@@ -83,7 +83,9 @@ class ProductController extends Controller
     // Show one product
     public function show(Product $product)
     {
-        return view('products.show', compact('product'));
+        return $product->archived_at
+            ? redirect()->route('products.archived')
+            : redirect()->route('products.edit', $product);
     }
 
     // Show the edit form
@@ -102,7 +104,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
             'stock' => 'sometimes|integer|min:0',
             'low_stock_threshold' => 'sometimes|integer|min:0',
             'materials' => [$product->rawMaterials()->exists() || $request->has('material_editor') ? 'required' : 'sometimes', 'array', 'min:1'],

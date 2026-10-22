@@ -6,7 +6,9 @@ use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class StockMovementController extends Controller
 {
@@ -16,7 +18,7 @@ class StockMovementController extends Controller
 
     public function createIn()
     {
-        $products = Product::whereNull('archived_at')->orderBy('name')->get();
+        $products = Product::whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
 
         return view('stock.in', compact('products'));
     }
@@ -25,35 +27,16 @@ class StockMovementController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', Rule::exists('products', 'id')->whereNull('archived_at')],
-            'quantity' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1|max:2147483647',
             'remarks' => 'nullable|string|max:500',
         ]);
 
-        $product = Product::findOrFail($validated['product_id']);
-
-        // Add stock
-        $previousStock = $product->stock;
-        $product->increment('stock', $validated['quantity']);
-
-        // Record stock movement
-        StockMovement::create([
-            'product_id' => $product->id,
-            'type' => 'in',
-            'quantity' => $validated['quantity'],
-            'remarks' => $validated['remarks'] ?? null,
-        ]);
-
-        ProductActivity::recordForEmployee(
-            'stock_in',
-            $product->name,
-            'added '.$validated['quantity'].' units to '.$product->name.'; stock changed from '.$previousStock.' to '.($previousStock + $validated['quantity']).'.'
-        );
+        $this->adjust($validated, 'in');
 
         return redirect()
             ->route('stock.in')
             ->with('success', 'Stock added successfully.');
     }
-
 
     // =========================
     // STOCK OUT
@@ -61,7 +44,7 @@ class StockMovementController extends Controller
 
     public function createOut()
     {
-        $products = Product::whereNull('archived_at')->orderBy('name')->get();
+        $products = Product::whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
 
         return view('stock.out', compact('products'));
     }
@@ -70,48 +53,38 @@ class StockMovementController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', Rule::exists('products', 'id')->whereNull('archived_at')],
-            'quantity' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1|max:2147483647',
             'remarks' => 'nullable|string|max:500',
         ]);
 
-        $product = Product::findOrFail($validated['product_id']);
-
-        // Check available stock
-        if ($validated['quantity'] > $product->stock) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'quantity' => 'Not enough stock available. Current stock: ' . $product->stock,
-                ]);
-        }
-
-        // Remove stock
-        $previousStock = $product->stock;
-        $product->decrement('stock', $validated['quantity']);
-
-        // Record stock movement
-        StockMovement::create([
-            'product_id' => $product->id,
-            'type' => 'out',
-            'quantity' => $validated['quantity'],
-            'remarks' => $validated['remarks'] ?? null,
-        ]);
-
-        ProductActivity::recordForEmployee(
-            'stock_out',
-            $product->name,
-            'removed '.$validated['quantity'].' units from '.$product->name.'; stock changed from '.$previousStock.' to '.($previousStock - $validated['quantity']).'.'
-        );
+        $this->adjust($validated, 'out');
 
         return redirect()
             ->route('stock.out')
             ->with('success', 'Stock removed successfully.');
     }
 
-
     // =========================
     // STOCK MOVEMENT HISTORY
     // =========================
+
+    private function adjust(array $data, string $type): void
+    {
+        DB::transaction(function () use ($data, $type) {
+            $product = Product::whereKey($data['product_id'])->whereNull('archived_at')->lockForUpdate()->firstOrFail();
+            if ($product->rawMaterials()->exists()) {
+                throw ValidationException::withMessages(['product_id' => 'This product uses raw materials. Adjust its materials in Raw Materials instead.']);
+            }
+            $before = $product->stock;
+            $after = $before + ($type === 'in' ? $data['quantity'] : -$data['quantity']);
+            if ($after < 0 || $after > 2147483647) {
+                throw ValidationException::withMessages(['quantity' => 'This adjustment exceeds available stock or the stock limit.']);
+            }
+            $product->update(['stock' => $after]);
+            StockMovement::create(['product_id' => $product->id, 'type' => $type, 'quantity' => $data['quantity'], 'remarks' => $data['remarks'] ?? null]);
+            ProductActivity::recordForEmployee('stock_'.$type, $product->name, 'updated '.$product->name.' stock from '.$before.' to '.$after.'.', $product->id);
+        });
+    }
 
     public function index()
     {

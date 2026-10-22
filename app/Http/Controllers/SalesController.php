@@ -32,7 +32,7 @@ class SalesController extends Controller
                 'distinct',
                 Rule::exists('products', 'id')->whereNull('archived_at'),
             ],
-            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'customer_type' => ['required', 'in:regular,reseller'],
         ]);
 
@@ -57,6 +57,7 @@ class SalesController extends Controller
         $request->session()->put('sales_order', [
             'items' => $validated['items'],
             'customer_type' => $validated['customer_type'],
+            'prices' => $products->mapWithKeys(fn ($product) => [$product->id => $product->price])->all(),
         ]);
 
         return redirect()->route('sales.payment');
@@ -84,13 +85,19 @@ class SalesController extends Controller
                 ->with('error', 'A product in this order is no longer available. Please create the order again.');
         }
 
+        if ($this->pricesChanged($cart, $products)) {
+            $request->session()->forget('sales_order');
+
+            return redirect()->route('sales.index')->with('error', 'A product price changed. Review the updated prices and check out again.');
+        }
+
         return view('sales.payment', $this->orderDetails($cart, $products));
     }
 
     public function completePayment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount_received' => ['required', 'numeric', 'min:0.01'],
+            'amount_received' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ]);
         $cart = $request->session()->get('sales_order');
 
@@ -112,6 +119,10 @@ class SalesController extends Controller
                 throw ValidationException::withMessages([
                     'items' => 'A product in this order is no longer available.',
                 ]);
+            }
+
+            if ($this->pricesChanged($cart, $products)) {
+                throw ValidationException::withMessages(['items' => 'A product price changed. Return to Sales, review the updated prices, and check out again.']);
             }
 
             foreach ($cart['items'] as $item) {
@@ -169,6 +180,17 @@ class SalesController extends Controller
             'success',
             'Payment recorded. Change due: ₱ '.$payment['change']
         );
+    }
+
+    private function pricesChanged(array $cart, Collection $products): bool
+    {
+        foreach ($cart['prices'] ?? [] as $id => $price) {
+            if (! $products->has($id) || $this->toCents($products->get($id)->price) !== $this->toCents($price)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function orderDetails(array $cart, Collection $products): array
