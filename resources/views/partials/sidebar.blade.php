@@ -17,8 +17,7 @@
         @endforeach
         @if(auth()->user()?->role === 'admin')
             <div class="nav-label">Administration</div>
-            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.*') && !request()->routeIs('admin.accounts.archived') ? 'active' : '' }}" title="Accounts"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
-            <a href="{{ route('admin.accounts.archived') }}" class="{{ request()->routeIs('admin.accounts.archived') ? 'active' : '' }}" title="Archived Accounts"><span class="nav-icon"><x-icon name="archive" /></span><span class="nav-text">Archived Accounts</span></a>
+            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}" @if(request()->routeIs('admin.accounts.*')) aria-current="page" @endif title="Accounts"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
         @endif
     </nav>
     <div class="sidebar-bottom">

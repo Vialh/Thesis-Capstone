@@ -19,7 +19,10 @@
             <input type="search" name="search" value="{{ $search }}" placeholder="Search employees..." aria-label="Search employees">
             <button type="submit">Search</button>
         </form>
-        <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Account</a>
+        <div class="actions">
+            <a class="button secondary" href="{{ route('admin.accounts.archived') }}">Archived Accounts</a>
+            <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Account</a>
+        </div>
     </div>
     <table>
         <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Status</th><th>Date Created</th><th>Actions</th></tr></thead>
