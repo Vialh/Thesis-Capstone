@@ -1,7 +1,7 @@
 <fieldset class="form-group full product-materials" id="{{ $prefix }}_materials">
     <legend>Raw materials</legend>
     <input type="hidden" name="material_editor" value="1">
-    <p class="material-help">Choose what this product uses. For tarpaulin, just enter the print size.</p>
+    <p class="material-help">Choose what this product uses. Add paper and ink separately. Enter ink in ml; for tarpaulin, enter the print size.</p>
     @php($selectedMaterials = collect($selectedMaterials ?? [])->keyBy('raw_material_id'))
     <div class="material-options">
         @forelse($rawMaterials as $material)
@@ -19,7 +19,7 @@
                         <option value="fixed">Enter quantity manually</option><option value="size" @selected(($selected['mode'] ?? (!empty($selected['quantity']) && empty($selected['print_width_ft']) ? 'fixed' : 'size')) === 'size')>Calculate from print size</option>
                     </select></details>
                     @endif
-                    <label for="{{ $prefix }}_quantity_{{ $material->id }}">How many {{ $material->unit }}s for one item?</label>
+                    <label for="{{ $prefix }}_quantity_{{ $material->id }}">Amount used for one item ({{ $material->unit }})</label>
                     <input type="number" id="{{ $prefix }}_quantity_{{ $material->id }}" name="materials[{{ $loop->index }}][quantity]" value="{{ $selected['quantity'] ?? '' }}" min="0.001" max="999999999.999" step="0.001" placeholder="e.g. 1" @disabled(!$selected) required>
                     @if($material->roll_width_ft)
                     <div class="material-size-fields" hidden>

@@ -58,6 +58,7 @@ class SalesController extends Controller
             'items' => $validated['items'],
             'customer_type' => $validated['customer_type'],
             'prices' => $products->mapWithKeys(fn ($product) => [$product->id => $product->price])->all(),
+            'material_recipes' => $products->mapWithKeys(fn ($product) => [$product->id => app(ProductMaterials::class)->recipeSignature($product)])->all(),
         ]);
 
         return redirect()->route('sales.payment');
@@ -89,6 +90,12 @@ class SalesController extends Controller
             $request->session()->forget('sales_order');
 
             return redirect()->route('sales.index')->with('error', 'A product price changed. Review the updated prices and check out again.');
+        }
+
+        if ($this->recipesChanged($cart, $products)) {
+            $request->session()->forget('sales_order');
+
+            return redirect()->route('sales.index')->with('error', 'The materials used by a product changed. Review the order and check out again.');
         }
 
         return view('sales.payment', $this->orderDetails($cart, $products));
@@ -123,6 +130,10 @@ class SalesController extends Controller
 
             if ($this->pricesChanged($cart, $products)) {
                 throw ValidationException::withMessages(['items' => 'A product price changed. Return to Sales, review the updated prices, and check out again.']);
+            }
+
+            if ($this->recipesChanged($cart, $products)) {
+                throw ValidationException::withMessages(['items' => 'The materials used by a product changed. Return to Sales and check out again before recording payment.']);
             }
 
             foreach ($cart['items'] as $item) {
@@ -180,6 +191,20 @@ class SalesController extends Controller
             'success',
             'Payment recorded. Change due: ₱ '.$payment['change']
         );
+    }
+
+    private function recipesChanged(array $cart, Collection $products): bool
+    {
+        if (count($cart['material_recipes'] ?? []) !== $products->count()) {
+            return true;
+        }
+        foreach ($cart['material_recipes'] ?? [] as $id => $signature) {
+            if (! $products->has($id) || ! hash_equals($signature, app(ProductMaterials::class)->recipeSignature($products->get($id)))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function pricesChanged(array $cart, Collection $products): bool

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Product;
 use App\Models\RawMaterial;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,16 @@ class ProductMaterials
         }
 
         return $needed;
+    }
+
+    public function recipeSignature(Product $product): string
+    {
+        $recipe = $product->rawMaterials->sortBy('id')->map(fn ($material) => [
+            'id' => $material->id,
+            'quantity' => (int) round((float) $material->pivot->quantity_per_unit * 1000),
+        ])->values()->all();
+
+        return hash('sha256', json_encode($recipe));
     }
 
     public function check(array $items, Collection $products, bool $lock = false): Collection
@@ -54,7 +65,9 @@ class ProductMaterials
                 'quantity_before' => number_format($before / 1000, 3, '.', ''),
                 'quantity_after' => number_format($after / 1000, 3, '.', ''),
                 'unit_cost' => $material->unit_cost,
-                'notes' => 'Completed sale: '.collect($items)->map(fn ($item) => $item['quantity'].' x '.$products->get($item['product_id'])->name)->implode(', '),
+                'notes' => 'Completed sale: '.collect($items)
+                    ->filter(fn ($item) => $products->get($item['product_id'])->rawMaterials->contains('id', $id))
+                    ->map(fn ($item) => $item['quantity'].' x '.$products->get($item['product_id'])->name)->implode(', '),
             ]);
         }
     }
