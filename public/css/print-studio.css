@@ -178,8 +178,9 @@ button, .button, .btn, .back { min-height: 42px; font-size: 13px; }
 }
 .account-menu { position:relative; }.account-menu > summary { list-style:none; cursor:pointer; border-radius:6px; padding:6px; }.account-menu > summary::-webkit-details-marker { display:none; }.account-menu > summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }.account-menu-panel { position:absolute; right:0; top:calc(100% + 8px); min-width:160px; padding:8px; background:#fff; border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 20px #24262212; z-index:120; }.account-menu-panel form { margin:0; }.account-menu-panel button { width:100%; justify-content:flex-start; gap:10px; background:transparent; color:var(--ink); }.account-menu-panel button:hover { background:var(--paper); }
 @media(max-width:800px) { .account-menu .user-summary > span:nth-child(2) { display:none; } }
-.section-loading::before { content:''; position:fixed; left:0; top:0; width:100%; height:3px; background:var(--accent); transform-origin:left; animation:section-progress 1.2s ease-out forwards; z-index:1000; }
+.section-loading::before { content:''; position:fixed; inset:0 0 auto; height:6px; background:var(--accent-soft); z-index:1000; pointer-events:none; }
+.section-loading::after { content:''; position:fixed; left:0; top:0; width:35%; height:6px; background:var(--accent); box-shadow:0 1px 8px #b64c3040; animation:section-progress 1.1s ease-in-out infinite; z-index:1001; pointer-events:none; }
 .section-loading .sidebar .nav a[aria-busy=true] { background:var(--accent-soft); color:var(--accent); }
 .section-loading-status { position:fixed; right:20px; bottom:20px; padding:10px 14px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:6px; font-size:13px; box-shadow:0 3px 12px #2426220d; z-index:1000; }
-@keyframes section-progress { from { transform:scaleX(.08); } to { transform:scaleX(.85); } }
-@media(prefers-reduced-motion:reduce) { .section-loading::before { animation:none; transform:scaleX(.85); } }
+@keyframes section-progress { from { transform:translateX(-110%); } to { transform:translateX(300%); } }
+@media(prefers-reduced-motion:reduce) { .section-loading::after { animation:none; transform:none; width:100%; } }
