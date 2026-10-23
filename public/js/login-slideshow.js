@@ -4,19 +4,17 @@
     const slides = [...gallery.querySelectorAll('[data-print-slide]')];
     const dots = [...gallery.querySelectorAll('[data-print-dot]')];
     const pause = gallery.querySelector('[data-print-pause]');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = matchMedia('(min-width: 681px)');
     let active = 0;
-    let enabled = !motion.matches;
-    let hovered = false;
+    let enabled = true;
     let timer;
 
     function schedule() {
         clearTimeout(timer);
         pause.textContent = enabled ? 'Pause slideshow' : 'Play slideshow';
         pause.setAttribute('aria-label', pause.textContent);
-        gallery.classList.toggle('is-playing', enabled && !hovered && !document.hidden && desktop.matches && !gallery.contains(document.activeElement));
-        if (gallery.classList.contains('is-playing')) timer = setTimeout(() => show((active + 1) % slides.length), 4500);
+        gallery.classList.toggle('is-playing', enabled && !document.hidden && desktop.matches);
+        if (gallery.classList.contains('is-playing')) timer = setTimeout(() => show((active + 1) % slides.length), 3500);
     }
 
     function show(index) {
@@ -31,12 +29,7 @@
 
     dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
     pause.addEventListener('click', () => { enabled = !enabled; schedule(); });
-    gallery.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-    gallery.addEventListener('mouseleave', () => { hovered = false; schedule(); });
-    gallery.addEventListener('focusin', schedule);
-    gallery.addEventListener('focusout', () => queueMicrotask(schedule));
     document.addEventListener('visibilitychange', schedule);
-    motion.addEventListener('change', () => { enabled = !motion.matches; schedule(); });
     desktop.addEventListener('change', schedule);
     window.addEventListener('pagehide', () => clearTimeout(timer));
     window.addEventListener('pageshow', schedule);
