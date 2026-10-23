@@ -1,0 +1,30 @@
+.sales-page { font-size: 15px; line-height: 1.5; }
+.sales-page .page-description { font-size: 15px; color: #515a4b; }
+.sales-page .eyebrow { font-size: 12px; letter-spacing: .08em; }
+.sales-page .admin, .sales-page .sidebar .nav a { font-size: 15px; }
+.sales-page .panel { min-width: 0; }
+.sales-page .panel h3 { margin: 0 0 12px; font-size: 19px; line-height: 1.35; }
+.sales-page .search-wrap input, .sales-page .discount-select { min-height: 44px; font-size: 15px; color: #242b22; }
+.sales-page .search-wrap input::placeholder { color: #626b5f; opacity: 1; }
+.sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 44px; font-size: 15px; }
+.sales-page .catalog .product-name { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.sales-page .catalog .price { font-size: 17px; line-height: 1.4; }
+.sales-page .catalog .stock { font-size: 14px; color: #515b4e; }
+.sales-page .product-image.placeholder { font-size: 14px; }
+.sales-page .empty-catalog, .sales-page .order-empty { font-size: 15px; color: #50594c; }
+.sales-page .draft-status { font-size: 14px; color: #525c4f; }
+.sales-page .order-item { align-items: flex-start; font-size: 15px; line-height: 1.45; }
+.sales-page .order-item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.sales-page .order-item small { display: inline-block; margin-top: 4px; font-size: 14px; color: #50594c; }
+.sales-page .qty-box { flex-wrap: wrap; justify-content: flex-end; }
+.sales-page .qty-box button { min-width: 36px; min-height: 38px; font-size: 15px; }
+.sales-page .qty-box input { width: 58px; min-height: 38px; padding: 5px; font-size: 15px; text-align: center; }
+.sales-page .qty-box .remove-item { font-size: 14px; }
+.sales-page .line { gap: 12px; align-items: center; font-size: 15px; }
+.sales-page .line strong, .sales-page .line > span:last-child { font-variant-numeric: tabular-nums; }
+.sales-page .grand { font-size: 21px; }
+@media (max-width: 600px) {
+    .sales-page .order-item { flex-direction: column; }
+    .sales-page .qty-box { justify-content: flex-start; }
+    .sales-page .line { flex-wrap: wrap; }
+}
