@@ -85,6 +85,16 @@
             </div>
         @endif
 
+        <details class="panel" style="margin-bottom:20px">
+            <summary style="cursor:pointer;font-weight:700">Tarpaulin size and price list</summary>
+            <p style="color:#62665e;font-size:14px">Listed sizes are ₱18 per square foot. The supplied chart notes ₱25 per square foot for sizes 7 ft and above; confirm the size before quoting an unlisted option.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px">
+                @foreach(\App\Services\TarpaulinPriceList::sizes() as $size)
+                    <div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#f7f8f4;border-radius:6px;font-size:13px"><span>{{ $size['label'] }}</span><strong>₱{{ number_format($size['price']) }}</strong></div>
+                @endforeach
+            </div>
+        </details>
+
         <div class="pos-layout">
             <section class="panel">
                 <form class="search-wrap search-control" id="salesSearchForm" role="search">

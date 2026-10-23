@@ -327,6 +327,7 @@
                             @if(old('_product_form', 'create') === 'create') @error('price')<p class="field-error" id="modal_price_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
+                        @include('products.tarpaulin-preset', ['prefix' => 'modal'])
                         @include('products.material-fields', ['prefix' => 'modal', 'formContext' => 'create', 'selectedMaterials' => old('_product_form', 'create') === 'create' ? old('materials', []) : []])
                     </div>
 

@@ -60,6 +60,7 @@
             >
         </div>
 
+        @include('products.tarpaulin-preset', ['prefix' => 'create_page'])
         @include('products.material-fields', ['prefix' => 'create_page', 'selectedMaterials' => old('materials', [])])
 
         <div class="buttons">
