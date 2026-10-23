@@ -56,7 +56,7 @@
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
                     <div class="login-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email address" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required autofocus></div>
-                    <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" id="togglePassword">Show</button></div></div>
+                    <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password" id="togglePassword"><span data-password-show><x-icon name="eye" /></span><span data-password-hide hidden><x-icon name="eye-off" /></span></button></div></div>
                     <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
                 </form>
                 <p class="login-help">Need access or help signing in?<br>Contact your shop administrator.</p>
@@ -70,7 +70,11 @@
             const password = document.getElementById('password');
             const visible = password.type === 'password';
             password.type = visible ? 'text' : 'password';
-            this.textContent = visible ? 'Hide' : 'Show';
+            const label = visible ? 'Hide password' : 'Show password';
+            this.querySelector('[data-password-show]').hidden = visible;
+            this.querySelector('[data-password-hide]').hidden = !visible;
+            this.setAttribute('aria-label', label);
+            this.setAttribute('title', label);
             this.setAttribute('aria-pressed', String(visible));
         });
     </script>
