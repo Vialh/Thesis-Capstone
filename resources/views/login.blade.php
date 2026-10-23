@@ -23,15 +23,15 @@
                         </div>
                         <div class="print-sheet print-slide print-slide-color" data-print-slide>
                             <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
-                            <div class="proof-label"><span>COLOR / IN EVERY DETAIL</span><span>02</span></div>
-                            <h2>Bring<br>ideas<br><span>to life.</span></h2>
+                            <div class="proof-label"><span>PHOTO / DOCUMENT PRINTING</span><span>02</span></div>
+                            <h2>Quality<br>in every<br><span>print.</span></h2>
                             <div class="color-registration"><span></span><span></span><span></span></div>
                             <div class="proof-footer"><span>PHOTO &amp; DOCUMENT PRINTS.</span><span>FULL COLOR</span></div>
                         </div>
                         <div class="print-sheet print-slide print-slide-bold" data-print-slide>
                             <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
-                            <div class="proof-label"><span>SMALL DETAILS / BIG IMPACT</span><span>03</span></div>
-                            <h2>Make<br>your<br><span>mark.</span></h2>
+                            <div class="proof-label"><span>CARDS / BANNERS / TARPAULIN</span><span>03</span></div>
+                            <h2>Prints<br>for every<br><span>need.</span></h2>
                             <div class="print-lines"><span></span><span></span><span></span><span></span></div>
                             <div class="proof-footer"><span>CARDS, BANNERS &amp; MORE.</span><span>MADE FOR YOU</span></div>
                         </div>
@@ -40,8 +40,8 @@
                 <div class="print-gallery-controls">
                     <div class="print-gallery-dots" aria-label="Choose a design">
                         <button type="button" data-print-dot="0" aria-label="Show Made to print design" aria-pressed="true"></button>
-                        <button type="button" data-print-dot="1" aria-label="Show Bring ideas to life design" aria-pressed="false"></button>
-                        <button type="button" data-print-dot="2" aria-label="Show Make your mark design" aria-pressed="false"></button>
+                        <button type="button" data-print-dot="1" aria-label="Show Quality in every print design" aria-pressed="false"></button>
+                        <button type="button" data-print-dot="2" aria-label="Show Prints for every need design" aria-pressed="false"></button>
                     </div>
                     <button type="button" class="print-gallery-pause" data-print-pause aria-label="Pause slideshow">Pause slideshow</button>
                 </div>
