@@ -25,7 +25,7 @@ class WorkflowReliabilityTest extends TestCase
         $user = $this->employee();
         $this->get('/sales')->assertOk();
         $user->update(['status' => 'inactive', 'archived_at' => now()]);
-        $this->post('/products', ['name' => 'Unauthorized item'])->assertRedirect('/login')->assertSessionHasErrors('username');
+        $this->post('/products', ['name' => 'Unauthorized item'])->assertRedirect('/login')->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseCount('products', 0);
     }

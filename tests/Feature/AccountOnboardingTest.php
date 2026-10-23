@@ -41,7 +41,7 @@ class AccountOnboardingTest extends TestCase
     public function test_first_login_requires_change_before_any_workspace_access(): void
     {
         $user = User::factory()->create(['role' => 'employee', 'status' => 'active', 'password' => 'Temporary-Password-1', 'must_change_password' => true]);
-        $this->post('/login', ['username' => $user->email, 'password' => 'Temporary-Password-1'])->assertRedirect(route('password.change'));
+        $this->post('/login', ['email' => $user->email, 'password' => 'Temporary-Password-1'])->assertRedirect(route('password.change'));
         foreach (['/dashboard', '/employee/dashboard', '/products', '/sales', '/raw-materials'] as $url) {
             $this->get($url)->assertRedirect(route('password.change'));
         }
@@ -57,7 +57,7 @@ class AccountOnboardingTest extends TestCase
         $this->get('/employee/dashboard')->assertOk()->assertSee('Your password has been changed successfully.');
 
         $this->post('/logout');
-        $this->post('/login', ['username' => $user->email, 'password' => 'My-new-password-2'])->assertRedirect(route('employee.dashboard'));
+        $this->post('/login', ['email' => $user->email, 'password' => 'My-new-password-2'])->assertRedirect(route('employee.dashboard'));
     }
 
     public function test_password_change_checks_current_password_difference_length_and_confirmation(): void

@@ -16,7 +16,7 @@ class EnsureActiveAccount
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['username' => 'This account has been archived. Contact your administrator.']);
+            return redirect()->route('login')->withErrors(['email' => 'This account has been archived. Contact your administrator.']);
         }
 
         return $next($request);

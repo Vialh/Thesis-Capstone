@@ -48,17 +48,14 @@
             </div>
             <div class="art-caption"><span>From the first proof to the final print.</span><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
         </section>
-        <section class="login-form-side" aria-labelledby="login-heading">
+        <section class="login-form-side" aria-label="Sign in">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
-            <div class="login-topnote">THE PRINT SHOP WORKSPACE</div>
             <div class="login-box">
-                <p class="eyebrow">BACK AT THE PRINT DESK</p>
-                <h1 id="login-heading">Welcome back.</h1>
                 <p class="login-intro">Sign in to manage your products, materials<br>and daily sales.</p>
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
-                    <div class="login-field"><label for="username">Email or username</label><input id="username" name="username" type="text" value="{{ old('username') }}" placeholder="Enter your email or username" autocomplete="username" required autofocus></div>
+                    <div class="login-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email address" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required autofocus></div>
                     <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" id="togglePassword">Show</button></div></div>
                     <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
                 </form>

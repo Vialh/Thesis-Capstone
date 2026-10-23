@@ -36,3 +36,14 @@
 @media(min-width:1500px) { .print-stage,.print-gallery-controls { width:400px; } }
 @media(max-width:900px) { .print-gallery .print-composition { padding:30px 8px 22px; }.color-registration,.print-lines { height:65px; }.color-registration span { width:72px; height:72px; } }
 @media(prefers-reduced-motion:reduce) { .print-stage .print-slide,.print-gallery-dots button::before { transition:none; } }
+
+/* Larger sign-in controls and one password visibility control. */
+.login-box { width:min(100%,410px); }
+.login-box .login-field label { font-size:15px; margin-bottom:10px; }
+.login-box input:not([type=checkbox]) { min-height:56px; font-size:16px; padding:14px 16px; }
+.login-box .login-field { margin-bottom:24px; }
+.login-box .password-field input { padding-right:76px !important; }
+.login-box .password-toggle { inset:5px 6px 5px auto; min-height:44px; font-size:13px; padding:10px; }
+.login-box .login-submit { min-height:52px; font-size:15px; }
+.login-box #password::-ms-reveal { display:none !important; }
+.login-box #password::-ms-clear { display:none !important; }

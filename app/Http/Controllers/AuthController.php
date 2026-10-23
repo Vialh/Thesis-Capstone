@@ -15,22 +15,19 @@ class AuthController extends Controller
         if (auth()->user()?->must_change_password) {
             return redirect()->route('password.change');
         }
+
         return view('login');
     }
 
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'username' => 'required',
-            'password' => 'required',
+            'email' => 'required|string|email|max:254',
+            'password' => 'required|string',
         ]);
 
-        $loginField = filter_var($credentials['username'], FILTER_VALIDATE_EMAIL)
-            ? 'email'
-            : 'username';
-
         if (Auth::attempt([
-            $loginField => $credentials['username'],
+            'email' => $credentials['email'],
             'password' => $credentials['password'],
         ])) {
             $request->session()->regenerate();
@@ -40,8 +37,8 @@ class AuthController extends Controller
                 Auth::logout();
 
                 return back()->withErrors([
-                    'username' => 'This account has been archived.',
-                ])->onlyInput('username');
+                    'email' => 'This account has been archived.',
+                ])->onlyInput('email');
             }
 
             // Redirect based on the user's role
@@ -56,15 +53,16 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'username' => 'Invalid username or password.',
-        ])->onlyInput('username');
+            'email' => 'Invalid email or password.',
+        ])->onlyInput('email');
     }
 
     public function showChangePassword(Request $request)
     {
-        if (!$request->user()->must_change_password) {
+        if (! $request->user()->must_change_password) {
             return redirect()->route($request->user()->role === 'admin' ? 'admin.dashboard' : 'employee.dashboard');
         }
+
         return response()->view('auth.change-password')->header('Cache-Control', 'no-store, private');
     }
 
