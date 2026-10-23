@@ -47,7 +47,8 @@
         const status = document.createElement('div');
         status.className = 'section-loading-status';
         status.setAttribute('role', 'status');
-        status.textContent = `Loading ${label || 'page'}…`;
+        status.innerHTML = '<div class="loading-emblem" aria-hidden="true"><span class="loading-spinner"></span><span class="loading-monogram">cmt</span></div><strong class="loading-label"></strong><span class="loading-subtitle">Please wait a moment</span>';
+        status.querySelector('.loading-label').textContent = `Loading ${label || 'page'}…`;
         document.body.append(status);
         // A failed or cancelled request must not leave the current page blocked.
         timer = setTimeout(clear, 15000);
