@@ -59,13 +59,28 @@
                     <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password" id="togglePassword"><span data-password-show><x-icon name="eye" /></span><span data-password-hide hidden><x-icon name="eye-off" /></span></button></div></div>
                     <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
                 </form>
-                <p class="login-help">Need access or help signing in?<br>Contact your shop administrator.</p>
+                <p class="login-help">Need access or help signing in?<br>Contact your <button type="button" class="admin-contact-trigger" id="openAdminContact" aria-haspopup="dialog" aria-controls="adminContact">shop administrator</button>.</p>
             </div>
             <footer class="login-footer"><span>Camayo Magic Touch</span><span>Staff access only</span></footer>
         </section>
     </main>
+    <dialog class="admin-contact-dialog" id="adminContact" aria-labelledby="adminContactTitle" aria-describedby="adminContactDescription">
+        <h2 id="adminContactTitle">Contact the administrator</h2>
+        <p id="adminContactDescription">For account access or help signing in, email:</p>
+        <a class="admin-contact-email" href="mailto:dlttornado@gmail.com">dlttornado@gmail.com</a>
+        <form method="dialog"><button type="submit" autofocus>Close</button></form>
+    </dialog>
     <script src="{{ asset('js/login-slideshow.js') }}?v={{ filemtime(public_path('js/login-slideshow.js')) }}" defer></script>
     <script>
+        const adminContact = document.getElementById('adminContact');
+        document.getElementById('openAdminContact').addEventListener('click', () => adminContact.showModal());
+        adminContact.addEventListener('click', (event) => {
+            if (event.target !== adminContact) return;
+            const bounds = adminContact.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+                adminContact.close();
+            }
+        });
         document.getElementById('togglePassword').addEventListener('click', function () {
             const password = document.getElementById('password');
             const visible = password.type === 'password';

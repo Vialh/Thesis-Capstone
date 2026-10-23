@@ -49,3 +49,12 @@
 .login-box .login-submit { min-height:52px; font-size:15px; }
 .login-box #password::-ms-reveal { display:none !important; }
 .login-box #password::-ms-clear { display:none !important; }
+.login-help .admin-contact-trigger { display:inline; min-height:0; padding:0; border:0; border-radius:0; background:transparent; color:var(--accent); font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.admin-contact-trigger:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.admin-contact-dialog { width:min(380px,calc(100% - 40px)); max-width:none; box-sizing:border-box; margin:auto; padding:28px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); box-shadow:0 16px 60px #20251c26; }
+.admin-contact-dialog::backdrop { background:#20251c66; }
+.admin-contact-dialog h2 { margin:0 0 12px; font-size:20px; line-height:1.3; letter-spacing:-.4px; }
+.admin-contact-dialog p { margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6; }
+.admin-contact-email { color:var(--accent); font-size:16px; overflow-wrap:anywhere; text-underline-offset:4px; }
+.admin-contact-dialog form { margin:24px 0 0; display:flex; justify-content:flex-end; }
+.admin-contact-dialog button { min-height:44px; padding:10px 20px; background:var(--accent); color:#fff; }
