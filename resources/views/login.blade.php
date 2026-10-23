@@ -9,12 +9,52 @@
 </head>
 <body class="login-page">
     <main class="login-layout">
+        <section class="login-art" aria-label="Camayo Magic Touch Printing Services">
+            <div class="studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
+            <div class="print-gallery" role="region" aria-label="Printing design slideshow">
+                <div class="print-composition" aria-hidden="true">
+                    <div class="print-stage">
+                        <div class="print-sheet print-slide is-active" data-print-slide>
+                            <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
+                            <div class="proof-label"><span>CAMAYO / PRINT STUDIO</span><span>01</span></div>
+                            <h2>Made<br>to<br><span>print.</span></h2>
+                            <div class="proof-graphic"><span></span><span></span><span></span><span></span></div>
+                            <div class="proof-footer"><span>IDEAS ON PAPER.</span><span>C / M / Y / K</span></div>
+                        </div>
+                        <div class="print-sheet print-slide print-slide-color" data-print-slide>
+                            <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
+                            <div class="proof-label"><span>COLOR / IN EVERY DETAIL</span><span>02</span></div>
+                            <h2>Bring<br>ideas<br><span>to life.</span></h2>
+                            <div class="color-registration"><span></span><span></span><span></span></div>
+                            <div class="proof-footer"><span>PHOTO &amp; DOCUMENT PRINTS.</span><span>FULL COLOR</span></div>
+                        </div>
+                        <div class="print-sheet print-slide print-slide-bold" data-print-slide>
+                            <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
+                            <div class="proof-label"><span>SMALL DETAILS / BIG IMPACT</span><span>03</span></div>
+                            <h2>Make<br>your<br><span>mark.</span></h2>
+                            <div class="print-lines"><span></span><span></span><span></span><span></span></div>
+                            <div class="proof-footer"><span>CARDS, BANNERS &amp; MORE.</span><span>MADE FOR YOU</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="print-gallery-controls">
+                    <div class="print-gallery-dots" aria-label="Choose a design">
+                        <button type="button" data-print-dot="0" aria-label="Show Made to print design" aria-pressed="true"></button>
+                        <button type="button" data-print-dot="1" aria-label="Show Bring ideas to life design" aria-pressed="false"></button>
+                        <button type="button" data-print-dot="2" aria-label="Show Make your mark design" aria-pressed="false"></button>
+                    </div>
+                    <button type="button" class="print-gallery-pause" data-print-pause aria-label="Pause slideshow">Pause slideshow</button>
+                </div>
+            </div>
+            <div class="art-caption"><span>From the first proof to the final print.</span><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+        </section>
         <section class="login-form-side" aria-labelledby="login-heading">
+            <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
+            <div class="login-topnote">THE PRINT SHOP WORKSPACE</div>
             <div class="login-box">
-                <div class="studio-brand login-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
-                <p class="eyebrow">STAFF WORKSPACE</p>
-                <h1 id="login-heading">Sign in to your workspace</h1>
-                <p class="login-intro">Sign in to manage your products, materials and daily sales.</p>
+                <p class="eyebrow">BACK AT THE PRINT DESK</p>
+                <h1 id="login-heading">Welcome back.</h1>
+                <p class="login-intro">Sign in to manage your products, materials<br>and daily sales.</p>
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
@@ -24,9 +64,10 @@
                 </form>
                 <p class="login-help">Need access or help signing in?<br>Contact your shop administrator.</p>
             </div>
-            <footer class="login-footer"><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Camayo Magic Touch &middot; Staff access only</span></footer>
+            <footer class="login-footer"><span>Camayo Magic Touch</span><span>Staff access only</span></footer>
         </section>
     </main>
+    <script src="{{ asset('js/login-slideshow.js') }}?v={{ filemtime(public_path('js/login-slideshow.js')) }}" defer></script>
     <script>
         document.getElementById('togglePassword').addEventListener('click', function () {
             const password = document.getElementById('password');
