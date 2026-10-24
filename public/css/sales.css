@@ -31,9 +31,11 @@
 .sales-page .line label { margin: 0; color: #354239; font-size: 16px; }
 .sales-page .line strong, .sales-page .line > span:last-child { font-variant-numeric: tabular-nums; }
 .sales-page .grand { font-size: 21px; }
-.sales-page .checkout:disabled, .sales-page .catalog .add-to-cart:disabled { background: #dce2db; border-color: #c8d0c7; color: #354139; opacity: 1; }
-.sales-page .catalog .add-to-cart { color: #30482f; border-color: #cbd8c6; }
-.sales-page .qty-box .remove-item { color: #923e29; }
+.sales-page .checkout:disabled, .sales-page .catalog .add-to-cart:disabled { background: #dce4ed; border-color: #cbd7e4; color: #3b4c60; opacity: 1; }
+.sales-page .catalog .add-to-cart { background: var(--button-navy); border-color: var(--button-navy); color: #fff; }
+.sales-page .catalog .add-to-cart:not(:disabled):hover { background: var(--button-navy-hover); color: #fff; }
+.sales-page .qty-box .remove-item { background: var(--button-navy); color: #fff; }
+.sales-page .qty-box .remove-item:hover { background: var(--button-navy-hover); color: #fff; }
 @media (max-width: 800px) {
     .sales-page .content .topbar { align-items: flex-start; flex-wrap: wrap; gap: 14px; }
     .sales-page .content .topbar > div:first-child { flex: 1 1 100%; }
