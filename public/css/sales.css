@@ -4,7 +4,7 @@
 .sales-page .admin, .sales-page .sidebar .nav a { font-size: 15px; }
 .sales-page .sidebar .nav a { color: #434d42; }
 .sales-page .sidebar .nav a.active { color: #87361f; }
-.sales-page .sidebar .nav-label, .sales-page .studio-caption { color: #4b5549; font-size: 13px; }
+.sales-page .sidebar .nav-label { color: #4b5549; font-size: 13px; }
 .sales-page .sidebar .brand-name { font-size: 14px; }
 .sales-page .sidebar .brand-name small { font-size: 11px; color: #525b50; }
 .sales-page .panel { min-width: 0; }

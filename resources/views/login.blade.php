@@ -46,7 +46,7 @@
                     <button type="button" class="print-gallery-pause" data-print-pause aria-label="Pause slideshow">Pause slideshow</button>
                 </div>
             </div>
-            <div class="art-caption"><span>From the first proof to the final print.</span><span class="print-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+            <div class="art-caption">From the first proof to the final print.</div>
         </section>
         <section class="login-form-side" aria-label="Sign in">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
