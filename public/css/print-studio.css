@@ -32,8 +32,8 @@ h2 { font-size: 18px; font-weight: 600; letter-spacing: -.35px; }
 .sidebar .nav .nav-label { padding: 28px 12px 12px; }
 .sidebar .nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; margin: 0 0 5px; border-radius: 5px; font-size: 13px; font-weight: 500; color: #5f635b; text-decoration: none; transition: background 120ms, color 120ms; }
 .sidebar .nav a:hover { background: #efefe8; color: var(--ink); }
-.sidebar .nav a.active { color: #fff; background: #17365b; box-shadow: none; font-weight: 650; }
-.sidebar .nav a.active:hover { color: #fff; background: #102947; }
+.sidebar .nav a.active { color: #171b20; background: rgba(23, 54, 91, .11); box-shadow: inset 2px 0 #17365b; font-weight: 650; }
+.sidebar .nav a.active:hover { color: #171b20; background: rgba(23, 54, 91, .17); }
 .sidebar .nav-icon { display: inline-flex; width: 20px; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
 .sidebar-bottom { margin-top: auto; padding: 24px 20px 18px; }
 .sidebar .sign-out { display: flex; align-items: center; gap: 12px; background: transparent; color: var(--muted); padding: 9px 3px; font-size: 12px; width: 100%; font-weight: 500; }
