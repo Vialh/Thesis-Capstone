@@ -26,8 +26,8 @@
                     <td>&#8369; {{ number_format((float) $material->unit_cost, 2) }}</td>
                     <td><span class="status {{ $material->quantity > $material->minimum_stock ? 'active-status' : 'inactive-status' }}">{{ $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock') }}</span></td>
                     <td>
-                        <a class="button secondary" href="{{ route('raw-materials.edit', $material) }}">Edit</a>
-                        <a class="button secondary" href="{{ route('raw-materials.history', $material) }}">Stock History</a>
+                        <a class="button secondary material-row-action" href="{{ route('raw-materials.edit', $material) }}">Edit</a>
+                        <a class="button secondary material-row-action" href="{{ route('raw-materials.history', $material) }}">Stock History</a>
                         <details style="margin-top: 10px;"><summary style="cursor: pointer;">Adjust Stock</summary>
                             <form method="POST" action="{{ route('raw-materials.stock', $material) }}" class="material-stock-form" style="margin-top: 12px;">
                                 @csrf

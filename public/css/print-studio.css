@@ -207,3 +207,5 @@ button:disabled, .catalog .add-to-cart:disabled, .checkout:disabled {
     color: #3b4c60;
     opacity: 1;
 }
+.button.secondary.material-row-action { background: rgba(36, 74, 115, .11); border-color: rgba(36, 74, 115, .18); color: #171b20; }
+.button.secondary.material-row-action:hover { background: rgba(36, 74, 115, .17); border-color: rgba(36, 74, 115, .25); color: #171b20; }
