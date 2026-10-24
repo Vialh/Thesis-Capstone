@@ -60,7 +60,7 @@
 .admin-contact-dialog button { min-height:44px; padding:10px 20px; background:var(--accent); color:#fff; }
 .login-page .login-submit { background:var(--button-navy); color:#fff; }
 .login-page .login-submit:hover { background:var(--button-navy-hover); }
-.login-page .login-submit:focus-visible { outline:2px solid #17365b; outline-offset:3px; }
+.login-page .login-submit:focus-visible { outline:2px solid var(--button-navy); outline-offset:3px; }
 .login-page .admin-contact-dialog button, .login-page .password-toggle, .login-page .print-gallery-pause { background:var(--button-navy); color:#fff; border-color:var(--button-navy); }
 .login-page .admin-contact-dialog button:hover, .login-page .password-toggle:hover, .login-page .print-gallery-pause:hover { background:var(--button-navy-hover); color:#fff; }
 .login-page .login-help .admin-contact-trigger { color:var(--button-navy); }
