@@ -1,13 +1,13 @@
 <section class="panel report-section">
     <h2>Current Inventory</h2>
     <p class="report-note">{{ $filters['inventory'] === 'products' ? 'Product availability uses linked raw-material quantities. Low-stock status follows those materials.' : 'Raw-material stock is shown in its own unit of measure.' }} Current stock is shown regardless of the movement date range.</p>
-    <table class="mobile-records">
-        <thead><tr><th>{{ $filters['inventory'] === 'products' ? 'Product' : 'Raw material' }}</th><th>Category</th><th>{{ $filters['inventory'] === 'products' ? 'Price' : 'Unit cost' }}</th><th>{{ $filters['inventory'] === 'products' ? 'Available quantity' : 'Current stock' }}</th><th>Low-stock threshold</th><th>Status</th></tr></thead>
+    <table class="mobile-records report-inventory-table">
+        <thead><tr><th>{{ $filters['inventory'] === 'products' ? 'Product' : 'Raw material' }}</th><th>Category</th><th>{{ $filters['inventory'] === 'products' ? 'Price' : 'Unit cost' }}</th>@if($filters['inventory'] === 'materials')<th>Current stock</th><th>Low-stock threshold</th>@endif<th>{{ $filters['inventory'] === 'products' ? 'Material availability' : 'Status' }}</th></tr></thead>
         <tbody>
         @forelse($rows as $row)
-            <tr><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['category'] }}</td><td>₱ {{ number_format((float) $row['price'], 2) }}</td><td>{{ number_format((float) $row['quantity'], $filters['inventory'] === 'products' ? 0 : 3) }} {{ $row['unit'] }}</td><td>{{ $row['threshold'] }}</td><td><span class="report-status {{ $row['status'] }}">{{ ['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'][$row['status']] }}</span></td></tr>
+            <tr><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['category'] }}</td><td>₱ {{ number_format((float) $row['price'], 2) }}</td>@if($filters['inventory'] === 'materials')<td>{{ number_format((float) $row['quantity'], 3) }} {{ $row['unit'] }}</td><td>{{ $row['threshold'] }}</td>@endif<td><span class="report-status {{ $row['status'] }}">{{ ($filters['inventory'] === 'products' ? ['in_stock' => 'Available', 'low_stock' => 'Materials Low', 'out_of_stock' => 'Materials Unavailable'] : ['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'])[$row['status']] }}</span></td></tr>
         @empty
-            <tr><td colspan="6" class="empty">No inventory matches the selected status.</td></tr>
+            <tr><td colspan="{{ $filters['inventory'] === 'products' ? 4 : 6 }}" class="empty">No inventory matches the selected status.</td></tr>
         @endforelse
         </tbody>
     </table>

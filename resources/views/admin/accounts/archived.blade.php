@@ -12,7 +12,7 @@
         </form>
         <a class="button secondary" href="{{ route('admin.accounts.index') }}">View Active Accounts</a>
     </div>
-    <table>
+    <table class="accounts-table">
         <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Status</th><th>Archived Date</th><th>Actions</th></tr></thead>
         <tbody>
         @forelse ($accounts as $account)

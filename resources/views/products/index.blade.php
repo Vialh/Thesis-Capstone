@@ -123,19 +123,19 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-label">Available quantity</div>
-        <div class="stat-value">{{ $products->sum(fn ($product) => $product->availableQuantity()) }}</div>
+        <div class="stat-label">Available Products</div>
+        <div class="stat-value">{{ $products->filter(fn ($product) => $product->availableQuantity() > 0)->count() }}</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-label">Low Stock</div>
+        <div class="stat-label">Limited by Materials</div>
         <div class="stat-value">
             {{ $products->filter(fn ($product) => $product->availableQuantity() > 0 && $product->hasLowStock())->count() }}
         </div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-label">Out of Stock</div>
+        <div class="stat-label">Unavailable Products</div>
         <div class="stat-value">
             {{ $products->filter(fn ($product) => $product->availableQuantity() === 0)->count() }}
         </div>
@@ -175,13 +175,13 @@
         @endforeach
     </div>
 
-    <table>
+    <table class="products-table centered-details-table">
         <thead>
             <tr>
                 <th>Item</th>
                 <th>Price</th>
-                <th>Available quantity</th>
-                <th>Status</th>
+
+                <th>Material Availability</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -213,17 +213,13 @@
                     </td>
 
                     <td>
-                        {{ $product->availableQuantity() }}
-                    </td>
-
-                    <td>
                         @if($product->availableQuantity() <= 0)
                             <span class="stock-pill out-stock">
-                                Out of Stock
+                                Materials Unavailable
                             </span>
                         @elseif($product->hasLowStock())
                             <span class="stock-pill low-stock">
-                                Low Stock
+                                Materials Low
                             </span>
                         @else
                             <span class="stock-pill in-stock">
@@ -233,7 +229,7 @@
                     </td>
 
                     <td>
-                        <div class="actions">
+                        <div class="actions product-actions">
                             <button type="button" class="button secondary open-edit-modal"
                                     data-product-id="{{ $product->id }}"
                                     data-name="{{ e($product->name) }}"
@@ -264,12 +260,16 @@
 
             @endforeach
             <tr id="emptyProductsRow" hidden>
-                <td colspan="5" style="text-align:center; padding:30px;">
+                <td colspan="4" style="text-align:center; padding:30px;">
                     <div class="muted">No products found.</div>
                 </td>
             </tr>
         </tbody>
     </table>
+    <div class="pagination material-pagination">
+        <span id="productPageSummary" aria-live="polite"></span>
+        <nav id="productPageLinks" class="material-page-links" aria-label="Product pages"></nav>
+    </div>
 </div>
 
 
@@ -417,22 +417,53 @@
         const productRows = document.querySelectorAll('tbody tr[data-category-id]');
         const productSearch = document.getElementById('productSearch');
         const emptyProductsRow = document.getElementById('emptyProductsRow');
+        const productPageLinks = document.getElementById('productPageLinks');
+        const productPageSummary = document.getElementById('productPageSummary');
+        let productPage = 1;
+        const productsPerPage = 15;
 
-        const filterProducts = () => {
+        const filterProducts = (resetPage = true) => {
+            if (resetPage) productPage = 1;
             const activeCategory = document.querySelector('[data-category-filter].active')?.dataset.categoryFilter ?? 'all';
             const searchTerm = productSearch.value.trim().toLocaleLowerCase();
-            let visibleProducts = 0;
-
-            productRows.forEach((row) => {
+            const matchingRows = [...productRows].filter((row) => {
                 const matchesCategory = activeCategory === 'all' || row.dataset.categoryId === activeCategory;
                 const matchesSearch = row.querySelector('td:first-child').textContent.toLocaleLowerCase().includes(searchTerm);
-                const isVisible = matchesCategory && matchesSearch;
-
-                row.hidden = !isVisible;
-                visibleProducts += Number(isVisible);
+                return matchesCategory && matchesSearch;
             });
+            const pageCount = Math.max(1, Math.ceil(matchingRows.length / productsPerPage));
+            productPage = Math.min(productPage, pageCount);
+            const start = (productPage - 1) * productsPerPage;
+            productRows.forEach((row) => { row.hidden = true; });
+            matchingRows.slice(start, start + productsPerPage).forEach((row) => { row.hidden = false; });
+            productPageSummary.textContent = matchingRows.length
+                ? `Showing ${start + 1}–${Math.min(start + productsPerPage, matchingRows.length)} of ${matchingRows.length} products`
+                : '0 matching products';
+            productPageLinks.replaceChildren();
+            const addPageLink = (label, page, current = false) => {
+                const control = document.createElement(current ? 'span' : 'a');
+                control.textContent = label;
+                if (current) {
+                    control.className = 'current-page';
+                    control.setAttribute('aria-current', 'page');
+                } else {
+                    control.href = `#product-page-${page}`;
+                    control.setAttribute('aria-label', `Go to product page ${page}`);
+                    control.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        productPage = page;
+                        filterProducts(false);
+                        productPageLinks.querySelector('[aria-current="page"]').focus();
+                    });
+                }
+                if (current) control.tabIndex = -1;
+                productPageLinks.append(control);
+            };
+            if (productPage > 1) addPageLink('Previous', productPage - 1);
+            for (let page = 1; page <= pageCount; page++) addPageLink(String(page), page, page === productPage);
+            if (productPage < pageCount) addPageLink('Next', productPage + 1);
 
-            emptyProductsRow.hidden = visibleProducts > 0;
+            emptyProductsRow.hidden = matchingRows.length > 0;
             emptyProductsRow.querySelector('.muted').textContent = searchTerm
                 ? 'No products match your search.'
                 : 'No products found in this category.';

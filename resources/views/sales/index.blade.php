@@ -93,11 +93,23 @@
                     <button type="submit" id="searchProducts">Search</button>
                 </form>
 
+                <div style="margin-bottom: 18px;">
+                    <label for="photocopySize">Photocopy size</label>
+                    <select id="photocopySize"><option value="">All sizes</option><option>Short</option><option>Long</option><option>A4</option><option>Legal</option></select>
+                </div>
                 <div class="catalog">
                     @forelse ($products as $product)
                         <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->availableQuantity() }}">
                             <div class="product-details">
                                 <div class="product-name">{{ $product->name }}</div>
+                                @if(str_starts_with($product->name, 'Rush ID - ') || str_starts_with($product->name, 'Photo Print - '))
+                                    @if(filled($product->description))
+                                        <details class="sales-description">
+                                            <summary><span class="description-show">Show description</span><span class="description-hide">Hide description</span></summary>
+                                            <p class="muted">{{ \Illuminate\Support\Str::before($product->description, ' Uses ') }}</p>
+                                        </details>
+                                    @endif
+                                @endif
                                 <div class="price">₱ {{ number_format((float) $product->price, 2) }}</div>
                                 <div class="stock">{{ $product->availableQuantity() > 0 ? 'In stock: ' . $product->availableQuantity() : 'Out of stock' }}</div>
                             </div>
@@ -147,15 +159,19 @@
     </main>
     <script>
         const productSearch = document.getElementById('productSearch');
+        const photocopySize = document.getElementById('photocopySize');
         const filterProducts = () => {
             const searchTerm = productSearch.value.trim().toLocaleLowerCase();
 
             document.querySelectorAll('.catalog .item').forEach((item) => {
-                item.hidden = !item.dataset.productName.toLocaleLowerCase().includes(searchTerm);
+                const name = item.dataset.productName;
+                const matchesSize = !photocopySize.value || !name.startsWith('Photocopy - ') || name.endsWith(` - ${photocopySize.value}`);
+                item.hidden = !name.toLocaleLowerCase().includes(searchTerm) || !matchesSize;
             });
         };
 
         productSearch.addEventListener('input', filterProducts);
+        photocopySize.addEventListener('change', filterProducts);
         document.getElementById('salesSearchForm').addEventListener('submit', (event) => {
             event.preventDefault();
             filterProducts();

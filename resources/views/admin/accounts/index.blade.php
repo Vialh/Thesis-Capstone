@@ -24,7 +24,7 @@
             <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Account</a>
         </div>
     </div>
-    <table>
+    <table class="accounts-table centered-details-table">
         <thead><tr><th>Employee</th><th>Email</th><th>Role</th><th>Status</th><th>Date Created</th><th>Actions</th></tr></thead>
         <tbody>
         @forelse ($accounts as $account)

@@ -3,6 +3,9 @@
 .report-metric span { display:block; color:#64685e; font-size:13px; }
 .report-metric strong { display:block; font-size:28px; margin-top:10px; }
 .report-section { margin-bottom:24px; }
+.report-section table th, .report-section table td:not(.empty) { text-align:center; }
+.report-section table th:first-child, .report-section table td:first-child:not(.empty) { text-align:left; }
+.report-inventory-table td:nth-child(3) { white-space:nowrap; }
 .report-section h2 { font-size:18px; margin:0 0 12px; }
 .report-note { color:#64685e; font-size:13px; line-height:1.6; margin:8px 0 16px; }
 .report-filters { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }

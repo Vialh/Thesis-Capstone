@@ -2,7 +2,7 @@
 @section('title', 'Reports')
 @section('heading', 'Reports')
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/reports.css') }}">
+<link rel="stylesheet" href="{{ asset('css/reports.css') }}?v={{ filemtime(public_path('css/reports.css')) }}">
 <div class="toolbar"><div><h2>Inventory Reports</h2><p class="report-note">Live inventory and stock movement history for your print shop.</p></div><a class="button secondary" href="{{ route('reports.print', $filters) }}" target="_blank" rel="noopener"><x-icon name="file" /> Print / Save PDF</a></div>
 @include('reports.summary')
 <section class="panel report-section">

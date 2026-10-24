@@ -209,3 +209,41 @@ button:disabled, .catalog .add-to-cart:disabled, .checkout:disabled {
 }
 .button.secondary.material-row-action { background: rgba(36, 74, 115, .11); border-color: rgba(36, 74, 115, .18); color: #171b20; }
 .button.secondary.material-row-action:hover { background: rgba(36, 74, 115, .17); border-color: rgba(36, 74, 115, .25); color: #171b20; }
+
+/* Compact controls for the raw materials list. */
+.materials-table .status, .products-table .stock-pill { display: inline-flex; align-items: center; white-space: nowrap; width: max-content; }
+.materials-table th:nth-child(6), .materials-table td:nth-child(6) { min-width: 116px; }
+.material-actions { display: grid; grid-template-columns: auto auto; gap: 8px; min-width: 190px; }
+.material-actions .material-row-action, .product-actions .button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; margin: 0; padding: 7px 10px; border: 1px solid rgba(36, 74, 115, .18); border-radius: 5px; background: rgba(36, 74, 115, .11); color: #171b20; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 120ms, border-color 120ms; }
+.material-actions .material-row-action:hover, .product-actions .button:hover { background: rgba(36, 74, 115, .17); border-color: rgba(36, 74, 115, .25); }
+.material-actions .material-row-action:focus-visible, .product-actions .button:focus-visible { outline: 2px solid var(--button-navy); outline-offset: 2px; }
+.material-stock-adjustment { grid-column: 1 / -1; min-width: 0; }
+.material-stock-adjustment > summary { list-style: none; }
+.material-stock-adjustment > summary::-webkit-details-marker { display: none; }
+.material-stock-adjustment > summary::before { content: '+'; font-size: 16px; line-height: 1; }
+.material-stock-adjustment[open] > summary::before { content: '−'; }
+.material-stock-adjustment .material-stock-form { white-space: normal; }
+.material-pagination { align-items: center; flex-wrap: wrap; }
+.material-page-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.material-page-links a, .material-page-links .current-page { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; text-decoration: none; font-size: 12px; }
+.material-page-links a { color: var(--button-navy); background: var(--surface); }
+.material-page-links a:hover { background: rgba(36, 74, 115, .11); border-color: var(--button-navy); }
+.material-page-links a:focus-visible { outline: 2px solid var(--button-navy); outline-offset: 2px; }
+.material-page-links .current-page { background: var(--button-navy); border-color: var(--button-navy); color: #fff; font-weight: 600; }
+
+/* Match product controls to the raw materials list. */
+.centered-details-table th, .centered-details-table td, .centered-history-table th, .centered-history-table td { text-align: center; }
+.centered-details-table th:first-child, .centered-details-table td:first-child:not(.empty) { text-align: left; }
+.centered-details-table .actions { justify-content: center; }
+.centered-details-table .material-stock-form { text-align: left; }
+.accounts-table th, .accounts-table td, .materials-table th, .materials-table td, .products-table th, .products-table td, .archived-products-table th, .archived-products-table td { text-align: center; }
+.accounts-table th:first-child, .accounts-table td:first-child:not(.empty), .materials-table th:first-child, .materials-table td:first-child:not(.empty), .products-table th:first-child, .products-table td:first-child:not(.empty), .archived-products-table th:first-child, .archived-products-table td:first-child:not(.empty) { text-align: left; }
+.materials-table .material-stock-form { text-align: left; }
+.accounts-table .actions { justify-content: center; }
+.products-table .product-image-preview { flex: 0 0 72px; width: 72px; height: 72px; }
+.products-table td:first-child > div > div:last-child { min-width: 0; }
+.products-table th:nth-child(3), .products-table td:nth-child(3) { min-width: 116px; }
+.product-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 160px; }
+.product-actions form { display: flex !important; }
+.product-actions .button { width: 100%; }
+.products-table td:nth-child(2), .materials-table td:nth-child(5) { white-space: nowrap; }

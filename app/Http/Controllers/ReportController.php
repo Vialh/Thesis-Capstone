@@ -42,7 +42,7 @@ class ReportController extends Controller
         $summary = [
             'total' => $rows->count(),
             // Material units differ (e.g. sheets and liters), so do not add them together.
-            'quantity' => $filters['inventory'] === 'products' ? $rows->sum('quantity') : $materials->pluck('unit')->unique()->count(),
+            'quantity' => $filters['inventory'] === 'products' ? $rows->where('status', '!=', 'out_of_stock')->count() : $materials->pluck('unit')->unique()->count(),
             'low' => $rows->where('status', 'low_stock')->count(),
             'out' => $rows->where('status', 'out_of_stock')->count(),
         ];

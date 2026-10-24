@@ -8,7 +8,7 @@
     <div class="toolbar">
         <a class="button secondary" href="{{ route('products.index') }}">View Active Products</a>
     </div>
-    <table>
+    <table class="archived-products-table centered-details-table">
         <thead>
             <tr><th>Product</th><th>Price</th><th>Archived Date</th><th>Actions</th></tr>
         </thead>
