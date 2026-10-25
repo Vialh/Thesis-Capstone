@@ -232,6 +232,14 @@ button:disabled, .catalog .add-to-cart:disabled, .checkout:disabled {
 .material-page-links .current-page { background: var(--button-navy); border-color: var(--button-navy); color: #fff; font-weight: 600; }
 
 /* Match product controls to the raw materials list. */
+.material-stock-groups { margin-top: 18px; border-top: 1px solid var(--line); }
+.material-stock-group { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.material-stock-group summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.material-stock-group summary > span { float: right; color: var(--muted); }
+.material-stock-group ul { list-style: none; margin: 10px 0 0; padding: 0; max-height: 180px; overflow-y: auto; }
+.material-stock-group li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 12px; }
+.material-stock-group li a { color: var(--ink); overflow-wrap: anywhere; }
+.material-stock-group li > span { color: var(--muted); white-space: nowrap; }
 .centered-details-table th, .centered-details-table td, .centered-history-table th, .centered-history-table td { text-align: center; }
 .centered-details-table th:first-child, .centered-details-table td:first-child:not(.empty) { text-align: left; }
 .centered-details-table .actions { justify-content: center; }

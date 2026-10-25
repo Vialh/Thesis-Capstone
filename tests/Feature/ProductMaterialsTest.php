@@ -47,7 +47,7 @@ class ProductMaterialsTest extends TestCase
         $this->assertDatabaseHas('product_raw_material', ['product_id' => $product->id, 'raw_material_id' => $ink->id, 'quantity_per_unit' => 0.125]);
         $this->get('/products')->assertOk()->assertSee('Raw materials')->assertDontSee('id="modal_stock"', false)->assertDontSee('id="modal_low_stock_threshold"', false);
         $this->get('/sales')->assertOk()->assertSee('data-stock="5"', false);
-        $this->get('/admin/dashboard')->assertViewHas('inStockCount', 5)->assertViewHas('outOfStockCount', 0);
+        $this->get('/admin/dashboard')->assertViewHas('inStockCount', 1)->assertViewHas('lowStockCount', 1)->assertViewHas('outOfStockCount', 0);
     }
 
     public function test_invalid_duplicate_or_archived_materials_cannot_be_linked(): void

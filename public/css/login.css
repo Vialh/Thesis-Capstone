@@ -61,7 +61,9 @@
 .login-page .login-submit { background:var(--button-navy); color:#fff; }
 .login-page .login-submit:hover { background:var(--button-navy-hover); }
 .login-page .login-submit:focus-visible { outline:2px solid var(--button-navy); outline-offset:3px; }
-.login-page .admin-contact-dialog button, .login-page .password-toggle, .login-page .print-gallery-pause { background:var(--button-navy); color:#fff; border-color:var(--button-navy); }
-.login-page .admin-contact-dialog button:hover, .login-page .password-toggle:hover, .login-page .print-gallery-pause:hover { background:var(--button-navy-hover); color:#fff; }
+.login-page .admin-contact-dialog button { background:var(--button-navy); color:#fff; border-color:var(--button-navy); }
+.login-page .admin-contact-dialog button:hover { background:var(--button-navy-hover); color:#fff; }
+.login-page .password-toggle, .login-page .print-gallery-pause { background:transparent; color:var(--button-navy); border-color:transparent; }
+.login-page .password-toggle:hover, .login-page .print-gallery-pause:hover { background:transparent; color:var(--button-navy-hover); }
 .login-page .login-help .admin-contact-trigger { color:var(--button-navy); }
 .login-page .print-gallery-dots button[aria-pressed=true]::before { background:var(--button-navy); }

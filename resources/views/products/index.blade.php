@@ -87,8 +87,9 @@
     @include('partials.navigation')
     @include('partials.theme')
 </head>
-<body>
+<body class="workspace-page products-page">
     @include('partials.sidebar')
+    @include('partials.dashboard-rail')
 
     <main class="content">
         <header class="topbar">

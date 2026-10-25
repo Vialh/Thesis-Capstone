@@ -544,11 +544,12 @@
     @include('partials.theme')
 </head>
 
-<body>
+<body class="workspace-page dashboard-page">
 
     <!-- ================= SIDEBAR ================= -->
 
     @include('partials.sidebar')
+    @include('partials.dashboard-rail')
 
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -597,258 +598,7 @@
         </div>
 
 
-        <!-- ================= STATISTICS ================= -->
-
-        <section class="stats">
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Total Products
-                </div>
-
-                <div class="stat-value">
-                    {{ $productCount ?? 0 }}
-                </div>
-
-                <div class="stat-change positive">
-                    {{ $productCount > 0 ? 'Available' : '' }}
-                </div>
-
-                <div class="stat-icon blue-icon">
-                    <x-icon name="package" />
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    <a href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}" style="color: inherit; text-decoration: none;">Low Stock Materials</a>
-                </div>
-
-                <div class="stat-value">
-                    {{ $lowStockCount ?? 0 }}
-                </div>
-
-                <div class="stat-change negative">
-                    {{ $lowStockCount > 0 ? 'Needs restock' : '' }}
-                </div>
-
-                <div class="stat-icon red-icon">
-                    <x-icon name="alert" />
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Total Sales (This Month)
-                </div>
-
-                <div class="stat-value">
-                    {{ '₱ ' . number_format($totalSalesThisMonth, 2) }}
-                </div>
-
-                <div class="stat-change positive">
-                    {{ $totalSalesThisMonth > 0 ? 'Updated' : '' }}
-                </div>
-
-                <div class="stat-icon green-icon">
-                    <x-icon name="trending-up" />
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-title">
-                    Sale Entries (This Month)
-                </div>
-
-                <div class="stat-value">
-                    {{ $totalOrdersThisMonth ?? 0 }}
-                </div>
-
-                <div class="stat-change positive">
-                    {{ $totalOrdersThisMonth > 0 ? 'Updated' : '' }}
-                </div>
-
-                <div class="stat-icon purple-icon">
-                    <x-icon name="cart" />
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ================= SALES + TOP PRODUCTS ================= -->
-
-        <section class="chart-row">
-
-            <!-- SALES OVERVIEW -->
-
-            <div class="chart-card">
-
-                <div class="chart-header">
-
-                    <h2 class="chart-title">
-                        Sales Overview
-                    </h2>
-
-                    <form method="GET">
-                        <select class="period-select" name="period" aria-label="Sales reporting period" onchange="this.form.requestSubmit()">
-                            <option value="this_month" @selected($period === 'this_month')>This Month</option>
-                            <option value="last_month" @selected($period === 'last_month')>Last Month</option>
-                            <option value="this_year" @selected($period === 'this_year')>This Year</option>
-                        </select>
-                        <noscript><button type="submit">Apply</button></noscript>
-                    </form>
-
-                </div>
-
-                <div class="chart-container" style="position: relative;">
-                    <canvas id="salesChart" role="img" aria-label="Sales revenue by day"></canvas>
-                    @unless($hasSales)<p style="position: absolute; inset: 40% 0 auto; text-align: center; background: white;">No completed sales in this period.</p>@endunless
-                </div>
-
-            </div>
-
-
-            <!-- TOP SELLING PRODUCTS -->
-
-            <div class="chart-card">
-
-                <div class="chart-header">
-
-                    <h2 class="chart-title">
-                        Top Selling Products
-                    </h2>
-
-                    <form method="GET">
-                        <select class="period-select" name="period" aria-label="Sales reporting period" onchange="this.form.requestSubmit()">
-                            <option value="this_month" @selected($period === 'this_month')>This Month</option>
-                            <option value="last_month" @selected($period === 'last_month')>Last Month</option>
-                            <option value="this_year" @selected($period === 'this_year')>This Year</option>
-                        </select>
-                        <noscript><button type="submit">Apply</button></noscript>
-                    </form>
-
-                </div>
-
-                <div class="chart-container" style="position: relative;">
-                    <canvas id="productsChart" role="img" aria-label="Top products by units sold"></canvas>
-                    @if(empty($topProductLabels))<p style="position: absolute; inset: 40% 0 auto; text-align: center; background: white;">No products sold in this period.</p>@endif
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- ================= STOCK + RECENT SALES ================= -->
-
-        <section class="bottom-row">
-
-            <!-- STOCK STATUS -->
-
-            <div class="stock-card">
-
-                <div class="chart-header">
-
-                    <h2 class="chart-title">
-                        Product Stock
-                    </h2>
-
-                </div>
-
-                <div class="stock-content">
-
-                    <div class="stock-chart">
-                        @if($productCount > 0)
-                        <canvas id="stockChart" role="img" aria-label="Product stock status"></canvas>
-                        @else
-                        <div class="workspace-empty">No active product stock yet.</div>
-                        @endif
-                    </div>
-
-                    <div class="stock-legend">
-
-                        <div class="legend-item">
-                            <span class="legend-dot legend-green"></span>
-                            <span>In Stock</span>
-                            <span class="legend-number">{{ $stockChartData[0] }}</span>
-                        </div>
-
-                        <div class="legend-item">
-                            <span class="legend-dot legend-orange"></span>
-                            <span>Low Stock</span>
-                            <span class="legend-number">{{ $stockChartData[1] }}</span>
-                        </div>
-
-                        <div class="legend-item">
-                            <span class="legend-dot legend-red"></span>
-                            <span>Out of Stock</span>
-                            <span class="legend-number">{{ $stockChartData[2] }}</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- RECENT SALES -->
-
-            <div class="sales-card">
-
-                <div class="sales-header">
-
-                    <h2 class="chart-title">
-                        Recent Sales
-                    </h2>
-
-                    <a class="view-all" href="{{ route('sales.index') }}">Open Sales</a>
-
-                </div>
-
-                <table class="sales-table">
-
-                    <thead>
-                        <tr>
-                            <th>Product</th>
-                            <th>Quantity</th>
-                            <th>Date</th>
-                            <th>Total</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse($recentSales as $sale)
-                            <tr>
-                                <td>{{ $sale->product->name ?? 'Deleted product' }}</td>
-                                <td>{{ number_format($sale->quantity) }}</td>
-                                <td>{{ $sale->sold_at->format('M d, Y H:i') }}</td>
-                                <td>&#8369; {{ number_format((float) $sale->total_price, 2) }}</td>
-                                <td>Paid</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5">No completed sales yet.</td></tr>
-                        @endforelse
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
+        @include('partials.dashboard-content')
 
     </main>
 
@@ -869,7 +619,7 @@
 
         new Chart(salesCtx, {
 
-            type: 'line',
+            type: 'bar',
 
             data: {
 
@@ -880,21 +630,21 @@
 
                     data: @js($salesChartData),
 
-                    borderWidth: 2,
+                    borderWidth: 0,
 
-                    pointRadius: 2,
+                    pointRadius: 0,
 
-                    pointHoverRadius: 4,
+                    pointHoverRadius: 0,
 
                     tension: 0.35,
 
                     fill: true,
 
-                    backgroundColor: 'rgba(182, 76, 48, 0.06)',
+                    backgroundColor: '#35bdf0',
 
-                    borderColor: '#b64c30',
+                    borderColor: '#159ce9',
 
-                    pointBackgroundColor: '#b64c30'
+                    pointBackgroundColor: '#159ce9'
                 }]
             },
 
@@ -961,7 +711,7 @@
                     label: 'Units sold',
                     data: @js($topProductData),
 
-                    backgroundColor: '#b64c30',
+                    backgroundColor: '#36b8eb',
 
                     borderRadius: 4,
 
@@ -1034,9 +784,9 @@
                     data: @js($stockChartData),
 
                     backgroundColor: [
-                        '#3bb65d',
-                        '#f39a20',
-                        '#ef4141'
+                        '#37c6e8',
+                        '#ffbf4e',
+                        '#fb5a78'
                     ],
 
                     borderWidth: 2,

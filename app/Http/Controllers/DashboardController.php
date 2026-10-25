@@ -30,15 +30,19 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        $inventory = Product::select(['id', 'stock', 'low_stock_threshold'])
-            ->with(['rawMaterials' => fn ($query) => $query->select(['raw_materials.id', 'quantity', 'minimum_stock', 'archived_at'])])
-            ->whereNull('archived_at')->get();
-        $productCount = $inventory->count();
-        $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
-        $inStockCount = $inventory->sum(fn ($product) => $product->availableQuantity());
-        $outOfStockCount = $inventory->filter(fn ($product) => $product->availableQuantity() <= 0)->count();
-        $lowProducts = $inventory->filter(fn ($product) => $product->availableQuantity() > 0 && $product->hasLowStock())->count();
-        $stockChartData = [max(0, $productCount - $lowProducts - $outOfStockCount), $lowProducts, $outOfStockCount];
+        $productCount = Product::whereNull('archived_at')->count();
+        $materials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
+        $materialStockGroups = collect([
+            'in_stock' => $materials->filter(fn ($material) => $material->quantity > 0 && $material->quantity > $material->minimum_stock),
+            'low_stock' => $materials->filter(fn ($material) => $material->quantity > 0 && $material->quantity <= $material->minimum_stock),
+            'out_of_stock' => $materials->filter(fn ($material) => $material->quantity <= 0),
+        ]);
+        $materialCount = $materials->count();
+        $inStockCount = $materialStockGroups['in_stock']->count();
+        $outOfStockCount = $materialStockGroups['out_of_stock']->count();
+        $lowMaterialCount = $materialStockGroups['low_stock']->count();
+        $lowStockCount = $lowMaterialCount + $outOfStockCount;
+        $stockChartData = [$inStockCount, $lowMaterialCount, $outOfStockCount];
 
         $monthStart = now()->startOfMonth();
         $dailySales = Sale::query()
@@ -111,6 +115,8 @@ class DashboardController extends Controller
             'recentSales',
             'productCount',
             'stockChartData',
+            'materialCount',
+            'materialStockGroups',
             'lowStockCount',
             'inStockCount',
             'outOfStockCount',

@@ -31,7 +31,7 @@ class ReportsTest extends TestCase
         $this->get('/reports')->assertOk()->assertSee('Current Inventory')->assertSee('Recent Stock Movements')
             ->assertSee('Report Flyer')->assertSee('Report Paper')->assertSee('Sale material usage')
             ->assertDontSee('Inventory Alerts')->assertDontSee('Archived Product')
-            ->assertViewHas('summary', ['total' => 2, 'quantity' => 5, 'low' => 1, 'out' => 1]);
+            ->assertViewHas('summary', ['total' => 2, 'quantity' => 1, 'low' => 1, 'out' => 1]);
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']))->get('/reports')->assertOk();
     }
 

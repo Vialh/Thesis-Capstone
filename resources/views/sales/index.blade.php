@@ -62,12 +62,13 @@
         .checkout:disabled { background: #aab3c2; cursor: not-allowed; }
         @media (max-width: 980px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar { align-items: flex-start; flex-direction: column; } .pos-layout { grid-template-columns: 1fr; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/sales.css') }}?v={{ filemtime(public_path('css/sales.css')) }}">
     @include('partials.navigation')
     @include('partials.theme')
-    <link rel="stylesheet" href="{{ asset('css/sales.css') }}?v={{ filemtime(public_path('css/sales.css')) }}">
 </head>
-<body class="sales-page">
+<body class="workspace-page sales-page">
     @include('partials.sidebar')
+    @include('partials.dashboard-rail')
 
     <main class="content">
         <header class="topbar">

@@ -7,8 +7,9 @@
     @include('partials.navigation')
     @include('partials.theme')
 </head>
-<body>
+<body class="workspace-page">
     @include('partials.sidebar')
+    @include('partials.dashboard-rail')
     <main class="content">
         <header class="topbar">
             <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">@yield('heading')</h1></div>
