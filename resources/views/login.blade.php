@@ -50,7 +50,9 @@
         <section class="login-form-side" aria-label="Sign in">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="login-box">
-                <p class="login-intro">Sign in to manage your products, materials<br>and daily sales.</p>
+                <p class="login-kicker">CAMAYO MAGIC TOUCH</p>
+                <h1>Sign in</h1>
+                <p class="login-intro">Manage your products, materials, and sales in one place.</p>
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
