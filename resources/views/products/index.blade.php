@@ -16,19 +16,19 @@
             width: 235px; height: 100vh; background: linear-gradient(180deg, #123d8f, #174fb5);
             color: white; position: fixed; left: 0; top: 0; display: flex; flex-direction: column;
         }
-        .logo { height: 95px; background: #10223c; display: flex; align-items: center; padding: 20px; font-size: 19px; font-weight: bold; line-height: 1.2; }
-        .logo-icon { width: 38px; height: 38px; border: 3px solid white; border-radius: 8px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .logo { height: 95px; background: #10223c; display: flex; align-items: center; padding: 20px; font-size: 21px; font-weight: bold; line-height: 1.2; }
+        .logo-icon { width: 38px; height: 38px; border: 3px solid white; border-radius: 8px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 21px; }
         .nav { padding: 18px 10px; }
-        .nav a { display: flex; align-items: center; gap: 14px; color: white; text-decoration: none; padding: 14px 16px; margin-bottom: 7px; border-radius: 7px; font-size: 15px; font-weight: bold; }
+        .nav a { display: flex; align-items: center; gap: 14px; color: white; text-decoration: none; padding: 14px 16px; margin-bottom: 7px; border-radius: 7px; font-size: 17px; font-weight: bold; }
         .nav a:hover, .nav a.active { background: #2167ed; }
-        .nav-icon { width: 24px; text-align: center; font-size: 20px; }
+        .nav-icon { width: 24px; text-align: center; font-size: 22px; }
         .logout { margin-top: auto; padding: 15px 10px 25px; border-top: 1px solid rgba(255,255,255,.15); }
-        .logout button { width: 100%; border: none; background: transparent; color: white; text-align: left; padding: 13px 16px; border-radius: 7px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .logout button { width: 100%; border: none; background: transparent; color: white; text-align: left; padding: 13px 16px; border-radius: 7px; font-size: 17px; font-weight: bold; cursor: pointer; }
         .content { margin-left: 235px; min-height: 100vh; padding: 28px 32px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
-        .page-title { font-size: 34px; font-weight: 700; margin: 0; }
-        .admin { position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
-        .admin-avatar { width: 34px; height: 34px; background: #e7ebf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8792a3; font-size: 18px; }
+        .page-title { font-size: 36px; font-weight: 700; margin: 0; }
+        .admin { position: relative; display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer; }
+        .admin-avatar { width: 34px; height: 34px; background: #e7ebf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8792a3; font-size: 20px; }
         .admin-menu { display: none; position: absolute; top: calc(100% + 10px); right: 0; min-width: 140px; padding: 8px; background: white; border: 1px solid #e0e5ed; border-radius: 9px; box-shadow: 0 8px 20px rgba(23, 32, 51, 0.12); z-index: 110; }
         .admin.open .admin-menu { display: block; }
         .admin-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: #172033; font: inherit; text-align: left; cursor: pointer; }
@@ -37,49 +37,49 @@
         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
         .search { display: flex; gap: 8px; flex: 1; max-width: 420px; }
-        input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 14px; background: white; }
-        button, .button { border: 0; border-radius: 8px; padding: 11px 16px; background: #2167ed; color: white; font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
+        input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 16px; background: white; }
+        button, .button { border: 0; border-radius: 8px; padding: 11px 16px; background: #2167ed; color: white; font-size: 16px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
         .button.secondary { background: #eef3fb; color: #21457f; }
         .button.danger { background: #ef5350; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { text-align: left; padding: 15px 12px; border-bottom: 1px solid #edf0f4; font-size: 14px; }
-        th { color: #5f6c80; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-        .stock-pill { display: inline-flex; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+        th, td { text-align: left; padding: 15px 12px; border-bottom: 1px solid #edf0f4; font-size: 16px; }
+        th { color: #5f6c80; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+        .stock-pill { display: inline-flex; padding: 6px 10px; border-radius: 999px; font-size: 14px; font-weight: bold; }
         .in-stock { background: #dcfce7; color: #166534; }
         .low-stock { background: #fff7ed; color: #b45309; }
         .out-stock { background: #fee2e2; color: #991b1b; }
         .actions { display: flex; gap: 8px; align-items: center; }
         .muted { color: #6b7280; }
-        .flash { margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; border: 1px solid; font-size: 14px; }
+        .flash { margin-bottom: 20px; padding: 14px 16px; border-radius: 8px; border: 1px solid; font-size: 16px; }
         .flash.success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
         .flash.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
         .flash ul { margin: 8px 0 0 18px; padding: 0; }
         .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
         .stat-card { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 18px; }
-        .stat-label { color: #6b7280; font-size: 13px; }
-        .stat-value { font-size: 26px; font-weight: 700; margin-top: 8px; }
+        .stat-label { color: #6b7280; font-size: 15px; }
+        .stat-value { font-size: 28px; font-weight: 700; margin-top: 8px; }
         .chip-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-        .chip { padding: 8px 12px; border: 0; border-radius: 999px; background: #eef3fb; color: #21457f; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .chip { padding: 8px 12px; border: 0; border-radius: 999px; background: #eef3fb; color: #21457f; font-size: 14px; font-weight: bold; cursor: pointer; }
         .chip:hover, .chip.active { background: #2167ed; color: white; }
         .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
         .modal-backdrop.open { display: flex; }
         .modal { width: min(92vw, 620px); max-width: calc(100vw - 20px); max-height: calc(100vh - 20px); background: white; border-radius: 14px; border: 1px solid #e4e8ef; box-shadow: 0 20px 45px rgba(23,32,51,.18); overflow: auto; resize: both; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 320px; min-height: 220px; }
         .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid #edf0f4; cursor: move; user-select: none; }
         .modal.dragging .modal-header { cursor: grabbing; }
-        .modal-header h2 { margin: 0; font-size: 24px; }
-        .close-modal { background: transparent; color: #172033; font-size: 28px; line-height: 1; padding: 0 8px; }
+        .modal-header h2 { margin: 0; font-size: 26px; }
+        .close-modal { background: transparent; color: #172033; font-size: 30px; line-height: 1; padding: 0 8px; }
         .modal-body { padding: 22px; }
         .product-image-preview { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid #dce2ea; background: #f3f6fb; }
         .image-upload-preview { width: 120px; height: 120px; border-radius: 12px; overflow: hidden; border: 1px solid #dce2ea; background: #f3f6fb; display: flex; align-items: center; justify-content: center; }
         .image-upload-preview img { width: 100%; height: 100%; object-fit: cover; display: none; }
         .image-upload-preview.has-image img { display: block; }
-        .image-upload-preview .placeholder { color: #6b7280; font-size: 12px; text-align: center; padding: 10px; }
+        .image-upload-preview .placeholder { color: #6b7280; font-size: 14px; text-align: center; padding: 10px; }
         .image-upload-preview.has-image .placeholder { display: none; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
         .form-group { margin-bottom: 18px; }
         .form-group.full { grid-column: 1 / -1; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 7px; font-size: 14px; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 14px; background: white; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 7px; font-size: 16px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 16px; background: white; }
         .form-group textarea { min-height: 100px; resize: vertical; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
         @media (max-width: 800px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar, .toolbar { align-items: flex-start; flex-direction: column; } .search { max-width: none; width: 100%; } .panel { padding: 16px; overflow-x: auto; } table { min-width: 820px; } .stat-grid { grid-template-columns: 1fr 1fr; } .form-grid { grid-template-columns: 1fr; } }
@@ -89,17 +89,11 @@
 </head>
 <body class="workspace-page products-page">
     @include('partials.sidebar')
-    @include('partials.dashboard-rail')
 
     <main class="content">
         <header class="topbar">
             <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Product Inventory</h1><p class="page-description">Manage your print products and prices.</p></div>
-            <div class="admin">
-                <div class="admin-avatar"><x-icon name="user" /></div>
-                <span>{{ auth()->user()->name ?? 'Admin' }}</span>
-                <span><x-icon name="chevron-down" /></span>
-                <div class="admin-menu" id="adminMenu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div>
-            </div>
+            @include('partials.account-header')
         </header>
 
         @if (session('success'))
@@ -120,36 +114,37 @@
 <div class="stat-grid">
     <div class="stat-card">
         <div class="stat-label">Products</div>
-        <div class="stat-value">{{ $products->count() }}</div>
+        <div class="stat-value">{{ $productStats['total'] }}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-label">Available Products</div>
-        <div class="stat-value">{{ $products->filter(fn ($product) => $product->availableQuantity() > 0)->count() }}</div>
+        <div class="stat-value">{{ $productStats['available'] }}</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-label">Limited by Materials</div>
         <div class="stat-value">
-            {{ $products->filter(fn ($product) => $product->availableQuantity() > 0 && $product->hasLowStock())->count() }}
+            {{ $productStats['limited'] }}
         </div>
     </div>
 
     <div class="stat-card">
         <div class="stat-label">Unavailable Products</div>
         <div class="stat-value">
-            {{ $products->filter(fn ($product) => $product->availableQuantity() === 0)->count() }}
+            {{ $productStats['unavailable'] }}
         </div>
     </div>
 </div>
 
 <div class="panel">
     <div class="toolbar">
-        <form class="search search-control" id="productSearchForm" role="search">
+        <form class="search search-control" id="productSearchForm" role="search" method="GET" action="{{ route('products.index') }}">
             <input type="search"
-                   id="productSearch"
+                   id="productSearch" name="search"
                    placeholder="Search print products..."
                    aria-label="Search print item" value="{{ $searchTerm }}">
+            @if($categoryFilter)<input type="hidden" name="category" value="{{ $categoryFilter }}">@endif
             <button type="submit">Search</button>
         </form>
 
@@ -160,7 +155,7 @@
     </div>
 
     <div class="chip-list">
-        <button type="button" class="chip active" data-category-filter="all" aria-pressed="true">All</button>
+        <a class="chip {{ !$categoryFilter ? 'active' : '' }}" data-category-filter="all" href="{{ route('products.index', ['search' => $searchTerm]) }}" @if(!$categoryFilter) aria-current="true" @endif>All</a>
         @php
             $productCategoryFilters = [
                 'Business Cards' => $categories->first(fn ($category) => in_array(strtolower(trim($category->name)), ['business card', 'business cards'], true)),
@@ -170,9 +165,9 @@
             ];
         @endphp
         @foreach ($productCategoryFilters as $label => $category)
-            <button type="button" class="chip" data-category-filter="{{ $category?->id ?? '' }}" aria-pressed="false">
-                {{ $label }}
-            </button>
+            @if($category)
+            <a class="chip {{ (string) $categoryFilter === (string) $category->id ? 'active' : '' }}" data-category-filter="{{ $category->id }}" href="{{ route('products.index', ['search' => $searchTerm, 'category' => $category->id]) }}" @if((string) $categoryFilter === (string) $category->id) aria-current="true" @endif>{{ $label }}</a>
+            @endif
         @endforeach
     </div>
 
@@ -195,7 +190,7 @@
                             @if($product->image)
                                 <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image-preview">
                             @else
-                                <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:11px;">No image</div>
+                                <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;">No image</div>
                             @endif
                             <div>
                                 <strong>{{ $product->name }}</strong><small style="display:block; color:#62665e; margin-top:5px">@foreach($product->rawMaterials as $material){{ $material->name }} ({{ (float) $material->pivot->quantity_per_unit }} {{ $material->unit }}/item){{ !$loop->last ? ', ' : '' }}@endforeach</small>
@@ -260,17 +255,14 @@
                 </tr>
 
             @endforeach
-            <tr id="emptyProductsRow" hidden>
+            <tr id="emptyProductsRow" @if($products->isNotEmpty()) hidden @endif>
                 <td colspan="4" style="text-align:center; padding:30px;">
                     <div class="muted">No products found.</div>
                 </td>
             </tr>
         </tbody>
     </table>
-    <div class="pagination material-pagination">
-        <span id="productPageSummary" aria-live="polite"></span>
-        <nav id="productPageLinks" class="material-page-links" aria-label="Product pages"></nav>
-    </div>
+    @include('partials.pagination', ['paginator' => $products, 'label' => 'Product pages'])
 </div>
 
 
@@ -312,10 +304,11 @@
                             @if(old('_product_form', 'create') === 'create') @error('description')<p class="field-error" id="modal_description_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
-                        <div class="form-group full">
+                        <div class="form-group full product-image-field">
                             <label for="modal_image">Product Image</label>
-                            <input type="file" id="modal_image" name="image" accept="image/*">
+                            <input type="file" id="modal_image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
                             @if(old('_product_form', 'create') === 'create') @error('image')<p class="field-error" id="modal_image_error" role="alert">{{ $message }}</p>@enderror @endif
+                            <small class="image-upload-help">JPG, PNG, GIF or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="addImagePreview" aria-live="polite">
                                 <img id="addImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -376,10 +369,11 @@
                             @if(old('_product_form', 'create') === 'edit') @error('description')<p class="field-error" id="edit_description_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
-                        <div class="form-group full">
+                        <div class="form-group full product-image-field">
                             <label for="edit_image">Product Image</label>
-                            <input type="file" id="edit_image" name="image" accept="image/*">
+                            <input type="file" id="edit_image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
                             @if(old('_product_form', 'create') === 'edit') @error('image')<p class="field-error" id="edit_image_error" role="alert">{{ $message }}</p>@enderror @endif
+                            <small class="image-upload-help">JPG, PNG, GIF or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="editImagePreview" aria-live="polite">
                                 <img id="editImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -405,90 +399,6 @@
     </div>
 
     <script>
-        const adminMenuToggle = document.querySelector('.admin');
-        const setAdminMenuState = (isOpen) => adminMenuToggle.classList.toggle('open', isOpen);
-        adminMenuToggle.addEventListener('click', (event) => {
-            if (!event.target.closest('button')) setAdminMenuState(!adminMenuToggle.classList.contains('open'));
-        });
-        document.addEventListener('click', (event) => {
-            if (!adminMenuToggle.contains(event.target)) setAdminMenuState(false);
-        });
-
-        const categoryFilterButtons = document.querySelectorAll('[data-category-filter]');
-        const productRows = document.querySelectorAll('tbody tr[data-category-id]');
-        const productSearch = document.getElementById('productSearch');
-        const emptyProductsRow = document.getElementById('emptyProductsRow');
-        const productPageLinks = document.getElementById('productPageLinks');
-        const productPageSummary = document.getElementById('productPageSummary');
-        let productPage = 1;
-        const productsPerPage = 15;
-
-        const filterProducts = (resetPage = true) => {
-            if (resetPage) productPage = 1;
-            const activeCategory = document.querySelector('[data-category-filter].active')?.dataset.categoryFilter ?? 'all';
-            const searchTerm = productSearch.value.trim().toLocaleLowerCase();
-            const matchingRows = [...productRows].filter((row) => {
-                const matchesCategory = activeCategory === 'all' || row.dataset.categoryId === activeCategory;
-                const matchesSearch = row.querySelector('td:first-child').textContent.toLocaleLowerCase().includes(searchTerm);
-                return matchesCategory && matchesSearch;
-            });
-            const pageCount = Math.max(1, Math.ceil(matchingRows.length / productsPerPage));
-            productPage = Math.min(productPage, pageCount);
-            const start = (productPage - 1) * productsPerPage;
-            productRows.forEach((row) => { row.hidden = true; });
-            matchingRows.slice(start, start + productsPerPage).forEach((row) => { row.hidden = false; });
-            productPageSummary.textContent = matchingRows.length
-                ? `Showing ${start + 1}–${Math.min(start + productsPerPage, matchingRows.length)} of ${matchingRows.length} products`
-                : '0 matching products';
-            productPageLinks.replaceChildren();
-            const addPageLink = (label, page, current = false) => {
-                const control = document.createElement(current ? 'span' : 'a');
-                control.textContent = label;
-                if (current) {
-                    control.className = 'current-page';
-                    control.setAttribute('aria-current', 'page');
-                } else {
-                    control.href = `#product-page-${page}`;
-                    control.setAttribute('aria-label', `Go to product page ${page}`);
-                    control.addEventListener('click', (event) => {
-                        event.preventDefault();
-                        productPage = page;
-                        filterProducts(false);
-                        productPageLinks.querySelector('[aria-current="page"]').focus();
-                    });
-                }
-                if (current) control.tabIndex = -1;
-                productPageLinks.append(control);
-            };
-            if (productPage > 1) addPageLink('Previous', productPage - 1);
-            for (let page = 1; page <= pageCount; page++) addPageLink(String(page), page, page === productPage);
-            if (productPage < pageCount) addPageLink('Next', productPage + 1);
-
-            emptyProductsRow.hidden = matchingRows.length > 0;
-            emptyProductsRow.querySelector('.muted').textContent = searchTerm
-                ? 'No products match your search.'
-                : 'No products found in this category.';
-        };
-
-        categoryFilterButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                categoryFilterButtons.forEach((filterButton) => {
-                    const isActive = filterButton === button;
-                    filterButton.classList.toggle('active', isActive);
-                    filterButton.setAttribute('aria-pressed', String(isActive));
-                });
-
-                filterProducts();
-            });
-        });
-
-        productSearch.addEventListener('input', filterProducts);
-        document.getElementById('productSearchForm').addEventListener('submit', (event) => {
-            event.preventDefault();
-            filterProducts();
-        });
-        filterProducts();
-
         const addItemModal = document.getElementById('addItemModal');
         const editItemModal = document.getElementById('editItemModal');
         const openAddItemModal = document.getElementById('openAddItemModal');
@@ -507,6 +417,16 @@
         const updateImagePreview = (input, previewBox, previewImg, fallbackUrl = '') => {
             const selectedFile = input.files && input.files[0];
 
+            input.setCustomValidity('');
+            if (selectedFile && (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 2 * 1024 * 1024)) {
+                input.setCustomValidity(selectedFile.size > 2 * 1024 * 1024
+                    ? 'Choose an image no larger than 2 MB.'
+                    : 'Choose a JPG, PNG, GIF or WebP image.');
+                previewImg.removeAttribute('src');
+                previewBox.classList.remove('has-image');
+                input.reportValidity();
+                return;
+            }
             if (selectedFile) {
                 const reader = new FileReader();
                 reader.onload = (event) => {

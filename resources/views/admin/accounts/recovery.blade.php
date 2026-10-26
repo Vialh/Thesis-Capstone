@@ -1,0 +1,22 @@
+@extends('layouts.app')
+@section('title', 'Password recovery requests')
+@section('heading', 'Password recovery requests')
+@section('content')
+<p>Verify the employee’s identity in person before approving a request. Temporary passwords expire after 24 hours and can be used for one sign-in.</p>
+@if($temporaryPassword)
+<section class="credential-note"><h2>Temporary password — copy it now</h2><p>Give this password privately to {{ $temporaryEmail }}. It will not be shown again.</p>
+<div class="credential-copy"><input id="recoveryPassword" value="{{ $temporaryPassword }}" readonly aria-label="Temporary recovery password" autocomplete="off"><button type="button" data-copy-password="recoveryPassword">Copy password</button></div><p class="copy-status" role="status"></p></section>
+<script src="{{ asset('js/account-onboarding.js') }}" defer></script>
+@endif
+<div class="panel"><table><thead><tr><th>Employee</th><th>Email</th><th>Requested</th><th>Status</th><th>Review</th></tr></thead><tbody>
+@forelse($requests as $entry)
+<tr><td>{{ $entry->user->name }}</td><td>{{ $entry->user->email }}</td><td>{{ $entry->created_at->format('M d, Y g:i A') }}</td><td>{{ ucfirst($entry->status) }}</td><td>
+@if($entry->status === 'pending')
+<form method="POST" action="{{ route('admin.password-recovery.review', $entry) }}">@csrf
+<label for="review_{{ $entry->id }}">Your admin password</label><input type="password" id="review_{{ $entry->id }}" name="current_password" autocomplete="current-password" required>
+<div class="actions" style="margin-top:10px"><button type="submit" name="decision" value="approve">Approve</button><button type="submit" name="decision" value="reject" class="button danger">Reject</button></div></form>
+@else <span class="muted">{{ $entry->used_at ? 'Temporary password used' : 'Reviewed' }}</span> @endif
+</td></tr>
+@empty <tr><td colspan="5">No password recovery requests yet.</td></tr> @endforelse
+</tbody></table>@include('partials.pagination', ['paginator'=>$requests, 'label'=>'Recovery request pages'])</div>
+@endsection

@@ -43,7 +43,7 @@
         message.textContent = `One print uses ${meters.toFixed(3)} meters from this roll. Stock is deducted after payment. This includes your cutting allowance; leftover width is counted as waste.`;
     }
 
-    window.setProductMaterials = (prefix, materials) => {
+    const applySelection = (prefix, materials) => {
         const selected = new Map((materials || []).map(material => [String(material.raw_material_id), material]));
         document.querySelectorAll(`#${prefix}_materials .material-option`).forEach(row => {
             const material = selected.get(row.dataset.materialId);
@@ -57,6 +57,104 @@
             refresh(row);
         });
     };
+
+    const pickerStates = new WeakMap();
+    const stateFor = picker => {
+        if (!pickerStates.has(picker)) pickerStates.set(picker, {next: null, controller: null, selectionVersion: 0});
+        return pickerStates.get(picker);
+    };
+    const appendOptions = (picker, html) => {
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        template.content.querySelectorAll('.material-option').forEach(row => {
+            if (picker.querySelector('.material-option[data-material-id="' + row.dataset.materialId + '"]')) return;
+            picker.querySelector('.material-options').append(row);
+            refresh(row);
+        });
+    };
+    const loadOptions = async (picker, more = false) => {
+        const state = stateFor(picker);
+        state.controller?.abort();
+        state.controller = new AbortController();
+        const controller = state.controller;
+        const button = picker.querySelector('[data-material-more]');
+        const status = picker.querySelector('[data-material-status]');
+        const url = new URL(more && state.next ? state.next : picker.dataset.optionsUrl, location.origin);
+        url.searchParams.set('prefix', picker.dataset.prefix);
+        if (!more) {
+            state.next = null;
+            url.searchParams.set('search', picker.querySelector('[data-material-search]').value.trim());
+            picker.querySelectorAll('.material-option').forEach(row => {
+                if (!row.querySelector('[type=checkbox]').checked) row.remove();
+            });
+        }
+        status.textContent = 'Loading materials…';
+        button.disabled = true;
+        try {
+            const response = await fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
+            if (!response.ok) throw new Error('Could not load materials');
+            const result = await response.json();
+            appendOptions(picker, result.html);
+            state.next = result.next;
+            button.hidden = !result.next;
+            button.textContent = 'Load more materials';
+            status.textContent = result.count ? 'Choose materials below. Selected materials stay when you search.' : 'No matching materials. Your selections are kept below.';
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                status.textContent = 'Could not load materials. Please try again.';
+                button.hidden = false;
+                button.textContent = 'Retry';
+            }
+        } finally { if (state.controller === controller) button.disabled = false; }
+    };
+    window.setProductMaterials = async (prefix, materials) => {
+        const picker = document.getElementById(prefix + '_materials');
+        if (!picker) return;
+        const state = stateFor(picker);
+        state.controller?.abort();
+        const version = ++state.selectionVersion;
+        const selected = materials || [];
+        applySelection(prefix, []);
+        const missing = selected.filter(material => !picker.querySelector('.material-option[data-material-id="' + material.raw_material_id + '"]'));
+        const submit = picker.closest('form').querySelector('[type=submit]');
+        if (submit) submit.disabled = missing.length > 0;
+        if (missing.length) {
+            const url = new URL(picker.dataset.optionsUrl, location.origin);
+            url.searchParams.set('prefix', prefix);
+            missing.forEach(material => url.searchParams.append('ids[]', material.raw_material_id));
+            picker.querySelector('[data-material-status]').textContent = 'Loading linked materials…';
+            try {
+                const response = await fetch(url, {headers: {Accept: 'application/json'}});
+                if (!response.ok) throw new Error('Could not load linked materials');
+                const result = await response.json();
+                if (state.selectionVersion !== version) return;
+                appendOptions(picker, result.html);
+            } catch {
+                if (state.selectionVersion !== version) return;
+                picker.querySelector('[data-material-status]').textContent = 'Could not load linked materials. Close and reopen this form to retry.';
+                return;
+            }
+        }
+        if (state.selectionVersion !== version) return;
+        applySelection(prefix, selected);
+        if (submit) submit.disabled = false;
+        picker.querySelector('[data-material-status]').textContent = 'Search or browse to add more materials.';
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-material-picker]').forEach(picker => {
+            let timer;
+            picker.querySelector('[data-material-search]').addEventListener('input', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => loadOptions(picker), 300);
+            });
+            picker.querySelector('[data-material-search]').addEventListener('keydown', event => {
+                if (event.key === 'Enter') { event.preventDefault(); clearTimeout(timer); loadOptions(picker); }
+            });
+            picker.querySelector('[data-material-find]').addEventListener('click', () => { clearTimeout(timer); loadOptions(picker); });
+            picker.querySelector('[data-material-more]').addEventListener('click', () => loadOptions(picker, Boolean(stateFor(picker).next)));
+        });
+    });
+
     for (const eventName of ['change', 'input']) {
         document.addEventListener(eventName, event => {
             const row = event.target.closest('.material-option');

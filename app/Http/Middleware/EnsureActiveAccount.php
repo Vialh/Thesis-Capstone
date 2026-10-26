@@ -12,6 +12,7 @@ class EnsureActiveAccount
     {
         $user = $request->user();
         if ($user && ($user->status !== 'active' || $user->archived_at)) {
+            \App\Models\LoginLog::closeForRequest($request);
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

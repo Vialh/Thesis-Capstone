@@ -1,0 +1,111 @@
+<?php
+namespace App\Services;
+
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class ShopBackup
+{
+    // Parents precede children. Sessions, app keys, queues, and cache are not shop data.
+    private const TABLES = ['users', 'categories', 'raw_materials', 'products', 'printing_jobs', 'login_logs',
+        'product_raw_material', 'raw_material_usages', 'raw_material_movements', 'stock_movements',
+        'sales', 'product_activities', 'product_activity_reads', 'shop_settings'];
+
+    private function schema(): array
+    {
+        $schema = [];
+        foreach (self::TABLES as $table) {
+            $columns = Schema::getColumnListing($table);
+            sort($columns);
+            $schema[$table] = $columns;
+        }
+        return $schema;
+    }
+
+    public function export(): string
+    {
+        $data = DB::transaction(function () {
+            $tables = [];
+            foreach (self::TABLES as $table) $tables[$table] = DB::table($table)->get()->map(fn ($row) => (array) $row)->all();
+            $images = [];
+            foreach (collect($tables['products'])->pluck('image')->filter()->unique() as $path) {
+                if (! str_starts_with($path, 'products/') || str_contains($path, '..')) continue;
+                if (Storage::disk('public')->exists($path)) $images[$path] = base64_encode(Storage::disk('public')->get($path));
+            }
+            return ['format' => 'cmt-shop-v1', 'created_at' => now()->toIso8601String(), 'schema' => $this->schema(),
+                'tables' => $tables, 'images' => $images, 'audit_history' => DB::table('admin_audit_logs')->get()->map(fn ($row) => (array) $row)->all()];
+        });
+        $json = json_encode($data, JSON_THROW_ON_ERROR);
+        if (strlen($json) > 40 * 1024 * 1024) throw ValidationException::withMessages(['backup' => 'This shop backup is too large for the in-app tool. Contact your support person for a full backup.']);
+        return Crypt::encryptString(base64_encode(gzencode($json, 6)));
+    }
+
+    public function inspect(string $contents): array
+    {
+        try {
+            $compressed = base64_decode(Crypt::decryptString($contents), true);
+            $json = $compressed === false ? false : @gzdecode($compressed, 40 * 1024 * 1024 + 1);
+            if ($json === false || strlen($json) > 40 * 1024 * 1024) throw new \RuntimeException();
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ($data['schema'] ?? null) !== $this->schema()) throw new \RuntimeException();
+            if (array_keys($data['tables'] ?? []) !== self::TABLES) throw new \RuntimeException();
+            foreach ($data['tables'] as $table => $rows) {
+                if (! is_array($rows)) throw new \RuntimeException();
+                foreach ($rows as $row) {
+                    $keys = array_keys($row); sort($keys);
+                    if ($keys !== $data['schema'][$table]) throw new \RuntimeException();
+                }
+            }
+            $hasAdmin = collect($data['tables']['users'])->contains(fn ($u) => $u['role'] === 'admin' && $u['status'] === 'active' && ! $u['archived_at']);
+            if (! $hasAdmin) throw new \RuntimeException();
+            foreach ($data['images'] ?? [] as $path => $image) {
+                if (! str_starts_with($path, 'products/') || str_contains($path, '..') || base64_decode($image, true) === false) throw new \RuntimeException();
+            }
+            return $data;
+        } catch (\Throwable $error) {
+            throw ValidationException::withMessages(['backup' => 'Choose a valid backup created by this installation and version of your shop system. The file may be damaged or belong to another installation.']);
+        }
+    }
+
+    public function restore(array $data): void
+    {
+        $written = [];
+        try {
+            $folder = 'products/restored-'.Str::uuid();
+            $paths = [];
+            foreach ($data['images'] ?? [] as $old => $image) {
+                $extension = strtolower(pathinfo($old, PATHINFO_EXTENSION));
+                if (! in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) $extension = 'bin';
+                $new = $folder.'/'.hash('sha256', $old).'.'.$extension;
+                if (! Storage::disk('public')->put($new, base64_decode($image, true))) throw new \RuntimeException('Photo restore failed.');
+                $written[] = $new;
+                $paths[$old] = $new;
+            }
+            foreach ($data['tables']['products'] as &$product) {
+                if (isset($paths[$product['image'] ?? ''])) $product['image'] = $paths[$product['image']];
+            }
+            unset($product);
+            DB::transaction(function () use ($data) {
+                foreach (array_reverse(self::TABLES) as $table) DB::table($table)->delete();
+                foreach (self::TABLES as $table) {
+                    foreach (array_chunk($data['tables'][$table], 100) as $batch) DB::table($table)->insert($batch);
+                }
+                // Keep the current audit trail, and recover any missing older audit entries.
+                foreach ($data['audit_history'] ?? [] as $row) {
+                    if (! DB::table('admin_audit_logs')->where('id', $row['id'])->exists()) DB::table('admin_audit_logs')->insert($row);
+                }
+                // Mark all existing authenticated sessions as stale, including file-backed sessions.
+                DB::table('shop_settings')->updateOrInsert(['key' => 'session_epoch'], ['value' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
+                DB::table('users')->update(['remember_token' => null]);
+                if (config('session.driver') === 'database') DB::table(config('session.table', 'sessions'))->delete();
+            });
+        } catch (\Throwable $error) {
+            foreach ($written as $path) Storage::disk('public')->delete($path);
+            throw $error;
+        }
+    }
+}

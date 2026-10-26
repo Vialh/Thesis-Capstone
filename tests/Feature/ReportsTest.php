@@ -25,12 +25,12 @@ class ReportsTest extends TestCase
         $material->movements()->create(['type' => 'job_usage', 'quantity' => 1, 'quantity_before' => 11, 'quantity_after' => 10, 'notes' => 'Sale material usage'])->forceFill(['created_at' => '2026-10-21 23:59:59'])->save();
     }
 
-    public function test_report_shows_live_inventory_and_movements_without_alerts(): void
+    public function test_report_shows_live_inventory_movements_and_stock_warnings(): void
     {
         $this->seedReport();
         $this->get('/reports')->assertOk()->assertSee('Current Inventory')->assertSee('Recent Stock Movements')
             ->assertSee('Report Flyer')->assertSee('Report Paper')->assertSee('Sale material usage')
-            ->assertDontSee('Inventory Alerts')->assertDontSee('Archived Product')
+            ->assertSee('Stock needs attention')->assertDontSee('Archived Product')
             ->assertViewHas('summary', ['total' => 2, 'quantity' => 1, 'low' => 1, 'out' => 1]);
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']))->get('/reports')->assertOk();
     }
@@ -61,10 +61,53 @@ class ReportsTest extends TestCase
         for ($index = 0; $index < 25; $index++) {
             StockMovement::create(['product_id' => $product->id, 'type' => 'in', 'quantity' => 1, 'remarks' => 'Report movement '.$index]);
         }
-        $this->get('/reports')->assertViewHas('movements', fn ($movements) => $movements->count() === 20 && $movements->total() === 27);
+        $this->get('/reports')->assertViewHas('movements', fn ($movements) => $movements->count() === 10 && $movements->total() === 27);
         $this->get('/reports/print?movement=in')->assertOk()->assertSee('Report movement 0')->assertSee('Report movement 24')
             ->assertDontSee('Sale material usage')->assertDontSee('Inventory Alerts')
             ->assertViewHas('movements', fn ($movements) => $movements->count() === 26);
+    }
+
+    public function test_inventory_and_movement_tables_use_independent_ten_row_pages(): void
+    {
+        $this->seedReport();
+        $product = Product::firstOrFail();
+        for ($i = 1; $i <= 23; $i++) {
+            Product::create(['name' => sprintf('Page Product %02d', $i), 'price' => 10, 'stock' => 100]);
+            StockMovement::create(['product_id' => $product->id, 'type' => 'in', 'quantity' => 1, 'remarks' => 'Extra movement '.$i]);
+        }
+        $this->get('/reports')->assertOk()
+            ->assertViewHas('rows', fn ($rows) => $rows->count() === 10 && $rows->total() === 25)
+            ->assertViewHas('movements', fn ($rows) => $rows->count() === 10 && $rows->total() === 25)
+            ->assertViewHas('summary', fn ($summary) => $summary['total'] === 25 && $summary['out'] === 1 && $summary['low'] === 1);
+        $response = $this->get('/reports?inventory=products&inventory_page=3&movement_page=2&movement=in');
+        $response->assertOk()->assertViewHas('rows', fn ($rows) => $rows->currentPage() === 3 && $rows->count() === 5)
+            ->assertViewHas('movements', fn ($rows) => $rows->currentPage() === 2 && $rows->count() === 10);
+        $this->assertStringContainsString('movement_page=2', $response->viewData('rows')->previousPageUrl());
+        $this->assertStringContainsString('movement=in', $response->viewData('rows')->previousPageUrl());
+        $this->assertStringContainsString('inventory_page=3', $response->viewData('movements')->previousPageUrl());
+        $this->get('/reports/print')->assertOk()->assertViewHas('rows', fn ($rows) => $rows->count() === 25)
+            ->assertSee('Page Product 01')->assertSee('Page Product 23')->assertDontSee('Report inventory pages');
+    }
+
+    public function test_warning_links_and_status_filters_cover_the_full_inventory(): void
+    {
+        $this->seedReport();
+        for ($i = 1; $i <= 12; $i++) {
+            $material = RawMaterial::create(['name' => sprintf('Unavailable Material %02d', $i), 'unit' => 'sheet', 'quantity' => 0, 'minimum_stock' => 5]);
+            $product = Product::create(['name' => sprintf('Unavailable Print %02d', $i), 'price' => 10, 'stock' => 999]);
+            $product->rawMaterials()->attach($material, ['quantity_per_unit' => 1]);
+        }
+        $this->get('/reports?status=out_of_stock&from=2026-10-20&movement=out')->assertOk()
+            ->assertSee('13 products unavailable')->assertSee('1 product with low stock')
+            ->assertSee('report-stock-out_of_stock', false)
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 13 && $rows->count() === 10 && collect($rows->items())->every(fn ($row) => $row['status'] === 'out_of_stock'));
+        $this->get('/reports?status=out_of_stock&inventory_page=2')->assertOk()->assertViewHas('rows', fn ($rows) => $rows->count() === 3);
+        $this->get('/reports?status=low_stock')->assertOk()->assertSee('Report Flyer')->assertSee('report-stock-low_stock', false)
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 1);
+        $this->get('/reports?inventory=materials&status=out_of_stock')->assertOk()
+            ->assertSee('12 materials out of stock')->assertViewHas('rows', fn ($rows) => $rows->total() === 12 && $rows->count() === 10);
+        $this->get('/reports?inventory=materials&status=low_stock')->assertOk()->assertSee('Report Paper')
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 1);
     }
 
     public function test_reports_require_login_and_handle_empty_inventory(): void

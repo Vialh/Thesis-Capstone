@@ -141,4 +141,27 @@ class ProductMaterialsTest extends TestCase
         $paper->update(['quantity' => 10, 'archived_at' => now()]);
         $this->assertSame(0, $product->fresh()->availableQuantity());
     }
+    public function test_product_image_rejects_non_images_even_with_an_image_extension(): void
+    {
+        $paper = $this->material();
+        $payload = ['name' => 'Image test', 'price' => 10, 'materials' => [
+            ['raw_material_id' => $paper->id, 'quantity' => 1],
+        ]];
+        foreach (['document.pdf', 'fake.jpg'] as $filename) {
+            $this->post('/products', $payload + ['image' => \Illuminate\Http\UploadedFile::fake()->createWithContent($filename, 'This is not an image.')])
+                ->assertSessionHasErrors('image');
+        }
+        $this->assertDatabaseMissing('products', ['name' => 'Image test']);
+    }
+
+    public function test_product_image_accepts_a_real_image(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $paper = $this->material();
+        $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.gif', base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'));
+        $this->post('/products', ['name' => 'Image test', 'price' => 10, 'materials' => [
+            ['raw_material_id' => $paper->id, 'quantity' => 1],
+        ], 'image' => $image])->assertSessionHasNoErrors();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists(Product::where('name', 'Image test')->firstOrFail()->image);
+    }
 }

@@ -5,12 +5,15 @@
         <thead><tr><th>{{ $filters['inventory'] === 'products' ? 'Product' : 'Raw material' }}</th><th>Category</th><th>{{ $filters['inventory'] === 'products' ? 'Price' : 'Unit cost' }}</th>@if($filters['inventory'] === 'materials')<th>Current stock</th><th>Low-stock threshold</th>@endif<th>{{ $filters['inventory'] === 'products' ? 'Material availability' : 'Status' }}</th></tr></thead>
         <tbody>
         @forelse($rows as $row)
-            <tr><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['category'] }}</td><td>₱ {{ number_format((float) $row['price'], 2) }}</td>@if($filters['inventory'] === 'materials')<td>{{ number_format((float) $row['quantity'], 3) }} {{ $row['unit'] }}</td><td>{{ $row['threshold'] }}</td>@endif<td><span class="report-status {{ $row['status'] }}">{{ ($filters['inventory'] === 'products' ? ['in_stock' => 'Available', 'low_stock' => 'Materials Low', 'out_of_stock' => 'Materials Unavailable'] : ['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'])[$row['status']] }}</span></td></tr>
+            <tr class="report-stock-row report-stock-{{ $row['status'] }}"><td><strong>{{ $row['name'] }}</strong></td><td>{{ $row['category'] }}</td><td>₱ {{ number_format((float) $row['price'], 2) }}</td>@if($filters['inventory'] === 'materials')<td>{{ number_format((float) $row['quantity'], 3) }} {{ $row['unit'] }}</td><td>{{ $row['threshold'] }}</td>@endif<td><span class="report-status {{ $row['status'] }}">{{ ($filters['inventory'] === 'products' ? ['in_stock' => 'Available', 'low_stock' => 'Materials Low', 'out_of_stock' => 'Materials Unavailable'] : ['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'])[$row['status']] }}</span></td></tr>
         @empty
             <tr><td colspan="{{ $filters['inventory'] === 'products' ? 4 : 6 }}" class="empty">No inventory matches the selected status.</td></tr>
         @endforelse
         </tbody>
     </table>
+    @if($rows instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
+        @include('partials.pagination', ['paginator' => $rows, 'label' => 'Report inventory pages'])
+    @endif
 </section>
 <section class="panel report-section">
     <h2>Recent Stock Movements</h2>
@@ -26,6 +29,6 @@
         </tbody>
     </table>
     @if($movements instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
-        <div class="pagination"><span>{{ $movements->total() }} movements</span><div>@if($movements->previousPageUrl())<a href="{{ $movements->previousPageUrl() }}">Previous</a>@endif @if($movements->nextPageUrl())<a href="{{ $movements->nextPageUrl() }}">Next</a>@endif</div></div>
+        @include('partials.pagination', ['paginator' => $movements, 'label' => 'Report movement pages'])
     @endif
 </section>

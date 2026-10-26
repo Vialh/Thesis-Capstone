@@ -10,17 +10,26 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    public function showLogin(Request $request)
     {
         if (auth()->user()?->must_change_password) {
             return redirect()->route('password.change');
         }
 
-        return view('login');
+        if ($request->user()) {
+            return redirect()->route($request->user()->role === 'admin' ? 'admin.dashboard' : 'employee.dashboard');
+        }
+
+        return view('login', ['loginRole' => $request->routeIs('login.admin') ? 'admin' : 'employee']);
     }
 
     public function login(Request $request)
     {
+        if ($request->user()) {
+            return $this->showLogin($request);
+        }
+
+        $loginRole = $request->routeIs('login.admin.submit') ? 'admin' : 'employee';
         $credentials = $request->validate([
             'email' => 'required|string|email|max:254',
             'password' => 'required|string',
@@ -29,17 +38,40 @@ class AuthController extends Controller
         if (Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
+            'role' => $loginRole,
         ])) {
             $request->session()->regenerate();
 
             // Check if the account is archived
-            if (Auth::user()->status !== 'active') {
+            if (Auth::user()->status !== 'active' || Auth::user()->archived_at) {
                 Auth::logout();
 
                 return back()->withErrors([
                     'email' => 'This account has been archived.',
                 ])->onlyInput('email');
             }
+
+            $user = Auth::user();
+            $recoveryAllowed = \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+                $lockedUser = \App\Models\User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+                $recovery = \App\Models\PasswordRecoveryRequest::where('user_id', $user->id)->where('status', 'approved')->latest('id')->lockForUpdate()->first();
+                if (!$recovery || !$lockedUser->must_change_password) return true;
+                if ($recovery->used_at || !$recovery->expires_at || $recovery->expires_at->isPast()) return false;
+                $recovery->update(['used_at' => now()]);
+                return true;
+            });
+            if (!$recoveryAllowed) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors(['email' => 'This temporary password has expired or has already been used. Request a new one from the administrator.'])->onlyInput('email');
+            }
+            $login = \App\Models\LoginLog::create([
+                'user_id' => $user->id, 'user_name' => $user->name,
+                'user_email' => $user->email, 'user_role' => $user->role, 'signed_in_at' => now(),
+            ]);
+            $request->session()->put('login_log_id', $login->id);
+            $request->session()->put('shop_session_epoch', \Illuminate\Support\Facades\DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial');
 
             // Redirect based on the user's role
             if (Auth::user()->must_change_password) {
@@ -71,8 +103,8 @@ class AuthController extends Controller
         abort_unless($request->user()->must_change_password, 403);
         $validated = $request->validate([
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
-        ]);
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed', 'regex:/\p{Lu}/u', 'regex:/\p{N}/u', 'regex:/[^\p{L}\p{N}\s]/u'],
+        ], ['password.regex' => 'Your password must contain at least one uppercase letter, one number, and one symbol.']);
         if (Hash::check($validated['password'], $request->user()->password)) {
             throw ValidationException::withMessages(['password' => 'Choose a password different from your temporary password.']);
         }
@@ -89,11 +121,13 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $loginRoute = $request->user()?->role === 'admin' ? 'login.admin' : 'login';
+        \App\Models\LoginLog::closeForRequest($request);
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route($loginRoute);
     }
 }

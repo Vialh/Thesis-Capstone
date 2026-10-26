@@ -1,6 +1,6 @@
+@include('partials.stock-feedback')
 <section class="dashboard-intro" aria-label="Dashboard overview">
     <div class="dashboard-welcome">
-        <span class="dashboard-welcome-icon"><x-icon name="home" /></span>
         <div>
             <p class="dashboard-kicker">PRINTING SERVICES OVERVIEW</p>
             <h1>Welcome Back, {{ auth()->user()->name }}!</h1>
@@ -18,11 +18,11 @@
         <a class="dashboard-metric metric-materials" href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}">
             <span class="metric-icon"><x-icon name="layers" /></span>
             <span class="metric-label">Low Stock Materials</span>
-            <strong>{{ number_format($lowStockCount) }}</strong>
-            <small>{{ $lowStockCount > 0 ? 'Need attention' : 'All materials stocked' }}</small>
+            <strong data-stock-low-count>{{ number_format($lowStockCount) }}</strong>
+            <small data-stock-low-caption>{{ $lowStockCount > 0 ? 'Need attention' : 'All materials stocked' }}</small>
         </a>
         <div class="dashboard-metric metric-sales">
-            <span class="metric-icon"><x-icon name="chart" /></span>
+            <span class="metric-icon"><x-icon name="file" /></span>
             <span class="metric-label">Sales This Month</span>
             <strong>₱ {{ number_format((float) $totalSalesThisMonth, 2) }}</strong>
             <small>Paid sales</small>
@@ -62,23 +62,23 @@
         </div>
         <div class="dashboard-stock-visual">
             @if($materialCount > 0)
-                <div class="dashboard-doughnut"><canvas id="stockChart" role="img" aria-label="Raw material stock status"></canvas><div class="dashboard-doughnut-total"><strong>{{ $materialCount }}</strong><span>Total Materials</span></div></div>
+                <div class="dashboard-doughnut"><canvas id="stockChart" role="img" aria-label="Raw material stock status"></canvas><div class="dashboard-doughnut-total"><strong data-stock-total>{{ $materialCount }}</strong><span>Total Materials</span></div></div>
             @else
                 <div class="workspace-empty">No active raw materials yet.</div>
             @endif
             <div class="dashboard-stock-key">
                 @foreach(['In Stock', 'Low Stock', 'Out of Stock'] as $index => $label)
-                    <div><span class="stock-key-dot stock-key-{{ $index }}"></span><span>{{ $label }}</span><strong>{{ $stockChartData[$index] }}</strong></div>
+                    <div><span class="stock-key-dot stock-key-{{ $index }}"></span><span>{{ $label }}</span><strong data-stock-chart-count="{{ $index }}">{{ $stockChartData[$index] }}</strong></div>
                 @endforeach
             </div>
         </div>
-        @include('partials.material-stock-list')
+        <div data-stock-groups>@include('partials.material-stock-list')</div>
     </div>
 </section>
 
 <section class="dashboard-bottom-grid" aria-label="Latest activity">
     <div class="dashboard-panel dashboard-list-panel">
-        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon"><x-icon name="cart" /></span><h2>Recent Sales</h2></div><a class="dashboard-panel-link" href="{{ route('sales.index') }}">View all</a></div>
+        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon"><x-icon name="cart" /></span><h2>Recent Sales</h2></div><a class="dashboard-panel-link" href="{{ auth()->user()?->role === 'admin' ? route('admin.backlogs.index') : route('sales.index') }}">View all</a></div>
         <div class="dashboard-list">
             @forelse($recentSales->take(3) as $sale)
                 <div class="dashboard-list-item">
@@ -94,16 +94,8 @@
 
     <div class="dashboard-panel dashboard-list-panel">
         <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon panel-icon-alert"><x-icon name="alert" /></span><h2>Material Alerts</h2></div><a class="dashboard-panel-link" href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}">View all</a></div>
-        <div class="dashboard-list">
-            @forelse($materialStockGroups['out_of_stock']->concat($materialStockGroups['low_stock'])->take(3) as $material)
-                <a class="dashboard-list-item" href="{{ route('raw-materials.history', $material) }}">
-                    <span class="list-symbol {{ $material->quantity <= 0 ? 'list-symbol-danger' : 'list-symbol-warning' }}"><x-icon name="layers" /></span>
-                    <div class="list-copy"><strong>{{ $material->name }}</strong><small>{{ (float) $material->quantity == 0 ? '0' : number_format((float) $material->quantity, 2) }} {{ $material->unit }} remaining</small></div>
-                    <span class="material-alert-badge {{ $material->quantity <= 0 ? 'alert-out' : 'alert-low' }}">{{ $material->quantity <= 0 ? 'Out of Stock' : 'Low Stock' }}</span>
-                </a>
-            @empty
-                <p class="dashboard-list-empty">No materials need attention.</p>
-            @endforelse
+        <div class="dashboard-list" data-material-alerts>
+            @include('partials.material-alerts')
         </div>
     </div>
 
@@ -115,3 +107,5 @@
         </div>
     </div>
 </section>
+
+@include('partials.stock-adjustment')

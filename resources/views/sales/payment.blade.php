@@ -18,7 +18,7 @@
 
             <div class="totals">
                 <div class="total"><span>Subtotal</span><strong>₱ {{ number_format((float) $subtotal, 2) }}</strong></div>
-                <div class="total"><span>Reseller discount ({{ $customerType === 'reseller' ? '15%' : '0%' }})</span><strong>− ₱ {{ number_format((float) $discount, 2) }}</strong></div>
+                <div class="total"><span>Reseller discount ({{ $customerType === 'reseller' ? $discountPercent.'%' : '0%' }})</span><strong>− ₱ {{ number_format((float) $discount, 2) }}</strong></div>
                 <div class="total grand"><span>Total due</span><span>₱ {{ number_format((float) $total, 2) }}</span></div>
             </div>
 

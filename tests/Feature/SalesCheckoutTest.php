@@ -34,6 +34,9 @@ class SalesCheckoutTest extends TestCase
             ])
             ->assertRedirect(route('sales.payment'));
 
+        $this->assertSame(8, $product->fresh()->stock);
+        $this->assertDatabaseCount('sales', 0);
+
         $this->get(route('sales.payment'))
             ->assertOk()
             ->assertSee('Cash Payment')

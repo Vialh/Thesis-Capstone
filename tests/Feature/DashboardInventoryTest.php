@@ -112,6 +112,13 @@ class DashboardInventoryTest extends TestCase
         $response->assertSee('raw materials updated');
         $response->assertSee('class="notification-count">2</span>', false);
         $this->assertSame('Sample Product', ProductActivity::latest()->firstOrFail()->product_name);
+        foreach (['/products', '/raw-materials', '/sales', '/reports', '/admin/accounts', '/admin/manage', '/admin/backlogs'] as $path) {
+            $page = $this->get($path)->assertOk();
+            $page->assertSee('workspace-header-actions')->assertSee('Recent item activity')
+                ->assertSee('class="notification-count">2</span>', false);
+            $this->assertSame(1, substr_count($page->getContent(), 'id="notificationMenu"'));
+        }
+
 
         $this->postJson(route('admin.product-activities.read'))->assertNoContent();
         $this->assertDatabaseHas('users', [

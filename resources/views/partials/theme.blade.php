@@ -1,5 +1,11 @@
 <link rel="stylesheet" href="{{ asset('css/print-studio.css') }}?v={{ filemtime(public_path('css/print-studio.css')) }}">
 <script src="{{ asset('js/workspace.js') }}?v={{ filemtime(public_path('js/workspace.js')) }}" defer></script>
-<link rel="stylesheet" href="{{ asset('css/skeleton-loading.css') }}?v={{ filemtime(public_path('css/skeleton-loading.css')) }}">
-<script src="{{ asset('js/skeleton-loading.js') }}?v={{ filemtime(public_path('js/skeleton-loading.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/loading-feedback.css') }}?v={{ filemtime(public_path('css/loading-feedback.css')) }}">
+<script src="{{ asset('js/loading-feedback.js') }}?v={{ filemtime(public_path('js/loading-feedback.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/dashboard-design.css') }}?v={{ filemtime(public_path('css/dashboard-design.css')) }}">
+
+<script src="{{ asset('js/stock-adjustments.js') }}?v={{ filemtime(public_path('js/stock-adjustments.js')) }}" defer></script>
+
+<link rel="stylesheet" href="{{ asset('css/workspace-layout.css') }}?v={{ filemtime(public_path('css/workspace-layout.css')) }}">
+
+<script src="{{ asset('js/account-header.js') }}?v={{ filemtime(public_path('js/account-header.js')) }}" defer></script>

@@ -1,8 +1,16 @@
 // Network submissions get feedback; local search and cart controls remain immediate.
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (event.defaultPrevented || form.method.toLowerCase() !== 'post') return;
+    if (event.defaultPrevented || form.method.toLowerCase() !== 'post' || form.hasAttribute('data-download')) return;
     if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
+    if (event.submitter?.name) {
+        const submittedAction = document.createElement('input');
+        submittedAction.type = 'hidden';
+        submittedAction.name = event.submitter.name;
+        submittedAction.value = event.submitter.value;
+        submittedAction.dataset.submittedAction = 'true';
+        form.append(submittedAction);
+    }
     form.dataset.submitting = 'true';
     form.setAttribute('aria-busy', 'true');
     form.querySelectorAll('button[type="submit"], button:not([type])').forEach((button) => {
@@ -12,12 +20,13 @@ document.addEventListener('submit', (event) => {
         button.disabled = true;
         button.textContent = form.id === 'paymentForm' ? 'Processing…'
             : /\/logout$/.test(form.action) ? 'Signing out…'
-            : /\/login$/.test(form.action) ? 'Signing in…'
+            : /\/login(?:\/admin)?$/.test(form.action) ? 'Signing in…'
             : /\/archive$/.test(form.action) ? 'Archiving…'
             : /\/restore$/.test(form.action) ? 'Restoring…' : 'Saving…';
     });
 });
 window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-submitted-action]').forEach(input => input.remove());
     document.querySelectorAll('[data-submitting]').forEach((form) => {
         delete form.dataset.submitting;
         form.removeAttribute('aria-busy');

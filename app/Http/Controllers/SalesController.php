@@ -15,11 +15,32 @@ use Illuminate\View\View;
 
 class SalesController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
-        $products = Product::with('rawMaterials')->whereNull('archived_at')->latest()->get();
+        $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
+        $searchTerm = trim($filters['search'] ?? '');
+        $size = $filters['size'] ?? '';
+        $products = Product::with('rawMaterials')->whereNull('archived_at')
+            ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
+            ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
+            ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+        if ($request->expectsJson()) {
+            return response()->json(['html' => view('sales.catalog', compact('products'))->render()])
+                ->header('Cache-Control', 'no-store, private');
+        }
 
-        return view('sales.index', compact('products'));
+        $resellerDiscount = \App\Services\ShopSettings::discount();
+        return view('sales.index', compact('products', 'searchTerm', 'size', 'resellerDiscount'));
+    }
+
+    public function products(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate(['ids' => 'required|array|min:1|max:100', 'ids.*' => 'required|integer|min:1']);
+        $products = Product::with('rawMaterials')->whereNull('archived_at')->whereIn('id', $data['ids'])->get();
+
+        return response()->json(['products' => $products->map(fn ($product) => [
+            'id' => $product->id, 'name' => $product->name, 'price' => $product->price, 'stock' => $product->availableQuantity(),
+        ])->values()])->header('Cache-Control', 'no-store, private');
     }
 
     public function checkout(Request $request): RedirectResponse
@@ -57,6 +78,7 @@ class SalesController extends Controller
         $request->session()->put('sales_order', [
             'items' => $validated['items'],
             'customer_type' => $validated['customer_type'],
+            'discount_percent' => \App\Services\ShopSettings::discount(),
             'prices' => $products->mapWithKeys(fn ($product) => [$product->id => $product->price])->all(),
             'material_recipes' => $products->mapWithKeys(fn ($product) => [$product->id => app(ProductMaterials::class)->recipeSignature($product)])->all(),
         ]);
@@ -166,10 +188,12 @@ class SalesController extends Controller
                 $discountCents
             );
 
+            $transactionReference = (string) \Illuminate\Support\Str::uuid();
             foreach ($cart['items'] as $index => $item) {
                 $product = $products->get($item['product_id']);
 
                 Sale::create([
+                    'transaction_reference' => $transactionReference,
                     'product_id' => $product->id,
                     'quantity' => $item['quantity'],
                     'total_price' => number_format($lineTotalsCents[$index] / 100, 2, '.', ''),
@@ -235,12 +259,13 @@ class SalesController extends Controller
         }
 
         $discountCents = $cart['customer_type'] === 'reseller'
-            ? (int) round($subtotalCents * 0.15)
+            ? (int) round($subtotalCents * (float) ($cart['discount_percent'] ?? 15) / 100)
             : 0;
 
         return [
             'items' => $items,
             'customerType' => $cart['customer_type'],
+            'discountPercent' => (float) ($cart['discount_percent'] ?? 15),
             'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
             'discount' => number_format($discountCents / 100, 2, '.', ''),
             'total' => number_format(($subtotalCents - $discountCents) / 100, 2, '.', ''),

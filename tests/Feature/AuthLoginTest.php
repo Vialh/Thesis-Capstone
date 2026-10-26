@@ -21,7 +21,7 @@ class AuthLoginTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->post('/login', [
+        $this->post('/login/admin', [
             'email' => 'admin@camayo.com',
             'password' => '321admin',
         ])->assertRedirect('/dashboard');
@@ -43,5 +43,35 @@ class AuthLoginTest extends TestCase
         $this->post('/login', ['email' => 'unknown@example.test', 'password' => 'wrong-password'])
             ->assertSessionHasErrors('email')->assertSessionHasInput('email', 'unknown@example.test');
         $this->assertGuest();
+    }
+    public function test_each_login_page_posts_to_its_own_endpoint(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('Employee sign in')->assertSee(route('login.submit'));
+        $this->get('/login/admin')->assertOk()->assertSee('Admin sign in')->assertSee(route('login.admin.submit'));
+    }
+
+    public function test_accounts_cannot_use_the_other_roles_login_even_with_a_forged_role(): void
+    {
+        foreach (['admin' => '/login', 'employee' => '/login/admin'] as $role => $path) {
+            $user = User::factory()->create(['role' => $role, 'status' => 'active', 'password' => 'Password123!']);
+            $this->post($path, ['email' => $user->email, 'password' => 'Password123!', 'role' => $role])
+                ->assertSessionHasErrors('email');
+            $this->assertGuest();
+        }
+        $this->assertDatabaseCount('login_logs', 0);
+    }
+
+    public function test_employee_can_sign_in_and_admin_signs_out_to_admin_login(): void
+    {
+        $employee = User::factory()->create(['role' => 'employee', 'status' => 'active', 'password' => 'Password123!']);
+        $this->post('/login', ['email' => $employee->email, 'password' => 'Password123!'])
+            ->assertRedirect(route('employee.dashboard'));
+        $this->assertAuthenticatedAs($employee);
+        $this->post('/logout')->assertRedirect('/login');
+
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'password' => 'Password123!']);
+        $this->post('/login/admin', ['email' => $admin->email, 'password' => 'Password123!'])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->post('/logout')->assertRedirect('/login/admin');
     }
 }

@@ -32,7 +32,7 @@
     box-shadow: 0 8px 18px #149ce62a;
 }
 .login-page .brand-mark > span { color: #fff; }
-.login-page .brand-name { display: block; color: #12254b; font-size: 13px; line-height: 1.3; }
+.login-page .brand-name { display: block; color: #12254b; font-size: 15px; line-height: 1.3; }
 .login-page .brand-name small { color: #6e91b2; }
 .print-gallery { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .print-composition { width: 100%; display: flex; align-items: center; justify-content: center; padding: 36px 8px 18px; }
@@ -68,16 +68,16 @@
     justify-content: space-between;
     gap: 10px;
     color: #52708e;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 .proof-label { padding-bottom: 13px; border-bottom: 1px solid #e3ebf4; }
-.proof-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e3ebf4; font-size: 8px; }
+.proof-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e3ebf4; font-size: 10px; }
 .print-sheet h2 {
     margin: clamp(20px, 3vh, 34px) 0 18px;
     color: #102449;
-    font-size: clamp(39px, 4.8vw, 68px);
+    font-size: clamp(41px, calc(4.8vw + 2px),  70px);
     line-height: .94;
     letter-spacing: -3px;
     font-weight: 700;
@@ -126,7 +126,7 @@
 }
 .print-gallery-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #9db9d0; transition: width .3s ease, background .3s ease; }
 .print-gallery-dots button[aria-pressed=true]::before { width: 24px; border-radius: 8px; background: var(--accent); }
-.login-page .print-gallery-pause { min-height: 36px; padding: 6px 8px; color: #476889; font-size: 12px; background: transparent; border: 0; }
+.login-page .print-gallery-pause { min-height: 36px; padding: 6px 8px; color: #476889; font-size: 14px; background: transparent; border: 0; }
 .login-page .print-gallery-pause:hover { color: #0877c4; background: #e2f2fd; }
 .login-form-side {
     display: flex;
@@ -146,17 +146,17 @@
     border-radius: 22px;
     box-shadow: 0 14px 40px #1b456b0c;
 }
-.login-kicker { margin: 0 0 9px; color: #168ddc; font-size: 11px; font-weight: 700; letter-spacing: 1.3px; }
-.login-box h1 { margin: 0 0 8px; color: #102449; font-size: clamp(27px, 2.6vw, 34px); font-weight: 700; letter-spacing: -1px; line-height: 1.2; }
-.login-intro { margin: 0 0 30px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.login-kicker { margin: 0 0 9px; color: #168ddc; font-size: 13px; font-weight: 700; letter-spacing: 1.3px; }
+.login-box h1 { margin: 0 0 8px; color: #102449; font-size: clamp(29px, calc(2.6vw + 2px),  36px); font-weight: 700; letter-spacing: -1px; line-height: 1.2; }
+.login-intro { margin: 0 0 30px; color: var(--muted); font-size: 16px; line-height: 1.6; }
 .login-field { margin-bottom: 22px; }
-.login-box .login-field label { display: block; margin: 0 0 8px; color: #2d4162; font-size: 14px; font-weight: 600; }
+.login-box .login-field label { display: block; margin: 0 0 8px; color: #2d4162; font-size: 16px; font-weight: 600; }
 .login-box input:not([type=checkbox]) {
     width: 100%;
     min-height: 54px;
     padding: 13px 15px;
     color: var(--ink);
-    font-size: 15px;
+    font-size: 17px;
     background: #fff;
     border: 1px solid #ccdbe9;
     border-radius: 12px;
@@ -181,7 +181,7 @@
     border-radius: 9px;
     background: transparent;
     color: #476889;
-    font-size: 19px;
+    font-size: 21px;
 }
 .login-page .password-toggle:hover { color: #0877c4; background: #eaf6ff; }
 .password-toggle [hidden] { display: none !important; }
@@ -197,16 +197,16 @@
     background: #168ddc;
     border: 1px solid #168ddc;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 700;
 }
 .login-page .login-submit:hover { background: #0877c4; border-color: #0877c4; }
-.login-page .login-submit .app-icon { transform: rotate(180deg); font-size: 18px; }
-.login-help { margin: 27px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.6; }
+.login-page .login-submit .app-icon { transform: rotate(180deg); font-size: 20px; }
+.login-help { margin: 27px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 1.6; }
 .login-page .admin-contact-trigger { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #0877c4; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .login-page .admin-contact-trigger:hover { color: #075d9b; background: transparent; }
 .admin-contact-trigger:focus-visible { outline: 2px solid #168ddc; outline-offset: 3px; }
-.login-error { margin-bottom: 22px; padding: 12px 14px; color: #a14b3b; background: #fff2ee; border: 1px solid #f3d2c8; border-radius: 10px; font-size: 13px; }
+.login-error { margin-bottom: 22px; padding: 12px 14px; color: #a14b3b; background: #fff2ee; border: 1px solid #f3d2c8; border-radius: 10px; font-size: 15px; }
 .admin-contact-dialog {
     width: min(400px, calc(100% - 36px));
     max-width: none;
@@ -219,9 +219,9 @@
     box-shadow: 0 22px 70px #17365830;
 }
 .admin-contact-dialog::backdrop { background: #13234480; }
-.admin-contact-dialog h2 { margin: 0 0 10px; color: #102449; font-size: 21px; }
-.admin-contact-dialog p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.admin-contact-email { color: #0877c4; font-size: 16px; overflow-wrap: anywhere; }
+.admin-contact-dialog h2 { margin: 0 0 10px; color: #102449; font-size: 23px; }
+.admin-contact-dialog p { margin: 0 0 14px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.admin-contact-email { color: #0877c4; font-size: 18px; overflow-wrap: anywhere; }
 .admin-contact-dialog form { display: flex; justify-content: flex-end; margin: 26px 0 0; }
 .login-page .admin-contact-dialog button { min-height: 42px; padding: 10px 18px; color: #fff; background: #168ddc; border: 1px solid #168ddc; border-radius: 10px; }
 .login-page .admin-contact-dialog button:hover { background: #0877c4; }

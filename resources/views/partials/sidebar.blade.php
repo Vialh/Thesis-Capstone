@@ -14,11 +14,13 @@
             ['sales.index', 'sales.*', 'wallet', 'Sales'],
             ['reports.index', 'reports.*', 'chart', 'Reports'],
         ] as [$route, $pattern, $icon, $label])
-            <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard')) ? 'active' : '' }}" @if(request()->routeIs($pattern)) aria-current="page" @endif title="{{ $label }}"><span class="nav-icon"><x-icon :name="$icon" /></span><span class="nav-text">{{ $label }}</span></a>
+            <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard')) ? 'active' : '' }}" @if(request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard'))) aria-current="page" @endif title="{{ $label }}"><span class="nav-icon"><x-icon :name="$icon" /></span><span class="nav-text">{{ $label }}</span></a>
         @endforeach
         @if(auth()->user()?->role === 'admin')
-            <div class="nav-label">Administration</div>
-            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}" @if(request()->routeIs('admin.accounts.*')) aria-current="page" @endif title="Accounts"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Accounts</span></a>
+            <div class="nav-label">Shop Controls</div>
+            <a href="{{ route('admin.manage.index') }}" class="{{ request()->routeIs('admin.manage.*') ? 'active' : '' }}" @if(request()->routeIs('admin.manage.*')) aria-current="page" @endif title="Manage Shop"><span class="nav-icon"><x-icon name="home" /></span><span class="nav-text">Manage Shop</span></a>
+            <a href="{{ route('admin.accounts.index') }}" class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}" @if(request()->routeIs('admin.accounts.*')) aria-current="page" @endif title="Manage Accounts"><span class="nav-icon"><x-icon name="users" /></span><span class="nav-text">Manage Accounts</span></a>
+            <a href="{{ route('admin.backlogs.index') }}" class="{{ request()->routeIs('admin.backlogs.*') ? 'active' : '' }}" @if(request()->routeIs('admin.backlogs.*')) aria-current="page" @endif title="Backlogs"><span class="nav-icon"><x-icon name="file" /></span><span class="nav-text">Activity History</span></a>
         @endif
     </nav>
 </aside>

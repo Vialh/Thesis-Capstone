@@ -16,12 +16,26 @@ class ProductController extends Controller
     // Display all products
     public function index()
     {
-        $searchTerm = request()->validate(['search' => 'nullable|string|max:255'])['search'] ?? '';
-        $products = Product::with('rawMaterials')->whereNull('archived_at')->latest()->get();
+        $filters = request()->validate([
+            'search' => 'nullable|string|max:255',
+            'category' => 'nullable|integer|exists:categories,id',
+        ]);
+        $searchTerm = trim($filters['search'] ?? '');
+        $categoryFilter = $filters['category'] ?? null;
+        $products = Product::with('rawMaterials')->whereNull('archived_at')
+            ->when($searchTerm !== '', fn ($query) => $query->where(function ($query) use ($searchTerm) {
+                $query->where('name', 'like', "%{$searchTerm}%")
+                    ->orWhere('description', 'like', "%{$searchTerm}%")
+                    ->orWhereHas('rawMaterials', fn ($materials) => $materials->where('name', 'like', "%{$searchTerm}%"));
+            }))
+            ->when($categoryFilter, fn ($query) => $query->where('category_id', $categoryFilter))
+            ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
         $categories = Category::orderBy('name')->get();
-        $rawMaterials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
+        $rawMaterials = RawMaterial::whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
-        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm'));
+        $productStats = app(\App\Services\ProductInventorySummary::class)->counts();
+
+        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'productStats'));
     }
 
     public function archived()
@@ -52,7 +66,16 @@ class ProductController extends Controller
             'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
             'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048', function ($attribute, $value, $fail) {
+                if ($value instanceof \Illuminate\Http\UploadedFile && $value->isValid()
+                    && @getimagesize($value->getPathname()) === false) {
+                    $fail('The product image must be a valid image file.');
+                }
+            }],
+        ], [
+            'image.image' => 'The product image must be a valid image file.',
+            'image.mimes' => 'Choose a JPG, PNG, GIF or WebP image.',
+            'image.max' => 'The product image must not exceed 2 MB.',
         ]);
 
         if ($request->hasFile('image')) {
@@ -115,7 +138,16 @@ class ProductController extends Controller
             'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
             'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048', function ($attribute, $value, $fail) {
+                if ($value instanceof \Illuminate\Http\UploadedFile && $value->isValid()
+                    && @getimagesize($value->getPathname()) === false) {
+                    $fail('The product image must be a valid image file.');
+                }
+            }],
+        ], [
+            'image.image' => 'The product image must be a valid image file.',
+            'image.mimes' => 'Choose a JPG, PNG, GIF or WebP image.',
+            'image.max' => 'The product image must not exceed 2 MB.',
         ]);
 
         if ($request->hasFile('image')) {

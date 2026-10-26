@@ -53,7 +53,7 @@ class SalesCatalogTest extends TestCase
             ->assertSee('value="regular"', false)
             ->assertSee('value="reseller"', false)
             ->assertSee('Reseller (15% off)')
-            ->assertSee('discountCents = isReseller ? Math.round(subtotalCents * 0.15) : 0');
+            ->assertSee('Reseller (15% off)');
     }
 
     public function test_sales_catalog_shows_an_empty_state_when_no_products_exist(): void

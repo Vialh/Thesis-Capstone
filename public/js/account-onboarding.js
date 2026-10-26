@@ -33,9 +33,14 @@ if (setupForm) {
     const updateRequirements = () => {
         const checks = {
             length: password.value.length >= 8,
+            uppercase: /\p{Lu}/u.test(password.value),
+            number: /\p{N}/u.test(password.value),
+            symbol: /[^\p{L}\p{N}\s]/u.test(password.value),
             different: current.value.length > 0 && password.value.length > 0 && current.value !== password.value,
             match: password.value.length > 0 && password.value === confirmation.value,
         };
+        password.setCustomValidity(checks.uppercase && checks.number && checks.symbol ? '' : 'Include at least one uppercase letter, one number, and one symbol.');
+        confirmation.setCustomValidity(checks.match ? '' : 'Both new passwords must match.');
         Object.entries(checks).forEach(([name, passed]) => {
             setupForm.querySelector(`[data-rule="${name}"]`).classList.toggle('met', passed);
         });

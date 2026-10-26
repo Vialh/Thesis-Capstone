@@ -44,7 +44,7 @@
             display: flex;
             align-items: center;
             padding: 20px;
-            font-size: 19px;
+            font-size: 21px;
             font-weight: bold;
             line-height: 1.2;
         }
@@ -58,7 +58,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 19px;
+            font-size: 21px;
         }
 
         .nav {
@@ -74,7 +74,7 @@
             padding: 14px 16px;
             margin-bottom: 7px;
             border-radius: 7px;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: bold;
             transition: 0.2s;
         }
@@ -90,7 +90,7 @@
         .nav-icon {
             width: 24px;
             text-align: center;
-            font-size: 20px;
+            font-size: 22px;
         }
 
         .logout {
@@ -111,7 +111,7 @@
             text-align: left;
             padding: 13px 16px;
             border-radius: 7px;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: bold;
             cursor: pointer;
         }
@@ -136,7 +136,7 @@
         }
 
         .page-title {
-            font-size: 34px;
+            font-size: 36px;
             font-weight: 700;
             margin: 0;
         }
@@ -164,7 +164,7 @@
             outline: none;
             width: 100%;
             margin-left: 8px;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .notification-wrap {
@@ -204,7 +204,7 @@
             border-radius: 10px;
             background: #d92d20;
             color: white;
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 700;
         }
 
@@ -230,7 +230,7 @@
         .notification-heading {
             padding: 14px 16px;
             border-bottom: 1px solid #edf0f4;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 700;
         }
 
@@ -253,20 +253,20 @@
 
         .notification-message {
             color: #344054;
-            font-size: 13px;
+            font-size: 15px;
             line-height: 1.45;
         }
 
         .notification-meta {
             margin-top: 6px;
             color: #7d8797;
-            font-size: 11px;
+            font-size: 13px;
         }
 
         .notification-empty {
             padding: 20px 16px;
             color: #7d8797;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         .admin {
@@ -274,7 +274,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 14px;
+            font-size: 16px;
             cursor: pointer;
         }
 
@@ -287,7 +287,7 @@
             align-items: center;
             justify-content: center;
             color: #8792a3;
-            font-size: 18px;
+            font-size: 20px;
         }
 
         .admin-menu {
@@ -351,19 +351,19 @@
         }
 
         .stat-title {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: bold;
             margin-bottom: 20px;
         }
 
         .stat-value {
-            font-size: 29px;
+            font-size: 31px;
             font-weight: 700;
             margin-bottom: 18px;
         }
 
         .stat-change {
-            font-size: 13px;
+            font-size: 15px;
         }
 
         .positive {
@@ -384,7 +384,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 25px;
+            font-size: 27px;
         }
 
         .blue-icon {
@@ -432,7 +432,7 @@
         }
 
         .chart-title {
-            font-size: 18px;
+            font-size: 20px;
             font-weight: bold;
             margin: 0;
         }
@@ -442,7 +442,7 @@
             background: white;
             border-radius: 8px;
             padding: 8px 12px;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         .chart-container {
@@ -489,7 +489,7 @@
             display: flex;
             align-items: center;
             gap: 9px;
-            font-size: 14px;
+            font-size: 16px;
         }
 
         .legend-dot {
@@ -531,13 +531,13 @@
             padding: 8px 13px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         .sales-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 15px;
         }
 
         .sales-table th {
@@ -556,7 +556,7 @@
             display: inline-block;
             padding: 5px 10px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 14px;
             font-weight: bold;
         }
 
@@ -655,7 +655,6 @@
     <!-- ================= SIDEBAR ================= -->
 
     @include('partials.sidebar')
-    @include('partials.dashboard-rail')
 
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -672,60 +671,7 @@
                 Dashboard
             </h1></div>
 
-            <div class="top-right">
-
-                <form class="search-control dashboard-search" role="search" method="GET" action="{{ route('products.index') }}">
-                    <input type="search" name="search" placeholder="Search products..." aria-label="Search products">
-                    <button type="submit">Search</button>
-                </form>
-
-                @if(auth()->user()->role === 'admin')
-                    <div class="notification-wrap" id="notificationMenu">
-                        <button class="notification-toggle" id="notificationToggle" type="button" aria-label="Recent item notifications" aria-expanded="false" aria-controls="notificationPanel" data-read-url="{{ route('admin.product-activities.read') }}" data-csrf-token="{{ csrf_token() }}">
-                            <x-icon name="bell" style="font-size: 20px;" />
-                            @if($unreadProductActivityCount > 0)
-                                <span class="notification-count">{{ $unreadProductActivityCount }}</span>
-                            @endif
-                        </button>
-                        <div class="notification-panel" id="notificationPanel" role="region" aria-label="Recent item activity">
-                            <div class="notification-heading">Recent item activity</div>
-                            @if($unreadProductActivityCount > 0)
-                            <form method="POST" action="{{ route('admin.product-activities.read') }}" class="mark-all-read">@csrf<button type="submit" class="button secondary">Mark all read</button></form>
-                            @endif
-                            @forelse($productActivities as $activity)
-                                <a class="notification-item {{ $activity->id > (auth()->user()->product_activity_last_seen_id ?? 0) && !$readActivityIds->contains($activity->id) ? 'unread' : '' }}" href="{{ route('admin.product-activities.open', $activity) }}">
-                                    <div class="notification-message">{{ $activity->message }}</div>
-                                    <div class="notification-meta">{{ $activity->actor_name }} · {{ $activity->created_at->diffForHumans() }}</div>
-                                </a>
-                            @empty
-                                <div class="notification-empty">No item activity yet.</div>
-                            @endforelse
-                        </div>
-                    </div>
-                @endif
-
-                <div class="admin" id="adminMenuToggle" tabindex="0" role="button" aria-expanded="false" aria-controls="adminMenu">
-
-                    <div class="admin-avatar">
-                        <x-icon name="user" />
-                    </div>
-
-                    <span>
-                        {{ auth()->user()->name ?? 'Admin' }}
-                    </span>
-
-                    <span><x-icon name="chevron-down" /></span>
-
-                    <div class="admin-menu" id="adminMenu">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit">Logout</button>
-                        </form>
-                    </div>
-
-                </div>
-
-            </div>
+            @include('partials.account-header')
 
         </div>
 
@@ -949,62 +895,7 @@
         });
         });
 
-        const adminMenuToggle = document.getElementById('adminMenuToggle');
-        const notificationMenu = document.getElementById('notificationMenu');
-        const notificationToggle = document.getElementById('notificationToggle');
-
-        if (notificationMenu && notificationToggle) {
-            notificationToggle.addEventListener('click', () => {
-                const isOpen = notificationMenu.classList.toggle('open');
-                notificationToggle.setAttribute('aria-expanded', String(isOpen));
-
-            });
-
-            notificationMenu.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape') {
-                    notificationMenu.classList.remove('open');
-                    notificationToggle.setAttribute('aria-expanded', 'false');
-                    notificationToggle.focus();
-                }
-            });
-        }
-
-        const setAdminMenuState = (isOpen) => {
-            adminMenuToggle.classList.toggle('open', isOpen);
-            adminMenuToggle.setAttribute('aria-expanded', String(isOpen));
-        };
-
-        adminMenuToggle.addEventListener('click', (event) => {
-            if (event.target.closest('a, button')) {
-                return;
-            }
-
-            setAdminMenuState(!adminMenuToggle.classList.contains('open'));
-        });
-
-        adminMenuToggle.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setAdminMenuState(!adminMenuToggle.classList.contains('open'));
-            }
-
-            if (event.key === 'Escape') {
-                setAdminMenuState(false);
-            }
-        });
-
-        document.addEventListener('click', (event) => {
-            if (!adminMenuToggle.contains(event.target)) {
-                setAdminMenuState(false);
-            }
-
-            if (notificationMenu && !notificationMenu.contains(event.target)) {
-                notificationMenu.classList.remove('open');
-                notificationToggle.setAttribute('aria-expanded', 'false');
-            }
-        });
-
-    </script>
+</script>
 
 </body>
 </html>

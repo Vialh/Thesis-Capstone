@@ -31,18 +31,7 @@ class DashboardController extends Controller
     protected function dashboard(string $view)
     {
         $productCount = Product::whereNull('archived_at')->count();
-        $materials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
-        $materialStockGroups = collect([
-            'in_stock' => $materials->filter(fn ($material) => $material->quantity > 0 && $material->quantity > $material->minimum_stock),
-            'low_stock' => $materials->filter(fn ($material) => $material->quantity > 0 && $material->quantity <= $material->minimum_stock),
-            'out_of_stock' => $materials->filter(fn ($material) => $material->quantity <= 0),
-        ]);
-        $materialCount = $materials->count();
-        $inStockCount = $materialStockGroups['in_stock']->count();
-        $outOfStockCount = $materialStockGroups['out_of_stock']->count();
-        $lowMaterialCount = $materialStockGroups['low_stock']->count();
-        $lowStockCount = $lowMaterialCount + $outOfStockCount;
-        $stockChartData = [$inStockCount, $lowMaterialCount, $outOfStockCount];
+        extract(app(\App\Services\MaterialStockOverview::class)->data());
 
         $monthStart = now()->startOfMonth();
         $dailySales = Sale::query()
@@ -116,7 +105,7 @@ class DashboardController extends Controller
             'productCount',
             'stockChartData',
             'materialCount',
-            'materialStockGroups',
+            'materialStockGroups', 'materialStockCounts',
             'lowStockCount',
             'inStockCount',
             'outOfStockCount',

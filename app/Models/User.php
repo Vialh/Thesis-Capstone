@@ -31,6 +31,15 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if ($user->wasChanged('password')) {
+                $user->notify(new \App\Notifications\PasswordChanged());
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

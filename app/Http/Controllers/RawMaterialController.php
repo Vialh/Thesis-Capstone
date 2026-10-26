@@ -30,12 +30,39 @@ class RawMaterialController extends Controller
             'in_stock' => $query->whereColumn('quantity', '>', 'minimum_stock'),
             default => null,
         };
-        $materials = $query->orderBy('name')->paginate(15)->withQueryString();
+        $materials = $query->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
         $categories = $this->categories();
         $totalMaterials = RawMaterial::whereNull('archived_at')->count();
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
 
         return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount'));
+    }
+
+    public function options(Request $request)
+    {
+        $data = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'prefix' => ['required', 'string', 'max:40', 'regex:/^[a-zA-Z][a-zA-Z0-9_]*$/'],
+            'ids' => 'nullable|array|max:100', 'ids.*' => 'integer|min:1',
+        ]);
+        $query = RawMaterial::whereNull('archived_at')->orderBy('name')->orderBy('id');
+        if (! empty($data['ids'])) {
+            $rawMaterials = $query->whereIn('id', $data['ids'])->limit(100)->get();
+            $next = null;
+        } else {
+            $search = trim($data['search'] ?? '');
+            $page = $query->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                ->simplePaginate(20)->withQueryString();
+            $rawMaterials = $page->getCollection();
+            $next = $page->nextPageUrl();
+        }
+
+        return response()->json([
+            'html' => view('products.material-option-list', [
+                'rawMaterials' => $rawMaterials, 'prefix' => $data['prefix'], 'selectedMaterials' => collect(),
+            ])->render(),
+            'next' => $next, 'count' => $rawMaterials->count(),
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     public function history(RawMaterial $rawMaterial)
@@ -91,11 +118,34 @@ class RawMaterialController extends Controller
         return redirect()->route('raw-materials.index')->with('success', 'Material updated successfully.');
     }
 
+    public function stockDetails(RawMaterial $rawMaterial)
+    {
+        abort_if($rawMaterial->archived_at, 404);
+        return response()->json(['material' => $this->stockData($rawMaterial)])->header('Cache-Control', 'no-store, private');
+    }
+
+    private function stockData(RawMaterial $material): array
+    {
+        return ['id' => $material->id, 'name' => $material->name, 'quantity' => $material->quantity,
+            'unit' => $material->unit, 'minimum_stock' => $material->minimum_stock,
+            'status' => $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock'),
+            'stock_url' => route('raw-materials.stock', $material), 'history_url' => route('raw-materials.history', $material)];
+    }
+
     public function stock(Request $request, RawMaterial $rawMaterial)
     {
-        $data = $request->validate(['type' => 'required|in:stock_in,adjustment_out', 'quantity' => 'required|numeric|min:0.001|max:999999999.999|decimal:0,3', 'notes' => 'nullable|string|max:1000']);
-        DB::transaction(function () use ($rawMaterial, $data) {
+        $data = $request->validate(['type' => 'required|in:stock_in,adjustment_out', 'quantity' => 'required|numeric|min:0.001|max:999999999.999|decimal:0,3', 'notes' => 'nullable|string|max:1000', 'request_key' => 'nullable|uuid']);
+        [$material, $movement] = DB::transaction(function () use ($rawMaterial, $data, $request) {
             $material = RawMaterial::whereKey($rawMaterial->id)->whereNull('archived_at')->lockForUpdate()->firstOrFail();
+            if (! empty($data['request_key'])) {
+                $existing = \App\Models\RawMaterialMovement::where('request_key', $data['request_key'])->first();
+                if ($existing) {
+                    if ($existing->raw_material_id !== $material->id || $existing->recorded_by_id !== $request->user()->id || $existing->type !== $data['type'] || (int) round((float) $existing->quantity * 1000) !== (int) round((float) $data['quantity'] * 1000) || ($existing->notes ?? '') !== ($data['notes'] ?? '')) {
+                        throw ValidationException::withMessages(['quantity' => 'This adjustment reference has already been used. Close the window and try again.']);
+                    }
+                    return [$material, $existing];
+                }
+            }
             $before = (int) round((float) $material->quantity * 1000);
             $change = (int) round((float) $data['quantity'] * 1000);
             $after = $before + ($data['type'] === 'stock_in' ? $change : -$change);
@@ -103,10 +153,20 @@ class RawMaterialController extends Controller
                 throw ValidationException::withMessages(['quantity' => 'Stock adjustment exceeds the available quantity or storage limit.']);
             }
             $material->update(['quantity' => number_format($after / 1000, 3, '.', '')]);
-            $material->movements()->create(['type' => $data['type'], 'quantity' => $data['quantity'], 'quantity_before' => $before / 1000, 'quantity_after' => $after / 1000, 'unit_cost' => $material->unit_cost, 'notes' => $data['notes'] ?? null]);
+            $movement = $material->movements()->create(['type' => $data['type'], 'quantity' => $data['quantity'], 'quantity_before' => $before / 1000, 'quantity_after' => $after / 1000, 'unit_cost' => $material->unit_cost, 'notes' => $data['notes'] ?? null,
+                'request_key' => $data['request_key'] ?? null, 'recorded_by_id' => $request->user()->id, 'recorded_by_name' => $request->user()->name]);
             ProductActivity::recordForEmployee('updated', $material->name, 'updated raw material '.$material->name.' stock from '.number_format($before / 1000, 3).' to '.$material->quantity.' '.$material->unit.'.', null, $material->id);
+            return [$material, $movement];
         });
-
+        if ($request->expectsJson()) {
+            $overview = app(\App\Services\MaterialStockOverview::class)->data();
+            return response()->json(['material' => $this->stockData($material),
+                'movement' => ['before' => $movement->quantity_before, 'after' => $movement->quantity_after, 'id' => $movement->id],
+                'counts' => ['total' => $overview['materialCount'], 'low' => $overview['lowStockCount'], 'chart' => $overview['stockChartData']],
+                'alerts_html' => view('partials.material-alerts', $overview)->render(),
+                'groups_html' => view('partials.material-stock-list', $overview)->render(),
+            ])->header('Cache-Control', 'no-store, private');
+        }
         return redirect()->route('raw-materials.index')->with('success', 'Material stock updated successfully.');
     }
 

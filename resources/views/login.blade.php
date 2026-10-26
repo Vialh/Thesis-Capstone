@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign in | Camayo Magic Touch</title>
+    <title>{{ $loginRole === 'admin' ? 'Admin' : 'Employee' }} sign in | Camayo Magic Touch</title>
     @include('partials.theme')
     <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
@@ -50,30 +50,30 @@
         <section class="login-form-side" aria-label="Sign in">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="login-box">
-                <p class="login-kicker">CAMAYO MAGIC TOUCH</p>
-                <h1>Sign in</h1>
+                <h1>{{ $loginRole === 'admin' ? 'Admin sign in' : 'Employee sign in' }}</h1>
                 <p class="login-intro">Manage your products, materials, and sales in one place.</p>
+                @if(session('success'))<p class="login-intro" role="status">{{ session('success') }}</p>@endif
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
-                <form method="POST" action="{{ route('login.submit') }}">
+                <form method="POST" action="{{ route($loginRole === 'admin' ? 'login.admin.submit' : 'login.submit') }}">
                     @csrf
                     <div class="login-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email address" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required autofocus></div>
                     <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password" id="togglePassword"><span data-password-show><x-icon name="eye" /></span><span data-password-hide hidden><x-icon name="eye-off" /></span></button></div></div>
                     <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
                 </form>
-                <p class="login-help">Need access or help signing in?<br>Contact your <button type="button" class="admin-contact-trigger" id="openAdminContact" aria-haspopup="dialog" aria-controls="adminContact">shop administrator</button>.</p>
+                <p class="login-help">@if($loginRole === 'employee')<a class="admin-contact-trigger" href="{{ route('password.request') }}">Forgot password?</a>@else<button type="button" class="admin-contact-trigger" id="openAdminContact" aria-haspopup="dialog" aria-controls="adminContact">Forgot password?</button>@endif</p>
             </div>
         </section>
     </main>
     <dialog class="admin-contact-dialog" id="adminContact" aria-labelledby="adminContactTitle" aria-describedby="adminContactDescription">
-        <h2 id="adminContactTitle">Contact the administrator</h2>
-        <p id="adminContactDescription">For account access or help signing in, email:</p>
+        <h2 id="adminContactTitle">Forgot password?</h2>
+        <p id="adminContactDescription">To request help recovering your account, contact the shop administrator:</p>
         <a class="admin-contact-email" href="mailto:dlttornado@gmail.com">dlttornado@gmail.com</a>
         <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </dialog>
     <script src="{{ asset('js/login-slideshow.js') }}?v={{ filemtime(public_path('js/login-slideshow.js')) }}" defer></script>
     <script>
         const adminContact = document.getElementById('adminContact');
-        document.getElementById('openAdminContact').addEventListener('click', () => adminContact.showModal());
+        document.getElementById('openAdminContact')?.addEventListener('click', () => adminContact.showModal());
         adminContact.addEventListener('click', (event) => {
             if (event.target !== adminContact) return;
             const bounds = adminContact.getBoundingClientRect();

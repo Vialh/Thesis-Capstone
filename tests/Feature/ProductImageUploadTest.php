@@ -31,7 +31,7 @@ class ProductImageUploadTest extends TestCase
             'stock' => 10,
             'low_stock_threshold' => 5,
             'category_id' => null,
-            'image' => UploadedFile::fake()->create('product.png', 100, 'image/png'),
+            'image' => UploadedFile::fake()->createWithContent('product.gif', base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')),
         ]);
 
         $response->assertRedirect('/products');

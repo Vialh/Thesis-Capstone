@@ -20,35 +20,40 @@ class ReportController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
         ]));
         $printing = $request->routeIs('reports.print');
-        $products = $filters['inventory'] === 'products'
-            ? Product::with(['category:id,name', 'rawMaterials'])->whereNull('archived_at')->orderBy('name')->get()
-            : collect();
-        $materials = $filters['inventory'] === 'materials'
-            ? RawMaterial::whereNull('archived_at')->orderBy('name')->get()
-            : collect();
-        $rows = $filters['inventory'] === 'products'
-            ? $products->map(fn ($product) => [
+        if ($filters['inventory'] === 'products') {
+            $service = app(\App\Services\ProductInventorySummary::class);
+            $counts = $service->counts();
+            $summary = ['total' => $counts['total'], 'quantity' => $counts['available'], 'low' => $counts['limited'], 'out' => $counts['unavailable']];
+            $inventory = Product::with(['category:id,name', 'rawMaterials'])->whereNull('archived_at');
+            if ($filters['status'] !== 'all') $inventory->whereIn('id', $service->matchingIds($filters['status']));
+            $mapRow = fn ($product) => [
                 'name' => $product->name, 'category' => $product->category?->name ?? 'Uncategorized',
                 'price' => $product->price, 'quantity' => $product->availableQuantity(), 'unit' => 'items',
                 'threshold' => $product->rawMaterials->isEmpty() ? $product->low_stock_threshold : 'Managed by raw materials',
                 'status' => $product->availableQuantity() <= 0 ? 'out_of_stock' : ($product->hasLowStock() ? 'low_stock' : 'in_stock'),
-            ])
-            : $materials->map(fn ($material) => [
+            ];
+        } else {
+            $inventory = RawMaterial::whereNull('archived_at');
+            $totals = (clone $inventory)->selectRaw('COUNT(*) AS total, COUNT(DISTINCT unit) AS units,
+                COALESCE(SUM(CASE WHEN quantity > 0 AND quantity <= minimum_stock THEN 1 ELSE 0 END), 0) AS low,
+                COALESCE(SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END), 0) AS unavailable')->first();
+            $summary = ['total' => (int) $totals->total, 'quantity' => (int) $totals->units, 'low' => (int) $totals->low, 'out' => (int) $totals->unavailable];
+            match ($filters['status']) {
+                'out_of_stock' => $inventory->where('quantity', '<=', 0),
+                'low_stock' => $inventory->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'minimum_stock'),
+                'in_stock' => $inventory->where('quantity', '>', 0)->whereColumn('quantity', '>', 'minimum_stock'),
+                default => null,
+            };
+            $mapRow = fn ($material) => [
                 'name' => $material->name, 'category' => $material->category ?: 'Uncategorized',
                 'price' => $material->unit_cost, 'quantity' => $material->quantity, 'unit' => $material->unit,
                 'threshold' => $material->minimum_stock,
                 'status' => $material->quantity <= 0 ? 'out_of_stock' : ($material->quantity <= $material->minimum_stock ? 'low_stock' : 'in_stock'),
-            ]);
-        $summary = [
-            'total' => $rows->count(),
-            // Material units differ (e.g. sheets and liters), so do not add them together.
-            'quantity' => $filters['inventory'] === 'products' ? $rows->where('status', '!=', 'out_of_stock')->count() : $materials->pluck('unit')->unique()->count(),
-            'low' => $rows->where('status', 'low_stock')->count(),
-            'out' => $rows->where('status', 'out_of_stock')->count(),
-        ];
-        if ($filters['status'] !== 'all') {
-            $rows = $rows->where('status', $filters['status']);
+            ];
         }
+        $inventory->orderBy('name')->orderBy('id');
+        $rows = $printing ? $inventory->get()->map($mapRow)
+            : $inventory->paginate(10, ['*'], 'inventory_page')->withQueryString()->through($mapRow);
 
         // Material usage is the stock movement for products linked to materials.
         $rawMovements = DB::table('raw_material_movements as movement')
@@ -68,7 +73,7 @@ class ReportController extends Controller
             $query->where('created_at', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
         }
         $query->orderByDesc('created_at')->orderBy('source')->orderByDesc('id');
-        $movements = $printing ? $query->get() : $query->paginate(20)->withQueryString();
+        $movements = $printing ? $query->get() : $query->paginate(10, ['*'], 'movement_page')->withQueryString();
 
         return view($printing ? 'reports.print' : 'reports.index', compact('filters', 'summary', 'rows', 'movements'));
     }

@@ -16,19 +16,19 @@
             width: 235px; height: 100vh; background: linear-gradient(180deg, #123d8f, #174fb5);
             color: white; position: fixed; left: 0; top: 0; display: flex; flex-direction: column;
         }
-        .logo { height: 95px; background: #10223c; display: flex; align-items: center; padding: 20px; font-size: 19px; font-weight: bold; line-height: 1.2; }
-        .logo-icon { width: 38px; height: 38px; border: 3px solid white; border-radius: 8px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+        .logo { height: 95px; background: #10223c; display: flex; align-items: center; padding: 20px; font-size: 21px; font-weight: bold; line-height: 1.2; }
+        .logo-icon { width: 38px; height: 38px; border: 3px solid white; border-radius: 8px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 21px; }
         .nav { padding: 18px 10px; }
-        .nav a { display: flex; align-items: center; gap: 14px; color: white; text-decoration: none; padding: 14px 16px; margin-bottom: 7px; border-radius: 7px; font-size: 15px; font-weight: bold; }
+        .nav a { display: flex; align-items: center; gap: 14px; color: white; text-decoration: none; padding: 14px 16px; margin-bottom: 7px; border-radius: 7px; font-size: 17px; font-weight: bold; }
         .nav a:hover, .nav a.active { background: #2167ed; }
-        .nav-icon { width: 24px; text-align: center; font-size: 20px; }
+        .nav-icon { width: 24px; text-align: center; font-size: 22px; }
         .logout { margin-top: auto; padding: 15px 10px 25px; border-top: 1px solid rgba(255,255,255,.15); }
-        .logout button { width: 100%; border: none; background: transparent; color: white; text-align: left; padding: 13px 16px; border-radius: 7px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .logout button { width: 100%; border: none; background: transparent; color: white; text-align: left; padding: 13px 16px; border-radius: 7px; font-size: 17px; font-weight: bold; cursor: pointer; }
         .content { margin-left: 235px; min-height: 100vh; padding: 28px 32px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
-        .page-title { font-size: 34px; font-weight: 700; margin: 0; }
-        .admin { position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
-        .admin-avatar { width: 34px; height: 34px; background: #e7ebf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8792a3; font-size: 18px; }
+        .page-title { font-size: 36px; font-weight: 700; margin: 0; }
+        .admin { position: relative; display: flex; align-items: center; gap: 10px; font-size: 16px; cursor: pointer; }
+        .admin-avatar { width: 34px; height: 34px; background: #e7ebf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #8792a3; font-size: 20px; }
         .admin-menu { display: none; position: absolute; top: calc(100% + 10px); right: 0; min-width: 140px; padding: 8px; background: white; border: 1px solid #e0e5ed; border-radius: 9px; box-shadow: 0 8px 20px rgba(23, 32, 51, 0.12); z-index: 110; }
         .admin.open .admin-menu { display: block; }
         .admin-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: transparent; color: #172033; font: inherit; text-align: left; cursor: pointer; }
@@ -37,15 +37,15 @@
         .pos-layout { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 20px; }
         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
         .search-wrap { display: flex; gap: 10px; margin-bottom: 18px; }
-        input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 14px; background: white; }
+        input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 16px; background: white; }
         .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .item { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px 14px; align-items: center; padding: 18px; border: 1px solid #e4e8ef; border-radius: 12px; background: #f9fbff; }
         .product-details { min-width: 0; }
         .product-image { display: block; width: 80px; height: 64px; border-radius: 4px; object-fit: cover; background: #dedede; }
-        .product-image.placeholder { display: flex; align-items: center; justify-content: center; color: #172033; font-size: 13px; }
+        .product-image.placeholder { display: flex; align-items: center; justify-content: center; color: #172033; font-size: 15px; }
         .product-name { font-weight: bold; margin-bottom: 8px; }
         .price { color: #1248af; font-weight: bold; margin-bottom: 6px; }
-        .stock { color: #5f6c80; font-size: 13px; }
+        .stock { color: #5f6c80; font-size: 15px; }
         .item .add-to-cart { grid-column: 1 / -1; width: 100%; }
         .item .add-to-cart:disabled { background: #aab3c2; cursor: not-allowed; }
         .empty-catalog { grid-column: 1 / -1; padding: 24px; color: #6b7280; text-align: center; }
@@ -57,7 +57,7 @@
         .totals { margin-top: 18px; border-top: 1px solid #edf0f4; padding-top: 14px; }
         .line { display: flex; justify-content: space-between; padding: 8px 0; }
         .discount-select { width: 150px; padding: 6px 8px; border: 1px solid #dce2ea; border-radius: 6px; background: white; font: inherit; }
-        .grand { font-size: 22px; font-weight: 700; }
+        .grand { font-size: 24px; font-weight: 700; }
         .checkout { width: 100%; margin-top: 18px; padding: 14px; }
         .checkout:disabled { background: #aab3c2; cursor: not-allowed; }
         @media (max-width: 980px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar { align-items: flex-start; flex-direction: column; } .pos-layout { grid-template-columns: 1fr; } }
@@ -68,17 +68,11 @@
 </head>
 <body class="workspace-page sales-page">
     @include('partials.sidebar')
-    @include('partials.dashboard-rail')
 
     <main class="content">
         <header class="topbar">
             <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Sales</h1><p class="page-description">Build an order and record a payment.</p></div>
-            <div class="admin">
-                <div class="admin-avatar"><x-icon name="user" /></div>
-                <span>{{ auth()->user()->name ?? 'Cashier' }}</span>
-                <span><x-icon name="chevron-down" /></span>
-                <div class="admin-menu" id="adminMenu"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form></div>
-            </div>
+            @include('partials.account-header')
         </header>
 
         @if (session('success') || session('error') || $errors->any())
@@ -89,49 +83,23 @@
 
         <div class="pos-layout">
             <section class="panel">
-                <form class="search-wrap search-control" id="salesSearchForm" role="search">
-                    <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search item">
+                <form class="search-wrap search-control" id="salesSearchForm" role="search" method="GET" action="{{ route('sales.index') }}">
+                    <input type="search" id="productSearch" name="search" value="{{ $searchTerm }}" placeholder="Search products..." aria-label="Search item">
                     <button type="submit" id="searchProducts">Search</button>
                 </form>
 
                 <div style="margin-bottom: 18px;">
                     <label for="photocopySize">Photocopy size</label>
-                    <select id="photocopySize"><option value="">All sizes</option><option>Short</option><option>Long</option><option>A4</option><option>Legal</option></select>
+                    <select id="photocopySize" name="size" form="salesSearchForm"><option value="">All sizes</option>@foreach(['Short', 'Long', 'A4', 'Legal'] as $option)<option value="{{ $option }}" @selected($size === $option)>{{ $option }}</option>@endforeach</select>
                 </div>
-                <div class="catalog">
-                    @forelse ($products as $product)
-                        <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->availableQuantity() }}">
-                            <div class="product-details">
-                                <div class="product-name">{{ $product->name }}</div>
-                                @if(str_starts_with($product->name, 'Rush ID - ') || str_starts_with($product->name, 'Photo Print - '))
-                                    @if(filled($product->description))
-                                        <details class="sales-description">
-                                            <summary><span class="description-show">Show description</span><span class="description-hide">Hide description</span></summary>
-                                            <p class="muted">{{ \Illuminate\Support\Str::before($product->description, ' Uses ') }}</p>
-                                        </details>
-                                    @endif
-                                @endif
-                                <div class="price">₱ {{ number_format((float) $product->price, 2) }}</div>
-                                <div class="stock">{{ $product->availableQuantity() > 0 ? 'In stock: ' . $product->availableQuantity() : 'Out of stock' }}</div>
-                            </div>
-                            @if ($product->image)
-                                <img loading="lazy" decoding="async" class="product-image" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
-                            @else
-                                <div class="product-image placeholder" role="img" aria-label="No image for {{ $product->name }}">Image</div>
-                            @endif
-                            <button type="button" class="add-to-cart" @disabled($product->availableQuantity() <= 0)>
-                                {{ $product->availableQuantity() > 0 ? 'Add to Cart' : 'Out of Stock' }}
-                            </button>
-                        </article>
-                    @empty
-                        <div class="empty-catalog">No products have been added yet.</div>
-                    @endforelse
-                </div>
+                <div id="salesCatalog" aria-live="polite">@include('sales.catalog')</div>
+                <p id="catalogStatus" role="status"></p>
             </section>
 
-            <aside class="panel">
+            <aside class="panel current-order-panel">
                 <h3>Current Order</h3><p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
-                <ul class="order-list" id="orderList" aria-live="polite">
+                <button type="button" id="retryDraft" class="button secondary" hidden>Retry saved order</button>
+                <ul class="order-list" id="orderList" aria-live="polite" aria-label="Current order items" tabindex="0">
                     <li class="order-empty" id="orderEmpty">No items added yet.</li>
                 </ul>
 
@@ -141,7 +109,7 @@
                         <label for="customerType">Customer Type</label>
                         <select class="discount-select" id="customerType">
                             <option value="regular">Regular</option>
-                            <option value="reseller">Reseller (15% off)</option>
+                            <option value="reseller">Reseller ({{ $resellerDiscount }}% off)</option>
                         </select>
                     </div>
                     <div class="line"><span id="discountLabel">Discount (0%)</span><strong id="discountAmount">₱ 0.00</strong></div>
@@ -161,21 +129,48 @@
     <script>
         const productSearch = document.getElementById('productSearch');
         const photocopySize = document.getElementById('photocopySize');
-        const filterProducts = () => {
-            const searchTerm = productSearch.value.trim().toLocaleLowerCase();
-
-            document.querySelectorAll('.catalog .item').forEach((item) => {
-                const name = item.dataset.productName;
-                const matchesSize = !photocopySize.value || !name.startsWith('Photocopy - ') || name.endsWith(` - ${photocopySize.value}`);
-                item.hidden = !name.toLocaleLowerCase().includes(searchTerm) || !matchesSize;
-            });
+        const catalog = document.getElementById('salesCatalog');
+        const catalogStatus = document.getElementById('catalogStatus');
+        let catalogController;
+        let searchTimer;
+        const loadCatalog = async (url, updateHistory = true) => {
+            catalogController?.abort();
+            const controller = catalogController = new AbortController();
+            catalog.setAttribute('aria-busy', 'true');
+            catalogStatus.textContent = 'Loading products…';
+            try {
+                const response = await fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
+                if (!response.ok) throw new Error('Could not load catalog');
+                const result = await response.json();
+                catalog.innerHTML = result.html;
+                catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
+                if (updateHistory) history.pushState({}, '', url);
+                catalogStatus.textContent = '';
+            } catch (error) {
+                if (error.name !== 'AbortError') catalogStatus.textContent = 'Could not load products. Please search again or retry the page link.';
+            } finally { if (catalogController === controller) catalog.removeAttribute('aria-busy'); }
         };
-
-        productSearch.addEventListener('input', filterProducts);
+        const filterProducts = () => {
+            clearTimeout(searchTimer);
+            const url = new URL(@js(route('sales.index')));
+            if (productSearch.value.trim()) url.searchParams.set('search', productSearch.value.trim());
+            if (photocopySize.value) url.searchParams.set('size', photocopySize.value);
+            loadCatalog(url);
+        };
+        productSearch.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(filterProducts, 300); });
         photocopySize.addEventListener('change', filterProducts);
-        document.getElementById('salesSearchForm').addEventListener('submit', (event) => {
-            event.preventDefault();
-            filterProducts();
+        document.getElementById('salesSearchForm').addEventListener('submit', event => { event.preventDefault(); filterProducts(); });
+        catalog.addEventListener('click', event => {
+            const link = event.target.closest('.material-page-links a');
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault(); clearTimeout(searchTimer); loadCatalog(link.href);
+        });
+        window.addEventListener('popstate', () => {
+            clearTimeout(searchTimer);
+            const url = new URL(location.href);
+            productSearch.value = url.searchParams.get('search') || '';
+            photocopySize.value = url.searchParams.get('size') || '';
+            loadCatalog(url, false);
         });
 
         const orderList = document.getElementById('orderList');
@@ -187,7 +182,9 @@
         const draftKey = 'camayo.sales-draft.v1.' + @js((string) auth()->id());
         const draftStatus = document.getElementById('draftStatus');
         let storageAvailable = true;
+        let restoringDraft = true;
         const saveDraft = () => {
+            if (restoringDraft) return;
             try {
                 localStorage.setItem(draftKey, JSON.stringify({
                     items: [...cart].map(([productId, entry]) => ({productId, quantity: entry.quantity})),
@@ -210,19 +207,21 @@
 
         const updateProductButton = (productId) => {
             const item = document.querySelector(`.item[data-product-id="${productId}"]`);
+            if (!item) return;
             const button = item.querySelector('.add-to-cart');
             const cartEntry = cart.get(productId);
             const stock = Number(item.dataset.stock);
             const remainingStock = stock - (cartEntry?.quantity ?? 0);
 
-            button.disabled = remainingStock <= 0;
-            button.textContent = remainingStock > 0 ? 'Add to Cart' : 'Out of Stock';
-            item.querySelector('.stock').textContent = remainingStock > 0
-                ? `In stock: ${remainingStock}`
+            button.disabled = restoringDraft || remainingStock <= 0;
+            button.textContent = stock <= 0 ? 'Out of Stock' : remainingStock > 0 ? 'Add to Order' : 'Stock limit reached';
+            item.querySelector('.stock').textContent = stock > 0
+                ? `In stock: ${stock}`
                 : 'Out of stock';
         };
 
         const renderOrder = () => {
+            const previousScrollTop = orderList.scrollTop;
             orderList.replaceChildren();
             let subtotalCents = 0;
 
@@ -305,59 +304,73 @@
                 });
             }
 
+            orderList.scrollTop = previousScrollTop;
             const isReseller = customerType.value === 'reseller';
-            const discountCents = isReseller ? Math.round(subtotalCents * 0.15) : 0;
+            const discountCents = isReseller ? Math.round(subtotalCents * @js($resellerDiscount) / 100) : 0;
 
             document.getElementById('subtotal').textContent = formatPrice(subtotalCents);
-            document.getElementById('discountLabel').textContent = `Discount (${isReseller ? 15 : 0}%)`;
+            document.getElementById('discountLabel').textContent = `Discount (${isReseller ? @js($resellerDiscount) : 0}%)`;
             document.getElementById('discountAmount').textContent = formatPrice(discountCents);
             document.getElementById('total').textContent = formatPrice(subtotalCents - discountCents);
             checkoutButton.disabled = cart.size === 0;
             saveDraft();
         };
 
-        const restoreDraft = () => {
+        const restoreDraft = async () => {
+            restoringDraft = true;
+            checkoutButton.disabled = true;
             cart.clear();
+            catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
             let draft;
             try { draft = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { storageAvailable = false; }
-            if (draft && Array.isArray(draft.items)) {
-                draft.items.forEach((saved) => {
-                    const productId = String(saved?.productId);
-                    // Use the current catalog for names, prices, and stock; never trust saved prices.
-                    const item = [...document.querySelectorAll('.item[data-product-id]')].find(el => el.dataset.productId === productId);
-                    const amount = Number(saved?.quantity);
-                    const stock = Number(item?.dataset.stock ?? 0);
-                    if (!item || !Number.isFinite(amount) || amount < 1 || stock < 1) return;
-                    cart.set(productId, {name: item.dataset.productName, priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: Math.min(stock, Math.floor(amount)), stock});
-                });
-                customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
+            try {
+                if (draft && Array.isArray(draft.items)) {
+                    draftStatus.textContent = 'Restoring saved order…';
+                    const validItems = draft.items.filter(saved => /^\d+$/.test(String(saved?.productId)) && Number(saved?.quantity) >= 1);
+                    const available = new Map();
+                    for (let offset = 0; offset < validItems.length; offset += 100) {
+                        const url = new URL(@js(route('sales.products')));
+                        validItems.slice(offset, offset + 100).forEach(saved => url.searchParams.append('ids[]', saved.productId));
+                        const response = await fetch(url, {headers: {Accept: 'application/json'}});
+                        if (!response.ok) throw new Error('Could not restore saved order');
+                        const result = await response.json();
+                        result.products.forEach(product => available.set(String(product.id), product));
+                    }
+                    validItems.forEach(saved => {
+                        const productId = String(saved.productId);
+                        const product = available.get(productId);
+                        const amount = Number(saved.quantity);
+                        if (!product || !Number.isFinite(amount) || product.stock < 1) return;
+                        cart.set(productId, {name: product.name, priceInCents: Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock});
+                    });
+                    customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
+                }
+                restoringDraft = false;
+                document.getElementById('retryDraft').hidden = true;
+                catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
+                renderOrder();
+            } catch {
+                draftStatus.textContent = 'Could not restore your saved order. Retry to continue; your draft is still saved.';
+                document.getElementById('retryDraft').hidden = false;
             }
-            document.querySelectorAll('.item[data-product-id]').forEach(item => updateProductButton(item.dataset.productId));
-            renderOrder();
         };
+        document.getElementById('retryDraft').addEventListener('click', restoreDraft);
         restoreDraft();
-        window.addEventListener('pageshow', (event) => {
+        window.addEventListener('pageshow', event => {
             if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Proceed to Payment'; }
         });
-
-        document.querySelectorAll('.add-to-cart').forEach((button) => {
-            button.addEventListener('click', () => {
-                const item = button.closest('.item');
-                const productId = item.dataset.productId;
-                const stock = Number(item.dataset.stock);
-                const entry = cart.get(productId) ?? {
-                    name: item.dataset.productName,
-                    priceInCents: Math.round(Number(item.dataset.price) * 100),
-                    quantity: 0,
-                    stock,
-                };
-
-                if (entry.quantity >= stock) return;
-                entry.quantity++;
-                cart.set(productId, entry);
-                updateProductButton(productId);
-                renderOrder();
-            });
+        catalog.addEventListener('click', event => {
+            const button = event.target.closest('.add-to-cart');
+            if (!button || button.disabled || restoringDraft) return;
+            const item = button.closest('.item');
+            const productId = item.dataset.productId;
+            const stock = Number(item.dataset.stock);
+            const entry = cart.get(productId) ?? {name: item.dataset.productName, priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: 0, stock};
+            if (entry.quantity >= stock) return;
+            entry.quantity++;
+            cart.set(productId, entry);
+            updateProductButton(productId);
+            renderOrder();
         });
 
         customerType.addEventListener('change', renderOrder);
@@ -387,14 +400,6 @@
             checkoutForm.requestSubmit();
         });
 
-        const adminMenuToggle = document.querySelector('.admin');
-        const setAdminMenuState = (isOpen) => adminMenuToggle.classList.toggle('open', isOpen);
-        adminMenuToggle.addEventListener('click', (event) => {
-            if (!event.target.closest('button')) setAdminMenuState(!adminMenuToggle.classList.contains('open'));
-        });
-        document.addEventListener('click', (event) => {
-            if (!adminMenuToggle.contains(event.target)) setAdminMenuState(false);
-        });
-    </script>
+</script>
 </body>
 </html>

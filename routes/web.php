@@ -21,11 +21,29 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.submit');
+    ->middleware('throttle:6,1')->name('login.submit');
+
+Route::get('/login/admin', [AuthController::class, 'showLogin'])->name('login.admin');
+Route::post('/login/admin', [AuthController::class, 'login'])
+    ->middleware('throttle:6,1')->name('login.admin.submit');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/notifications/read', function (\Illuminate\Http\Request $request) {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+        return back();
+    })->name('notifications.read');
+
     Route::get('/change-password', [AuthController::class, 'showChangePassword'])->name('password.change');
     Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1')->name('password.change.store');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [\App\Http\Controllers\PasswordRecoveryController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [\App\Http\Controllers\PasswordRecoveryController::class, 'store'])->middleware('throttle:5,1')->name('password.request.store');
+});
+Route::middleware(['auth','password.changed','admin'])->group(function () {
+    Route::get('/admin/password-recovery', [\App\Http\Controllers\PasswordRecoveryController::class, 'index'])->name('admin.password-recovery.index');
+    Route::post('/admin/password-recovery/{recovery}', [\App\Http\Controllers\PasswordRecoveryController::class, 'review'])->middleware('throttle:6,1')->name('admin.password-recovery.review');
 });
 
 // Authenticated routes
@@ -49,11 +67,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         ->name('employee.dashboard');
 
     // Raw materials
+    Route::get('/raw-materials/options', [RawMaterialController::class, 'options'])->name('raw-materials.options');
     Route::resource('raw-materials', RawMaterialController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::get('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stockDetails'])->name('raw-materials.stock.details');
     Route::post('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stock'])->name('raw-materials.stock');
     Route::get('/raw-materials/{raw_material}/history', [RawMaterialController::class, 'history'])->name('raw-materials.history');
 
     // Sales
+    Route::get('/sales/products', [SalesController::class, 'products'])->name('sales.products');
     Route::get('/sales', [SalesController::class, 'index'])
         ->name('sales.index');
     Route::post('/sales/checkout', [SalesController::class, 'checkout'])
@@ -105,7 +126,25 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // =========================
     // ADMIN ACCOUNTS
+
     // =========================
+
+    Route::middleware('admin')->prefix('admin/manage')->name('admin.manage.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\ShopManagementController::class, 'index'])->name('index');
+        Route::get('/settings', [\App\Http\Controllers\ShopManagementController::class, 'settings'])->name('settings');
+        Route::put('/settings', [\App\Http\Controllers\ShopManagementController::class, 'updateSettings'])->name('settings.update');
+        Route::get('/access', [\App\Http\Controllers\ShopManagementController::class, 'access'])->name('access');
+        Route::patch('/access/{user}', [\App\Http\Controllers\ShopManagementController::class, 'updateAccess'])->name('access.update');
+        Route::get('/password', [\App\Http\Controllers\ShopManagementController::class, 'password'])->name('password');
+        Route::put('/password', [\App\Http\Controllers\ShopManagementController::class, 'updatePassword'])->name('password.update');
+        Route::get('/backups', [\App\Http\Controllers\ShopBackupController::class, 'index'])->name('backups');
+        Route::post('/backups/download', [\App\Http\Controllers\ShopBackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'review'])->name('backups.review');
+        Route::post('/backups/restore', [\App\Http\Controllers\ShopBackupController::class, 'restore'])->name('backups.restore');
+        Route::get('/backups/safety/{token}', [\App\Http\Controllers\ShopBackupController::class, 'safety'])->name('backups.safety');
+    });
+
+    Route::get('/admin/backlogs', [\App\Http\Controllers\BacklogController::class, 'index'])->middleware('admin')->name('admin.backlogs.index');
 
     Route::middleware('admin')
         ->prefix('admin/accounts')

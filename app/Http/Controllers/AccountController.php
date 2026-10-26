@@ -15,7 +15,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->where('role', 'employee')
+            ->whereIn('role', ['admin', 'employee'])
             ->where('status', 'active')
             ->whereNull('archived_at')
             ->when($search, function ($query, $search) {
@@ -24,7 +24,7 @@ class AccountController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->latest()
+            ->latest()->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -41,7 +41,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->where('role', 'employee')
+            ->whereIn('role', ['admin', 'employee'])
             ->where(function ($query) {
                 $query->where('status', '!=', 'active')->orWhereNotNull('archived_at');
             })
@@ -51,7 +51,7 @@ class AccountController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->latest('archived_at')
+            ->latest('archived_at')->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -80,6 +80,8 @@ class AccountController extends Controller
             'archived_at' => null,
         ]);
 
+        \App\Models\AdminAuditLog::record('employee_created', $validated['email'], 'Created an employee account for '.$name.'.');
+
         return redirect()->route('admin.accounts.index')->with([
             'success' => 'Employee account created successfully.',
             'temporary_password' => Crypt::encryptString($temporaryPassword),
@@ -89,7 +91,7 @@ class AccountController extends Controller
 
     public function edit(User $user)
     {
-        $this->ensureEmployee($user);
+        $this->ensureManagedAccount($user);
         [$firstName, $lastName] = array_pad(explode(' ', $user->name, 2), 2, '');
 
         return view('admin.accounts.edit', compact('user', 'firstName', 'lastName'));
@@ -97,36 +99,45 @@ class AccountController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $this->ensureEmployee($user);
+        $this->ensureManagedAccount($user);
         $validated = $this->validateAccount($request, $user);
 
-        $user->update([
-            'name' => trim($validated['first_name'].' '.$validated['last_name']),
-            'username' => $validated['email'],
-            'email' => $validated['email'],
-            'password' => $validated['password'] ?? $user->password,
-            'role' => 'employee',
-            'status' => $validated['status'] ?? $user->status,
-            'archived_at' => ($validated['status'] ?? $user->status) === 'active' ? null : ($user->archived_at ?? now()),
-        ]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated) {
+            $this->guardArchive($user, ($validated['status'] ?? $user->status) !== 'active');
+            $user->update([
+                'name' => trim($validated['first_name'].' '.$validated['last_name']),
+                'username' => $validated['email'],
+                'email' => $validated['email'],
+                'password' => $validated['password'] ?? $user->password,
+                'role' => $user->role,
+                'status' => $validated['status'] ?? $user->status,
+                'archived_at' => ($validated['status'] ?? $user->status) === 'active' ? null : ($user->archived_at ?? now()),
+            ]);
 
-        return redirect()->route('admin.accounts.index')->with('success', 'Employee account updated successfully.');
+            \App\Models\AdminAuditLog::record('account_updated', $user->email, 'Updated account details for '.$user->name.'.');
+        });
+        return redirect()->route('admin.accounts.index')->with('success', 'Account updated successfully.');
     }
 
     public function archive(User $user)
     {
-        $this->ensureEmployee($user);
-        $user->update(['status' => 'inactive', 'archived_at' => now()]);
+        $this->ensureManagedAccount($user);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+            $this->guardArchive($user, true);
+            $user->update(['status' => 'inactive', 'archived_at' => now()]);
 
-        return back()->with('success', 'Employee account archived successfully.');
+        \App\Models\AdminAuditLog::record('account_archived', $user->email, 'Archived account '.$user->name.'.');
+        });
+        return back()->with('success', 'Account archived successfully.');
     }
 
     public function restore(User $user)
     {
-        $this->ensureEmployee($user);
+        $this->ensureManagedAccount($user);
         $user->update(['status' => 'active', 'archived_at' => null]);
 
-        return back()->with('success', 'Employee account restored successfully.');
+        \App\Models\AdminAuditLog::record('account_restored', $user->email, 'Restored account '.$user->name.'.');
+        return back()->with('success', 'Account restored successfully.');
     }
 
     private function validateAccount(Request $request, ?User $user = null): array
@@ -142,8 +153,21 @@ class AccountController extends Controller
         ]);
     }
 
-    private function ensureEmployee(User $user): void
+    private function ensureManagedAccount(User $user): void
     {
-        abort_unless($user->role === 'employee', 404);
+        abort_unless(in_array($user->role, ['admin', 'employee'], true), 404);
+    }
+
+    private function guardArchive(User $user, bool $archiving): void
+    {
+        if (! $archiving) return;
+        $admins = User::where('role', 'admin')->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
+        $user->refresh();
+        if ($user->id === auth()->id()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'You cannot archive your own account.']);
+        }
+        if ($user->role === 'admin' && $user->status === 'active' && ! $user->archived_at && $admins->count() <= 1) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'Keep at least one active Admin to manage the shop.']);
+        }
     }
 }
