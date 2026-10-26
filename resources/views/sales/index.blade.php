@@ -238,11 +238,12 @@
                     row.className = 'order-item';
 
                     const details = document.createElement('div');
+                    details.className = 'order-item-details';
                     const name = document.createElement('strong');
                     name.textContent = entry.name;
                     const price = document.createElement('small');
                     price.textContent = `${formatPrice(entry.priceInCents)} each`;
-                    details.append(name, document.createElement('br'), price);
+                    details.append(name, price);
 
                     const quantityControls = document.createElement('div');
                     quantityControls.className = 'qty-box';
@@ -291,15 +292,23 @@
                     const remove = document.createElement('button');
                     remove.type = 'button';
                     remove.className = 'remove-item';
-                    remove.textContent = 'Remove';
+                    remove.title = 'Remove item';
+                    remove.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
                     remove.setAttribute('aria-label', `Remove ${entry.name} from order`);
                     remove.addEventListener('click', () => {
                         cart.delete(productId);
                         updateProductButton(productId);
                         renderOrder();
                     });
-                    quantityControls.append(decrease, quantity, increase, remove);
-                    row.append(details, quantityControls);
+                    quantityControls.append(decrease, quantity, increase);
+                    const lineTotal = document.createElement('strong');
+                    lineTotal.className = 'order-item-total';
+                    lineTotal.textContent = formatPrice(entry.priceInCents * entry.quantity);
+                    lineTotal.setAttribute('aria-label', `Subtotal for ${entry.name}: ${lineTotal.textContent}`);
+                    const controls = document.createElement('div');
+                    controls.className = 'order-item-bottom';
+                    controls.append(quantityControls, lineTotal);
+                    row.append(details, remove, controls);
                     orderList.append(row);
                 });
             }

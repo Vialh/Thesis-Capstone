@@ -79,3 +79,31 @@
     outline-offset: 4px;
 }
 .sales-page .pos-layout > .current-order-panel { top: 96px; }
+
+/* Compact two-row order items keep names clear of quantity controls. */
+.sales-page .current-order-panel .order-item {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 36px;
+    gap:12px;
+    align-items:start;
+    padding:18px 0;
+}
+.sales-page .current-order-panel .order-item-details > strong { display:block; font-size:15px; line-height:1.45; font-weight:600; }
+.sales-page .current-order-panel .order-item-details small { display:block; margin-top:5px; font-size:13px; color:#7284a4; }
+.sales-page .current-order-panel .order-item-bottom { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.sales-page .current-order-panel .qty-box { display:flex; flex-wrap:nowrap; gap:0; border:1px solid #dce7f2; border-radius:9px; overflow:hidden; width:max-content; }
+.sales-page .current-order-panel .qty-box button { width:36px; min-width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:0; background:#f0f7fd; color:#1689db; font-size:18px; box-shadow:none; }
+.sales-page .current-order-panel .qty-box button:hover { background:#e1f0fc; }
+.sales-page .current-order-panel .qty-box button:disabled { color:#a4b2c2; background:#f5f8fc; cursor:not-allowed; }
+.sales-page .current-order-panel .qty-box input { width:52px; min-width:0; height:36px; min-height:36px; margin:0; padding:4px; border:0; border-inline:1px solid #dce7f2; border-radius:0; background:#fff; font-size:14px; appearance:textfield; }
+.sales-page .current-order-panel .qty-box input::-webkit-inner-spin-button,
+.sales-page .current-order-panel .qty-box input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+.sales-page .current-order-panel .order-item-total { color:#102449; font-size:16px; font-variant-numeric:tabular-nums; }
+body.workspace-page .content .current-order-panel .order-item button.remove-item { display:grid; place-items:center; width:36px; min-width:36px; height:36px; min-height:36px; padding:0; margin:0; border:1px solid #fee2e2; border-radius:9px; background:#fff1f2; color:#dc2626; box-shadow:none; }
+body.workspace-page .content .current-order-panel .order-item button.remove-item:hover { background:#fee2e2; border-color:#fca5a5; color:#b91c1c; }
+.sales-page .current-order-panel .draft-status { margin:0 0 12px; font-size:12px; color:#7284a4; }
+.sales-page .current-order-panel .totals { margin-top:16px; padding-top:16px; }
+.sales-page .current-order-panel .line { font-size:15px; }
+.sales-page .current-order-panel .line label { font-size:14px; }
+.sales-page .current-order-panel .discount-select { min-height:38px; font-size:14px; }
+.sales-page .current-order-panel .grand { font-size:21px; }
