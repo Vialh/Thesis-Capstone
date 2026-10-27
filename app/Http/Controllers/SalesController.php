@@ -192,12 +192,18 @@ class SalesController extends Controller
             foreach ($cart['items'] as $index => $item) {
                 $product = $products->get($item['product_id']);
 
+                $materialCostCents = $product->rawMaterials->isEmpty() ? null : 0;
+                foreach ($product->rawMaterials as $ingredient) {
+                    $quantityThousandths = (int) round($ingredient->pivot->quantity_per_unit * 1000) * $item['quantity'];
+                    $materialCostCents += (int) round($quantityThousandths * (int) round($materials->get($ingredient->id)->unit_cost * 100) / 1000);
+                }
                 Sale::create([
                     'transaction_reference' => $transactionReference,
                     'product_id' => $product->id,
                     'quantity' => $item['quantity'],
                     'total_price' => number_format($lineTotalsCents[$index] / 100, 2, '.', ''),
                     'sold_at' => now(),
+                    'material_cost' => $materialCostCents === null ? null : number_format($materialCostCents / 100, 2, '.', ''),
                 ]);
             }
 

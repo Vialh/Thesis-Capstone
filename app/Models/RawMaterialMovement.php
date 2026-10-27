@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class RawMaterialMovement extends Model
 {
-    protected $fillable = ['raw_material_id', 'type', 'quantity', 'quantity_before', 'quantity_after', 'unit_cost', 'notes', 'request_key', 'recorded_by_id', 'recorded_by_name'];
+    protected $fillable = ['raw_material_id', 'type', 'quantity', 'quantity_before', 'quantity_after', 'unit_cost', 'notes', 'request_key', 'recorded_by_id', 'recorded_by_name', 'restock_batch_id', 'material_name', 'stock_unit', 'purchase_total'];
 
     protected static function booted(): void
     {
@@ -18,4 +18,9 @@ class RawMaterialMovement extends Model
     }
 
     protected $casts = ['quantity' => 'decimal:3', 'quantity_before' => 'decimal:3', 'quantity_after' => 'decimal:3'];
+
+    public function restockBatch()
+    {
+        return $this->belongsTo(RestockBatch::class);
+    }
 }

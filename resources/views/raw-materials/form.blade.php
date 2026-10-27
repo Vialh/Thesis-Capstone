@@ -18,7 +18,7 @@
             <div><label for="unit_cost" id="cost_label">Cost per unit (PHP)</label><input id="unit_cost" type="number" name="unit_cost" min="0" max="9999999999.99" step="0.01" value="{{ old('unit_cost', $material->unit_cost ?? 0) }}" required></div>
             <div><label for="description">Description</label><input id="description" name="description" maxlength="5000" value="{{ old('description', $material->description) }}"></div>
         </div>
-        @if($material->exists)<p>Current stock: {{ $material->quantity }} {{ $material->unit }}. Use Adjust Stock in the materials list to record stock movements.</p>@endif
+        @if($material->exists)<p>Current stock: {{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $material->unit }}. Use Adjust Stock in the materials list to record stock movements.</p>@endif
 
         <div class="form-actions"><a class="button secondary" href="{{ route('raw-materials.index') }}">Cancel</a><button type="submit">{{ $material->exists ? 'Save Material' : 'Add Material' }}</button></div>
     </form>
@@ -40,6 +40,14 @@
         if (type === 'toner') stockUnit.value = 'gram';
         if (type !== 'roll') rollWidth.value = '';
         const unit = stockUnit.value || 'unit';
+        const whole = window.materialUsesWholeQuantities(unit);
+        ['quantity', 'minimum_stock'].forEach(id => {
+            const input = document.getElementById(id);
+            if (!input) return;
+            input.step = whole ? '1' : '0.001';
+            input.max = whole ? '999999999' : '999999999.999';
+            if (input.value && Number.isInteger(Number(input.value))) input.value = Number(input.value);
+        });
         const quantityLabel = document.getElementById('quantity_label');
         if (quantityLabel) quantityLabel.textContent = type === 'paper' ? 'How many sheets do you have?' : (type === 'roll' ? 'Length remaining (meters)' : (type === 'ink' ? 'Ink available (ml)' : (type === 'toner' ? 'Toner available (grams)' : 'How much do you have?')));
         document.getElementById('minimum_label').textContent = `Remind me to restock below (${unit === 'ml' ? 'ml' : unit + 's'})`;

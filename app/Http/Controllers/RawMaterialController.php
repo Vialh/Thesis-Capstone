@@ -67,7 +67,7 @@ class RawMaterialController extends Controller
 
     public function history(RawMaterial $rawMaterial)
     {
-        $movements = $rawMaterial->movements()->latest('id')->paginate(20);
+        $movements = $rawMaterial->movements()->with('restockBatch')->latest('id')->paginate(20);
 
         return view('raw-materials.history', ['material' => $rawMaterial, 'movements' => $movements]);
     }
@@ -81,6 +81,8 @@ class RawMaterialController extends Controller
     {
         $data = $request->validate($this->rules() + ['quantity' => 'required|numeric|min:0|max:999999999.999|decimal:0,3']);
         $this->validateRoll($data);
+        \App\Services\MaterialQuantity::validate($data['unit'], $data['quantity']);
+        \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
         DB::transaction(function () use ($data) {
             $material = RawMaterial::create($data);
             ProductActivity::recordForEmployee('created', $material->name, 'added raw material '.$material->name.'.', null, $material->id);
@@ -104,6 +106,8 @@ class RawMaterialController extends Controller
         abort_if($rawMaterial->archived_at, 404);
         $data = $request->validate($this->rules());
         $this->validateRoll(array_replace($rawMaterial->only(['unit', 'roll_width_ft']), $data));
+        \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
+        if ($data['unit'] !== $rawMaterial->unit) \App\Services\MaterialQuantity::validate($data['unit'], $rawMaterial->quantity, 'unit');
         $rawMaterial->fill($data);
         if ($rawMaterial->isDirty(['unit', 'roll_width_ft']) && $rawMaterial->products()->exists()) {
             throw ValidationException::withMessages(['roll_width_ft' => 'This material is linked to products. Keep its stock unit and roll width unchanged; add a separate material for a different roll width.']);
@@ -147,6 +151,7 @@ class RawMaterialController extends Controller
                 }
             }
             $before = (int) round((float) $material->quantity * 1000);
+            \App\Services\MaterialQuantity::validate($material->unit, $data['quantity']);
             $change = (int) round((float) $data['quantity'] * 1000);
             $after = $before + ($data['type'] === 'stock_in' ? $change : -$change);
             if ($after < 0 || $after > 999999999999) {

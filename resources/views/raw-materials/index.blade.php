@@ -5,7 +5,7 @@
 @include('partials.stock-feedback')
 <div class="toolbar">
     <p><span data-stock-total>{{ $totalMaterials }}</span> materials &middot; <span data-stock-low-count>{{ $lowStockCount }}</span> low stock (including out of stock)</p>
-    <a class="button" href="{{ route('raw-materials.create') }}">Add Material</a>
+    <div class="actions"><button type="button" data-bulk-restock-open aria-haspopup="dialog" aria-controls="bulkRestockDialog">Bulk Restock</button><a class="button secondary" href="{{ route('raw-materials.create') }}">Add Material</a></div>
 </div>
 <section class="panel">
     <form class="toolbar material-filters" method="GET" action="{{ route('raw-materials.index') }}">
@@ -26,8 +26,8 @@
                 <tr data-material-row="{{ $material->id }}">
                     <td><strong>{{ $material->name }}</strong>@if($material->roll_width_ft)<div>{{ (float) $material->roll_width_ft }} ft-wide roll &middot; stock tracked by length</div>@endif<div>{{ $material->description }}</div></td>
                     <td>{{ $material->category ?? 'Uncategorized' }}</td>
-                    <td>{{ (float) $material->quantity == 0 ? '0' : number_format((float) $material->quantity, 2) }} {{ $unitLabel }}</td>
-                    <td>{{ (float) $material->minimum_stock == 0 ? '0' : number_format((float) $material->minimum_stock, 2) }} {{ $unitLabel }}</td>
+                    <td>{{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $unitLabel }}</td>
+                    <td>{{ \App\Services\MaterialQuantity::format($material->minimum_stock) }} {{ $unitLabel }}</td>
                     <td>&#8369; {{ number_format((float) $material->unit_cost, 2) }}</td>
                     <td><span class="status {{ $material->quantity > $material->minimum_stock ? 'active-status' : 'inactive-status' }}">{{ $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock') }}</span></td>
                     <td><div class="material-actions">
@@ -47,4 +47,5 @@
 </section>
 
 @include('partials.stock-adjustment')
+@include('partials.bulk-restock')
 @endsection

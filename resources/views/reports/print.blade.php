@@ -5,4 +5,5 @@
     <header><h1>Camayo Magic Touch</h1><h2>Inventory Report · {{ $filters['inventory'] === 'products' ? 'Products' : 'Raw Materials' }}</h2><p>Generated {{ now()->format('M d, Y h:i A') }}</p><p>Status: {{ ucfirst(str_replace('_', ' ', $filters['status'])) }} · Movements: {{ $filters['movement'] === 'all' ? 'All' : 'Stock '.$filters['movement'] }} · From: {{ $filters['from'] ?: 'Any date' }} · To: {{ $filters['to'] ?: 'Any date' }}</p></header>
     @include('reports.summary')
     @include('reports.tables')
+    @include('reports.restocking')
 </body></html>

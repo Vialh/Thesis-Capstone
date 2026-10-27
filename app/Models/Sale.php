@@ -13,11 +13,13 @@ class Sale extends Model
         'total_price',
         'sold_at',
         'transaction_reference',
+        'material_cost',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
         'total_price' => 'decimal:2',
+        'material_cost' => 'decimal:2',
         'sold_at' => 'datetime',
     ];
 

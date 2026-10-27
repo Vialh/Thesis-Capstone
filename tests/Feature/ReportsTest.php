@@ -49,7 +49,7 @@ class ReportsTest extends TestCase
     public function test_material_report_uses_material_stock_and_units(): void
     {
         $this->seedReport();
-        $this->get('/reports?inventory=materials')->assertOk()->assertSee('Report Paper')->assertSee('10.000 sheet')
+        $this->get('/reports?inventory=materials')->assertOk()->assertSee('Report Paper')->assertSee('10 sheet')->assertDontSee('10.000 sheet')
             ->assertDontSee('Report Flyer')->assertDontSee('Legacy stock entry')
             ->assertViewHas('summary', ['total' => 1, 'quantity' => 1, 'low' => 1, 'out' => 0]);
     }

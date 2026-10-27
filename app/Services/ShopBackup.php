@@ -12,7 +12,7 @@ class ShopBackup
 {
     // Parents precede children. Sessions, app keys, queues, and cache are not shop data.
     private const TABLES = ['users', 'categories', 'raw_materials', 'products', 'printing_jobs', 'login_logs',
-        'product_raw_material', 'raw_material_usages', 'raw_material_movements', 'stock_movements',
+        'product_raw_material', 'raw_material_usages', 'restock_batches', 'raw_material_movements', 'stock_movements',
         'sales', 'product_activities', 'product_activity_reads', 'shop_settings'];
 
     private function schema(): array

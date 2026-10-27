@@ -26,6 +26,10 @@
     };
     const fill = value => {
         material = value;
+        const whole = window.materialUsesWholeQuantities(value.unit);
+        quantity.min = whole ? '1' : '0.001';
+        quantity.step = whole ? '1' : '0.001';
+        quantity.max = whole ? '999999999' : '999999999.999';
         form.action = value.stock_url || form.action;
         dialog.querySelector('[data-stock-name]').textContent = value.name;
         dialog.querySelector('[data-stock-current]').textContent = format(value.quantity) + ' ' + value.unit;

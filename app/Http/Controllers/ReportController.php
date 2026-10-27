@@ -75,6 +75,6 @@ class ReportController extends Controller
         $query->orderByDesc('created_at')->orderBy('source')->orderByDesc('id');
         $movements = $printing ? $query->get() : $query->paginate(10, ['*'], 'movement_page')->withQueryString();
 
-        return view($printing ? 'reports.print' : 'reports.index', compact('filters', 'summary', 'rows', 'movements'));
+        return view($printing ? 'reports.print' : 'reports.index', compact('filters', 'summary', 'rows', 'movements') + app(\App\Services\RestockReport::class)->data($filters, $printing));
     }
 }

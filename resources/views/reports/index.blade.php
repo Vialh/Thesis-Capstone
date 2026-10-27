@@ -19,4 +19,5 @@
     <p class="report-note">Summary cards cover all active items in the selected inventory. Stock status filters the inventory table; dates and movement type filter history.</p>
 </section>
 @include('reports.tables')
+@include('reports.restocking')
 @endsection

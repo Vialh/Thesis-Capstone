@@ -60,7 +60,7 @@ class WorkspaceUsabilityTest extends TestCase
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
         $material = RawMaterial::create(['name' => 'Ink', 'unit' => 'liter', 'quantity' => 2, 'minimum_stock' => 1, 'unit_cost' => 100]);
         $this->actingAs($employee)->post(route('raw-materials.stock', $material), ['type' => 'stock_in', 'quantity' => '1.250', 'notes' => 'Supplier delivery'])->assertSessionHasNoErrors();
-        $this->get(route('raw-materials.history', $material))->assertOk()->assertSee('Ink')->assertSee('Supplier delivery')->assertSee('1.250')->assertSee('2.000')->assertSee('3.250');
+        $this->get(route('raw-materials.history', $material))->assertOk()->assertSee('Ink')->assertSee('Supplier delivery')->assertSee('1.25 liter')->assertSee('3.25')->assertDontSee('1.250 liter');
         $this->get('/dashboard')->assertSee('Sale Entries (This Month)')->assertDontSee('Total Orders');
     }
 }

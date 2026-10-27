@@ -67,6 +67,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         ->name('employee.dashboard');
 
     // Raw materials
+    Route::get('/raw-materials/restock/options', [\App\Http\Controllers\BulkRestockController::class, 'options'])->name('raw-materials.restock.options');
+    Route::post('/raw-materials/restock', [\App\Http\Controllers\BulkRestockController::class, 'store'])->name('raw-materials.restock');
     Route::get('/raw-materials/options', [RawMaterialController::class, 'options'])->name('raw-materials.options');
     Route::resource('raw-materials', RawMaterialController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stockDetails'])->name('raw-materials.stock.details');

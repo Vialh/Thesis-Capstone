@@ -9,3 +9,6 @@
 <link rel="stylesheet" href="{{ asset('css/workspace-layout.css') }}?v={{ filemtime(public_path('css/workspace-layout.css')) }}">
 
 <script src="{{ asset('js/account-header.js') }}?v={{ filemtime(public_path('js/account-header.js')) }}" defer></script>
+<script>
+window.materialUsesWholeQuantities = unit => @json(\App\Services\MaterialQuantity::WHOLE_UNITS).includes(String(unit).trim().toLowerCase());
+</script>

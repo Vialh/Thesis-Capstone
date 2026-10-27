@@ -6,7 +6,7 @@
                 @forelse($materialStockGroups[$status] as $material)
                     <li>
                         <a href="{{ route('raw-materials.history', $material) }}">{{ $material->name }}</a>
-                        <span>{{ (float) $material->quantity == 0 ? '0' : number_format((float) $material->quantity, 2) }} {{ $material->unit }}</span>
+                        <span>{{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $material->unit }}</span>
                     </li>
                 @empty
                     <li class="muted">No materials in this group.</li>
