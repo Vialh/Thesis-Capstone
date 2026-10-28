@@ -1,12 +1,7 @@
-.sales-page { font-size: 18px; line-height: 1.55; }
+.sales-page .content { font-size: 18px; line-height: 1.55; }
 .sales-page .page-description { font-size: 18px; color: #424b40; }
 .sales-page .eyebrow { font-size: 15px; color: #535d51; letter-spacing: .06em; }
-.sales-page .admin, .sales-page .sidebar .nav a { font-size: 17px; }
-.sales-page .sidebar .nav a { color: #434d42; }
-.sales-page .sidebar .nav a.active { color: #171b20; }
-.sales-page .sidebar .nav-label { color: #4b5549; font-size: 15px; }
-.sales-page .sidebar .brand-name { font-size: 16px; }
-.sales-page .sidebar .brand-name small { font-size: 13px; color: #525b50; }
+.sales-page .admin { font-size: 17px; }
 .sales-page .panel { min-width: 0; }
 .sales-page .panel h3 { margin: 0 0 12px; font-size: 21px; line-height: 1.35; }
 .sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 100%; }

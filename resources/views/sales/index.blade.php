@@ -12,18 +12,6 @@
             background: #f7f9fc;
             color: #172033;
         }
-        .sidebar {
-            width: 235px; height: 100vh; background: linear-gradient(180deg, #123d8f, #174fb5);
-            color: white; position: fixed; left: 0; top: 0; display: flex; flex-direction: column;
-        }
-        .logo { height: 95px; background: #10223c; display: flex; align-items: center; padding: 20px; font-size: 21px; font-weight: bold; line-height: 1.2; }
-        .logo-icon { width: 38px; height: 38px; border: 3px solid white; border-radius: 8px; margin-right: 12px; display: flex; align-items: center; justify-content: center; font-size: 21px; }
-        .nav { padding: 18px 10px; }
-        .nav a { display: flex; align-items: center; gap: 14px; color: white; text-decoration: none; padding: 14px 16px; margin-bottom: 7px; border-radius: 7px; font-size: 17px; font-weight: bold; }
-        .nav a:hover, .nav a.active { background: #2167ed; }
-        .nav-icon { width: 24px; text-align: center; font-size: 22px; }
-        .logout { margin-top: auto; padding: 15px 10px 25px; border-top: 1px solid rgba(255,255,255,.15); }
-        .logout button { width: 100%; border: none; background: transparent; color: white; text-align: left; padding: 13px 16px; border-radius: 7px; font-size: 17px; font-weight: bold; cursor: pointer; }
         .content { margin-left: 235px; min-height: 100vh; padding: 28px 32px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
         .page-title { font-size: 36px; font-weight: 700; margin: 0; }
@@ -60,7 +48,7 @@
         .grand { font-size: 24px; font-weight: 700; }
         .checkout { width: 100%; margin-top: 18px; padding: 14px; }
         .checkout:disabled { background: #aab3c2; cursor: not-allowed; }
-        @media (max-width: 980px) { .sidebar { width: 70px; } .logo { padding: 15px; justify-content: center; } .logo span, .nav-text { display: none; } .nav a { justify-content: center; padding: 15px 5px; } .logout button { text-align: center; } .content { margin-left: 70px; padding: 20px; } .topbar { align-items: flex-start; flex-direction: column; } .pos-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 980px) { .pos-layout { grid-template-columns: 1fr; } }
     </style>
     <link rel="stylesheet" href="{{ asset('css/sales.css') }}?v={{ filemtime(public_path('css/sales.css')) }}">
     @include('partials.navigation')
