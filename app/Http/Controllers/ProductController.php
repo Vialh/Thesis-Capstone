@@ -125,6 +125,7 @@ class ProductController extends Controller
     {
         $request->merge(['_product_form' => 'edit', '_product_id' => $product->id]);
         $validated = $request->validate([
+            'remove_image' => 'sometimes|boolean',
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
@@ -154,6 +155,12 @@ class ProductController extends Controller
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
 
+        $removedImage = $request->boolean('remove_image') && ! $request->hasFile('image') ? $product->image : null;
+        if ($request->boolean('remove_image') && ! $request->hasFile('image')) {
+            $validated['image'] = null;
+        }
+        unset($validated['remove_image']);
+
         $changes = [];
         $trackedFields = [
             'name' => 'name',
@@ -162,6 +169,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'low stock threshold',
             'category_id' => 'category',
             'description' => 'description',
+            'image' => 'photo',
         ];
 
         foreach ($trackedFields as $field => $label) {
@@ -193,6 +201,10 @@ class ProductController extends Controller
                 }
             }
         });
+
+        if ($removedImage && str_starts_with($removedImage, 'products/') && ! Product::where('image', $removedImage)->exists()) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($removedImage);
+        }
 
         if ($changes) {
             ProductActivity::recordForEmployee(

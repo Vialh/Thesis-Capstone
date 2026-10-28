@@ -315,6 +315,7 @@
                                 <img id="addImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
                             </div>
+                            <button type="button" class="button secondary" data-clear-product-image="modal_image" hidden>Remove selected photo</button>
                         </div>
 
                         <div class="form-group">
@@ -380,6 +381,11 @@
                                 <img id="editImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
                             </div>
+                            <button type="button" class="button secondary" data-clear-product-image="edit_image" hidden>Remove selected photo</button>
+                            <div id="removeSavedPhotoControl" hidden>
+                                <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="edit_remove_image" name="remove_image" value="1" style="width:auto">Remove saved photo</label>
+                                <small>The saved photo will be removed when you save changes. Uncheck to keep it.</small>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -415,9 +421,14 @@
         const editImageInput = document.getElementById('edit_image');
         const editImagePreview = document.getElementById('editImagePreview');
         const editImagePreviewImg = document.getElementById('editImagePreviewImg');
+        const removeSavedImage = document.getElementById('edit_remove_image');
+        const savedImageFallback = () => removeSavedImage.checked ? '' : (editImageInput.dataset.savedImage || '');
 
         const updateImagePreview = (input, previewBox, previewImg, fallbackUrl = '') => {
             const selectedFile = input.files && input.files[0];
+            const version = Number(input.dataset.previewVersion || 0) + 1;
+            input.dataset.previewVersion = String(version);
+            document.querySelector(`[data-clear-product-image="${input.id}"]`).hidden = !selectedFile;
 
             input.setCustomValidity('');
             if (selectedFile && (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 2 * 1024 * 1024)) {
@@ -432,6 +443,7 @@
             if (selectedFile) {
                 const reader = new FileReader();
                 reader.onload = (event) => {
+                    if (Number(input.dataset.previewVersion) !== version) return;
                     previewImg.src = event.target.result;
                     previewBox.classList.add('has-image');
                 };
@@ -450,7 +462,24 @@
         };
 
         addImageInput.addEventListener('change', () => updateImagePreview(addImageInput, addImagePreview, addImagePreviewImg));
-        editImageInput.addEventListener('change', () => updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg));
+        editImageInput.addEventListener('change', () => {
+            if (editImageInput.files?.length) removeSavedImage.checked = false;
+            updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg, savedImageFallback());
+        });
+        removeSavedImage.addEventListener('change', () => {
+            if (removeSavedImage.checked) editImageInput.value = '';
+            updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg, savedImageFallback());
+        });
+        document.querySelectorAll('[data-clear-product-image]').forEach(button => {
+            button.addEventListener('click', () => {
+                const input = document.getElementById(button.dataset.clearProductImage);
+                input.value = '';
+                input.setCustomValidity('');
+                if (input === addImageInput) updateImagePreview(input, addImagePreview, addImagePreviewImg);
+                else updateImagePreview(input, editImagePreview, editImagePreviewImg, savedImageFallback());
+                input.focus();
+            });
+        });
 
         const makeModalDraggable = (modal) => {
             const modalPanel = modal.querySelector('.modal');
@@ -573,6 +602,9 @@
                 document.getElementById('edit_price').value = button.dataset.price;
                 setProductMaterials('edit', JSON.parse(button.dataset.materials || '[]'));
                 editImageInput.value = '';
+                editImageInput.dataset.savedImage = currentImage;
+                removeSavedImage.checked = false;
+                document.getElementById('removeSavedPhotoControl').hidden = !currentImage;
                 updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg, currentImage);
                 editProductForm.action = `/products/${productId}`;
                 toggleEditItemModal(true);
@@ -585,6 +617,11 @@
             const input = document.getElementById(`edit_${field}`);
             if (input) input.value = value ?? '';
         });
+        const failedProductButton = [...document.querySelectorAll('.open-edit-modal')].find(button => button.dataset.productId === @js((string) old('_product_id', '')));
+        editImageInput.dataset.savedImage = failedProductButton?.dataset.image || '';
+        removeSavedImage.checked = @js((bool) old('remove_image', false));
+        document.getElementById('removeSavedPhotoControl').hidden = !editImageInput.dataset.savedImage;
+        updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg, savedImageFallback());
         toggleEditItemModal(true);
         @endif
         document.querySelectorAll('.field-error').forEach((message) => {
