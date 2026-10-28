@@ -28,6 +28,7 @@
             <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Employee</a>
         </div>
     </div>
+    <div data-live-region="accounts">
     <table class="accounts-table centered-details-table">
         <thead><tr><th>Account</th><th>Email</th><th>Role</th><th>Status</th><th>Date Created</th><th>Actions</th></tr></thead>
         <tbody>
@@ -41,14 +42,8 @@
                 <td><div class="actions">
                     <a class="button secondary" href="{{ route('admin.accounts.edit', $account) }}">Edit details</a>
                     @if($account->id !== auth()->id())
-                    <form method="POST" action="{{ route('admin.accounts.archive', $account) }}" onsubmit="return confirm('Archive this account? This person will no longer be able to sign in.');">@csrf @method('PATCH')<button class="button danger" type="submit">Archive</button></form>
-                    <details class="account-access-editor"><summary>Change access</summary>
-                        <form method="POST" action="{{ route('admin.manage.access.update', $account) }}" onsubmit="return confirm('Save this access change? Admin access allows this person to manage the shop.');">@csrf @method('PATCH')
-                            <label for="access_{{ $account->id }}">Account access</label><select id="access_{{ $account->id }}" name="role"><option value="employee" @selected($account->role === 'employee')>Employee</option><option value="admin" @selected($account->role === 'admin')>Admin</option></select>
-                            <label for="confirm_{{ $account->id }}">Your password to confirm</label><input id="confirm_{{ $account->id }}" type="password" name="current_password" autocomplete="current-password" required>
-                            <button type="submit" style="margin-top:10px">Save access</button>
-                        </form>
-                    </details>
+                    <form method="POST" action="{{ route('admin.accounts.archive', $account) }}" data-confirm="Archive this account? This person will no longer be able to sign in.">@csrf @method('PATCH')<button class="button danger" type="submit">Archive</button></form>
+                    <button type="button" class="button secondary" data-change-access data-account-id="{{ $account->id }}" data-account-name="{{ $account->name }}" data-account-role="{{ $account->role }}" data-access-url="{{ route('admin.manage.access.update', $account) }}" aria-haspopup="dialog" aria-controls="accountAccessDialog">Change access</button>
                     @else <span class="muted">Your account</span> @endif
                 </div></td>
             </tr>
@@ -58,5 +53,66 @@
         </tbody>
     </table>
     @include('partials.pagination', ['paginator' => $accounts, 'label' => 'Account pages'])
+    </div>
 </div>
+<dialog id="accountAccessDialog" class="stock-adjust-dialog account-access-dialog" aria-labelledby="accountAccessTitle" aria-describedby="accountAccessDescription">
+    <div class="stock-adjust-header">
+        <h2 id="accountAccessTitle">Change access</h2>
+        <button type="button" class="close-modal" data-close-access aria-label="Close change access">×</button>
+    </div>
+    <div class="stock-adjust-body">
+        <p id="accountAccessDescription">Update access for <strong id="accountAccessName"></strong>. Admin access allows this person to manage the shop.</p>
+        <form id="accountAccessForm" method="POST" class="material-stock-form">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="_access_account" id="accessAccountId">
+            <label for="accountAccessRole">Account access</label>
+            <select id="accountAccessRole" name="role" required autofocus>
+                <option value="employee">Employee</option>
+                <option value="admin">Admin</option>
+            </select>
+            @error('role')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+            <label for="accountAccessPassword">Your password to confirm</label>
+            <input id="accountAccessPassword" type="password" name="current_password" autocomplete="current-password" required>
+            @error('current_password')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+            <div class="stock-adjust-actions">
+                <button type="button" class="button secondary" data-close-access>Cancel</button>
+                <button type="submit">Save access</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+<script>
+(() => {
+    const dialog = document.getElementById('accountAccessDialog');
+    const form = document.getElementById('accountAccessForm');
+    const role = document.getElementById('accountAccessRole');
+    const password = document.getElementById('accountAccessPassword');
+    let opener;
+    const open = button => {
+        opener = button;
+        form.action = button.dataset.accessUrl;
+        document.getElementById('accessAccountId').value = button.dataset.accountId;
+        document.getElementById('accountAccessName').textContent = button.dataset.accountName;
+        role.value = button.dataset.accountRole;
+        password.value = '';
+        dialog.showModal();
+    };
+    document.addEventListener('click', event => {
+        const button = event.target.closest('[data-change-access]');
+        if (button) open(button);
+    });
+    dialog.querySelectorAll('[data-close-access]').forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', event => {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+    });
+    dialog.addEventListener('close', () => { password.value = ''; opener?.focus(); });
+    const failedAccount = @js($errors->any() ? (string) old('_access_account', '') : '');
+    if (failedAccount) {
+        const button = [...document.querySelectorAll('[data-change-access]')].find(button => button.dataset.accountId === failedAccount);
+        if (button) { open(button); role.value = @js(old('role', 'employee')); }
+    }
+})();
+</script>
 @endsection

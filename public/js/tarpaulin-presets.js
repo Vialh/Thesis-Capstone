@@ -1,4 +1,20 @@
 (() => {
+    function updatePresetVisibility(form) {
+        const preset = form.querySelector('[data-tarpaulin-preset]');
+        if (!preset) return;
+        const category = form.querySelector('[name=category_id]');
+        const isTarpaulin = /^tarpaulins?$/i.test(category?.selectedOptions[0]?.text.trim() || '');
+        preset.closest('.tarpaulin-preset').hidden = !isTarpaulin;
+        preset.disabled = !isTarpaulin;
+        if (!isTarpaulin) preset.value = '';
+    }
+
+    document.querySelectorAll('[data-tarpaulin-preset]').forEach(preset => {
+        const form = preset.closest('form');
+        updatePresetVisibility(form);
+        form.addEventListener('reset', () => setTimeout(() => updatePresetVisibility(form), 0));
+    });
+
     function fillSelectedRoll(form, size) {
         if (!size) return;
         form.querySelectorAll('.material-option[data-roll-width]').forEach(row => {
@@ -17,6 +33,11 @@
         if (!form) return;
         const preset = form.querySelector('[data-tarpaulin-preset]');
         if (!preset) return;
+        if (event.target.matches('[name=category_id]')) {
+            updatePresetVisibility(form);
+            return;
+        }
+        if (preset.disabled) return;
         if (event.target === preset) {
             const size = preset.selectedOptions[0];
             if (!size?.dataset.price) return;

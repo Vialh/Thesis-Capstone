@@ -111,7 +111,7 @@
             </div>
         @endif
 
-<div class="stat-grid">
+<div class="stat-grid" data-live-region="product-counts">
     <div class="stat-card">
         <div class="stat-label">Products</div>
         <div class="stat-value">{{ $productStats['total'] }}</div>
@@ -171,6 +171,7 @@
         @endforeach
     </div>
 
+    <div data-live-region="products">
     <table class="products-table centered-details-table">
         <thead>
             <tr>
@@ -246,7 +247,7 @@
 
                                 <button type="submit"
                                         class="button danger"
-                                        onclick="return confirm('Archive this product? It will no longer appear in Sales.')">
+                                        data-confirm="Archive this product? It will no longer appear in Sales.">
                                     Archive
                                 </button>
                             </form>
@@ -263,6 +264,7 @@
         </tbody>
     </table>
     @include('partials.pagination', ['paginator' => $products, 'label' => 'Product pages'])
+    </div>
 </div>
 
 
@@ -272,7 +274,7 @@
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addItemModalTitle" tabindex="-1">
             <div class="modal-header">
                 <h2 id="addItemModalTitle">Add Product</h2>
-                <button type="button" class="button close-modal" id="closeAddItemModal" aria-label="Close">×</button>
+                <button type="button" class="close-modal" id="closeAddItemModal" aria-label="Close">×</button>
             </div>
             <div class="modal-body">
                 <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
@@ -338,7 +340,7 @@
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editItemModalTitle">
             <div class="modal-header">
                 <h2 id="editItemModalTitle">Edit Product</h2>
-                <button type="button" class="button close-modal" id="closeEditItemModal" aria-label="Close">×</button>
+                <button type="button" class="close-modal" id="closeEditItemModal" aria-label="Close">×</button>
             </div>
             <div class="modal-body">
                 <form id="editProductForm" method="POST" enctype="multipart/form-data">
@@ -560,8 +562,9 @@
             }
         });
 
-        document.querySelectorAll('.open-edit-modal').forEach((button) => {
-            button.addEventListener('click', () => {
+        document.addEventListener('click', event => {
+                const button = event.target.closest('.open-edit-modal');
+                if (!button) return;
                 const productId = button.dataset.productId;
                 const currentImage = button.dataset.image || '';
                 document.getElementById('edit_name').value = button.dataset.name;
@@ -573,7 +576,6 @@
                 updateImagePreview(editImageInput, editImagePreview, editImagePreviewImg, currentImage);
                 editProductForm.action = `/products/${productId}`;
                 toggleEditItemModal(true);
-            });
         });
 
         @if($errors->any() && old('_product_form') === 'edit')

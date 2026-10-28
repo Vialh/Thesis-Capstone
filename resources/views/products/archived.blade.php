@@ -19,7 +19,7 @@
                 <td>₱ {{ number_format((float) $product->price, 2) }}</td>
                 <td>{{ $product->archived_at->format('M d, Y') }}</td>
                 <td>
-                    <form method="POST" action="{{ route('products.restore', $product) }}" onsubmit="return confirm('Restore this product to active inventory and Sales?')">
+                    <form method="POST" action="{{ route('products.restore', $product) }}" data-confirm="Restore this product to active inventory and Sales?">
                         @csrf
                         @method('PATCH')
                         <button class="button restore" type="submit">Restore</button>

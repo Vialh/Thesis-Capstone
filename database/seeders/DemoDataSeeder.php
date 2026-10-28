@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Hash;
 /** Explicit, repeatable demo dataset. Never included in the default seeder. */
 class DemoDataSeeder extends Seeder
 {
+    protected int $accountCount = 100;
+    protected int $adminCount = 10;
+    protected int $materialCount = 2450;
+    protected int $productCount = 2450;
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing'])) {
@@ -23,13 +28,13 @@ class DemoDataSeeder extends Seeder
             $password = Hash::make('DemoPrint2026!');
             $firstNames = ['Maria', 'Juan', 'Angela', 'Miguel', 'Sofia', 'Gabriel', 'Isabella', 'Rafael', 'Camille', 'Paolo'];
             $lastNames = ['Santos', 'Reyes', 'Cruz', 'Garcia', 'Mendoza', 'Ramos', 'Flores', 'Aquino', 'Castillo', 'Torres'];
-            for ($i = 1; $i <= 100; $i++) {
+            for ($i = 1; $i <= $this->accountCount; $i++) {
                 $code = sprintf('%03d', $i);
                 User::firstOrCreate(['username' => 'demo_user_'.$code], [
                     'name' => $firstNames[($i - 1) % 10].' '.$lastNames[intdiv($i - 1, 10)],
                     'email' => 'demo_user_'.$code.'@example.test',
                     'password' => $password,
-                    'role' => $i <= 10 ? 'admin' : 'employee',
+                    'role' => $i <= $this->adminCount ? 'admin' : 'employee',
                     'status' => 'active',
                     'must_change_password' => true,
                 ]);
@@ -46,7 +51,7 @@ class DemoDataSeeder extends Seeder
                 ['Laminating Films', 'sheet', ['A4 Laminating Pouch', 'ID Laminating Pouch', 'A3 Laminating Film'], 5.00],
             ];
             $materials = array_fill(0, count($families), []);
-            for ($i = 1; $i <= 2450; $i++) {
+            for ($i = 1; $i <= $this->materialCount; $i++) {
                 $kind = ($i - 1) % count($families);
                 $variant = intdiv($i - 1, count($families));
                 [$category, $unit, $names, $cost] = $families[$kind];
@@ -79,7 +84,7 @@ class DemoDataSeeder extends Seeder
             foreach ($catalog as [$category]) {
                 $categories[] = Category::firstOrCreate(['name' => $category], ['description' => 'Print-shop products.']);
             }
-            for ($i = 1; $i <= 2450; $i++) {
+            for ($i = 1; $i <= $this->productCount; $i++) {
                 $kind = ($i - 1) % count($catalog);
                 $variant = intdiv($i - 1, count($catalog));
                 [, $names, $price] = $catalog[$kind];
@@ -101,6 +106,6 @@ class DemoDataSeeder extends Seeder
             }
         });
 
-        $this->command?->info('Demo dataset ready: 100 users, 2,450 products, 2,450 raw materials (5,000 core records), plus material links and opening stock history.');
+        $this->command?->info("Demo dataset ready: {$this->accountCount} users, {$this->productCount} products, {$this->materialCount} raw materials, plus material links and opening stock history. Existing records are preserved.");
     }
 }

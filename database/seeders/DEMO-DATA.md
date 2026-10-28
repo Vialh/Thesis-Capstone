@@ -1,5 +1,12 @@
 # Demo database data
 
+For a smaller sample, run `php artisan db:seed --class=SmallDemoDataSeeder`.
+This creates up to 10 demo accounts (001–002 admins and 003–010 employees),
+35 raw materials, and 30 products with material links and opening stock history.
+Accounts use `demo_user_001@example.test` through `demo_user_010@example.test`
+and the initial password `DemoPrint2026!`, with a required password change.
+Existing records, including existing demo accounts and their roles, are preserved.
+
 Run from the Capstone project directory:
 
 ```sh

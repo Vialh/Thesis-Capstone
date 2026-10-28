@@ -46,7 +46,7 @@
                                 @method('DELETE')
 
                                 <button type="submit"
-                                    onclick="return confirm('Delete this category?')">
+                                    data-confirm="Delete this category?">
                                     Delete
                                 </button>
                             </form>

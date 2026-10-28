@@ -8,6 +8,23 @@
     const number = new Intl.NumberFormat('en-PH', {maximumFractionDigits: 3});
     let material, saving = false, ready = false, openVersion = 0, previousPayload = '', requestKey = '';
     let loadController;
+    const stockNotice = document.querySelector('[data-stock-feedback]');
+    let feedbackTimer;
+    const dismissFeedback = () => {
+        clearTimeout(feedbackTimer);
+        if (stockNotice) stockNotice.hidden = true;
+        const recent = document.querySelector('[data-stock-recent]');
+        if (recent) recent.hidden = true;
+    };
+    const scheduleFeedbackDismissal = () => {
+        clearTimeout(feedbackTimer);
+        if (!stockNotice || stockNotice.hidden || stockNotice.matches(':hover') || stockNotice.contains(document.activeElement)) return;
+        feedbackTimer = setTimeout(dismissFeedback, 6000);
+    };
+    stockNotice?.addEventListener('mouseenter', () => clearTimeout(feedbackTimer));
+    stockNotice?.addEventListener('mouseleave', scheduleFeedbackDismissal);
+    stockNotice?.addEventListener('focusin', () => clearTimeout(feedbackTimer));
+    stockNotice?.addEventListener('focusout', () => setTimeout(scheduleFeedbackDismissal, 0));
     const format = value => number.format(Number(value));
     const message = text => { error.textContent = text; error.hidden = !text; };
     const preview = () => {
@@ -64,8 +81,7 @@
         }
         if (event.target.closest('[data-stock-close]') && !saving) dialog.close();
         if (event.target.closest('[data-stock-dismiss]')) {
-            document.querySelector('[data-stock-feedback]').hidden = true;
-            document.querySelector('[data-stock-recent]').hidden = true;
+            dismissFeedback();
         }
     });
     dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
@@ -113,6 +129,7 @@
         recent.classList.remove('stock-just-changed');
         requestAnimationFrame(() => recent.classList.add('stock-just-changed'));
         notice.scrollIntoView({block: 'nearest'});
+        scheduleFeedbackDismissal();
     };
     const refreshResults = async result => {
         const selector = document.querySelector('[data-material-results]') ? '[data-material-results]' : document.querySelector('[data-stock-history-results]') ? '[data-stock-history-results]' : null;

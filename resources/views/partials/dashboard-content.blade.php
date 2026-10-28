@@ -1,4 +1,9 @@
 @include('partials.stock-feedback')
+<script type="application/json" data-live-charts>{!! json_encode([
+    'salesChart' => ['labels' => $salesChartLabels, 'data' => $salesChartData],
+    'productsChart' => ['labels' => $topProductLabels, 'data' => $topProductData],
+    'stockChart' => ['labels' => ['In Stock', 'Low Stock', 'Out of Stock'], 'data' => $stockChartData],
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <section class="dashboard-intro" aria-label="Dashboard overview">
     <div class="dashboard-welcome">
         <div>
@@ -8,7 +13,7 @@
         </div>
     </div>
 
-    <div class="dashboard-metrics">
+    <div class="dashboard-metrics" data-live-region="dashboard-metrics">
         <a class="dashboard-metric metric-products" href="{{ route('products.index') }}">
             <span class="metric-icon"><x-icon name="package" /></span>
             <span class="metric-label">Total Products</span>
@@ -61,25 +66,21 @@
             <a class="dashboard-panel-link" href="{{ route('raw-materials.index') }}">View materials</a>
         </div>
         <div class="dashboard-stock-visual">
-            @if($materialCount > 0)
-                <div class="dashboard-doughnut"><canvas id="stockChart" role="img" aria-label="Raw material stock status"></canvas><div class="dashboard-doughnut-total"><strong data-stock-total>{{ $materialCount }}</strong><span>Total Materials</span></div></div>
-            @else
-                <div class="workspace-empty">No active raw materials yet.</div>
-            @endif
-            <div class="dashboard-stock-key">
+                <div class="dashboard-doughnut"><canvas id="stockChart" role="img" aria-label="Raw material stock status"></canvas><div class="dashboard-doughnut-total"><strong data-live-region="material-total" data-stock-total>{{ $materialCount }}</strong><span>Total Materials</span></div></div>
+            <div class="dashboard-stock-key" data-live-region="stock-key">
                 @foreach(['In Stock', 'Low Stock', 'Out of Stock'] as $index => $label)
                     <div><span class="stock-key-dot stock-key-{{ $index }}"></span><span>{{ $label }}</span><strong data-stock-chart-count="{{ $index }}">{{ $stockChartData[$index] }}</strong></div>
                 @endforeach
             </div>
         </div>
-        <div data-stock-groups>@include('partials.material-stock-list')</div>
+        <div data-stock-groups data-live-region="stock-groups">@include('partials.material-stock-list')</div>
     </div>
 </section>
 
 <section class="dashboard-bottom-grid" aria-label="Latest activity">
     <div class="dashboard-panel dashboard-list-panel">
         <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon"><x-icon name="cart" /></span><h2>Recent Sales</h2></div><a class="dashboard-panel-link" href="{{ auth()->user()?->role === 'admin' ? route('admin.backlogs.index') : route('sales.index') }}">View all</a></div>
-        <div class="dashboard-list">
+        <div class="dashboard-list" data-live-region="recent-sales">
             @forelse($recentSales->take(3) as $sale)
                 <div class="dashboard-list-item">
                     <span class="list-symbol"><x-icon name="package" /></span>
@@ -94,7 +95,7 @@
 
     <div class="dashboard-panel dashboard-list-panel">
         <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon panel-icon-alert"><x-icon name="alert" /></span><h2>Material Alerts</h2></div><a class="dashboard-panel-link" href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}">View all</a></div>
-        <div class="dashboard-list" data-material-alerts>
+        <div class="dashboard-list" data-material-alerts data-live-region="material-alerts">
             @include('partials.material-alerts')
         </div>
     </div>

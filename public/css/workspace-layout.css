@@ -249,3 +249,64 @@ body.workspace-page .content .workspace-header-actions .notification-wrap.open .
 
 /* Page headings scroll beneath the fixed header; account actions stay above it. */
 body.workspace-page .content > .topbar { z-index:auto; }
+
+.confirmation-dialog { width:min(440px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; overflow-y:auto; border:1px solid #dbe8f5; border-radius:18px; background:#fff; color:#193153; box-shadow:0 24px 80px #13234440; }
+.confirmation-dialog::backdrop { background:#13234470; backdrop-filter:blur(3px); }
+.confirmation-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.confirmation-heading h2 { margin:0; font-size:22px; color:#102449; }
+.confirmation-dialog p { margin:18px 0 24px; line-height:1.6; overflow-wrap:anywhere; }
+.confirmation-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; }
+.confirmation-dialog .confirmation-close { width:40px; height:40px; min-height:40px; padding:0; flex-shrink:0; border:1px solid #bfdbfe; border-radius:12px; background:#eff8ff; color:#176b9c; font-size:20px; box-shadow:none; }
+.confirmation-dialog .confirmation-cancel { border:1px solid #bfdbfe; background:#eff8ff; color:#176b9c; }
+.confirmation-dialog .confirmation-accept { border:1px solid #168ddc; background:#168ddc; color:#fff; }
+.confirmation-dialog .confirmation-close:hover, .confirmation-dialog .confirmation-cancel:hover { background:#e0f0ff; }
+.confirmation-dialog .confirmation-accept:hover { background:#087acb; }
+.confirmation-dialog button:focus-visible { outline:2px solid #168ddc; outline-offset:3px; }
+body:has(.confirmation-dialog[open]) { overflow:hidden; }
+
+/* Product dialog close controls use a compact, circular icon target. */
+.products-page .modal-header .close-modal {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 36px;
+    width:36px;
+    height:36px;
+    min-width:36px;
+    min-height:36px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:#405774;
+    font-size:26px;
+    line-height:1;
+    box-shadow:none;
+}
+.products-page .modal-header .close-modal:hover {
+    background:#edf4fb;
+    color:#102449;
+}
+.products-page .modal-header .close-modal:focus-visible {
+    outline:2px solid #168ddc;
+    outline-offset:3px;
+}
+
+.products-page .modal-header #closeAddItemModal {
+    flex-basis:44px;
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+    border:1px solid #bfdbfe;
+    border-radius:12px;
+    background:#eff8ff;
+    color:#176b9c;
+    font-size:16px;
+    font-weight:400;
+}
+.products-page .modal-header #closeAddItemModal:hover {
+    background:#e0f0ff;
+    border-color:#93c5fd;
+    color:#125780;
+}

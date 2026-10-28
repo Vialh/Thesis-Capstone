@@ -4,7 +4,7 @@
 @section('content')
 @include('partials.stock-feedback')
 <div class="toolbar">
-    <p><span data-stock-total>{{ $totalMaterials }}</span> materials &middot; <span data-stock-low-count>{{ $lowStockCount }}</span> low stock (including out of stock)</p>
+    <p data-live-region="material-counts"><span data-stock-total>{{ $totalMaterials }}</span> materials &middot; <span data-stock-low-count>{{ $lowStockCount }}</span> low stock (including out of stock)</p>
     <div class="actions"><button type="button" data-bulk-restock-open aria-haspopup="dialog" aria-controls="bulkRestockDialog">Bulk Restock</button><a class="button secondary" href="{{ route('raw-materials.create') }}">Add Material</a></div>
 </div>
 <section class="panel">
@@ -14,7 +14,7 @@
         <div><label for="status">Stock Status</label><select id="status" name="status">@foreach(['all' => 'All Stocks', 'in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? 'all') === $value)>{{ $label }}</option>@endforeach</select></div>
         <a class="button secondary filter-reset" href="{{ route('raw-materials.index') }}">Reset</a>
     </form>
-    <div data-material-results>
+    <div data-material-results data-live-region="materials">
     <div style="overflow-x: auto;">
         <table class="materials-table centered-details-table">
             <thead><tr><th>Material</th><th>Category</th><th>Stock</th><th>Minimum Stock</th><th>Unit Cost</th><th>Status</th><th>Actions</th></tr></thead>

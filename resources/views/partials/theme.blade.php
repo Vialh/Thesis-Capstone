@@ -1,5 +1,7 @@
 <link rel="stylesheet" href="{{ asset('css/print-studio.css') }}?v={{ filemtime(public_path('css/print-studio.css')) }}">
 <script src="{{ asset('js/workspace.js') }}?v={{ filemtime(public_path('js/workspace.js')) }}" defer></script>
+<script src="{{ asset('js/confirmation-dialog.js') }}?v={{ filemtime(public_path('js/confirmation-dialog.js')) }}" defer></script>
+<script src="{{ asset('js/workspace-refresh.js') }}?v={{ filemtime(public_path('js/workspace-refresh.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/loading-feedback.css') }}?v={{ filemtime(public_path('css/loading-feedback.css')) }}">
 <script src="{{ asset('js/loading-feedback.js') }}?v={{ filemtime(public_path('js/loading-feedback.js')) }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/dashboard-design.css') }}?v={{ filemtime(public_path('css/dashboard-design.css')) }}">

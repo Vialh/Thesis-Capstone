@@ -86,6 +86,7 @@
 
             <aside class="panel current-order-panel">
                 <h3>Current Order</h3><p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
+                <p id="orderAvailability" role="status" aria-live="polite" hidden></p>
                 <button type="button" id="retryDraft" class="button secondary" hidden>Retry saved order</button>
                 <ul class="order-list" id="orderList" aria-live="polite" aria-label="Current order items" tabindex="0">
                     <li class="order-empty" id="orderEmpty">No items added yet.</li>
@@ -120,8 +121,10 @@
         const catalog = document.getElementById('salesCatalog');
         const catalogStatus = document.getElementById('catalogStatus');
         let catalogController;
+        let catalogVersion = 0;
         let searchTimer;
         const loadCatalog = async (url, updateHistory = true) => {
+            ++catalogVersion;
             catalogController?.abort();
             const controller = catalogController = new AbortController();
             catalog.setAttribute('aria-busy', 'true');
@@ -224,6 +227,7 @@
 
                     const row = document.createElement('li');
                     row.className = 'order-item';
+                    row.dataset.orderProductId = productId;
 
                     const details = document.createElement('div');
                     details.className = 'order-item-details';
@@ -259,7 +263,7 @@
                     quantity.setAttribute('aria-label', `Quantity for ${entry.name}`);
                     quantity.addEventListener('change', () => {
                         const value = Number(quantity.value);
-                        entry.quantity = Number.isFinite(value) ? Math.min(entry.stock, Math.max(1, Math.floor(value))) : 1;
+                        entry.quantity = Number.isFinite(value) ? Math.max(1, Math.min(entry.stock, Math.floor(value))) : 1;
                         updateProductButton(productId);
                         renderOrder();
                     });
@@ -310,8 +314,64 @@
             document.getElementById('discountAmount').textContent = formatPrice(discountCents);
             document.getElementById('total').textContent = formatPrice(subtotalCents - discountCents);
             checkoutButton.disabled = cart.size === 0;
+            updateOrderAvailability();
             saveDraft();
         };
+
+        const updateOrderAvailability = () => {
+            const issues = [];
+            cart.forEach(entry => {
+                if (entry.unavailable) issues.push(`${entry.name} is no longer available. Remove it from this order.`);
+                else if (entry.priceChanged) issues.push(`${entry.name} has a new price. Remove and re-add it to accept the updated price.`);
+                else if (entry.quantity > entry.stock) issues.push(`${entry.name}: only ${entry.stock} available. Reduce the quantity or remove it.`);
+            });
+            const notice = document.getElementById('orderAvailability');
+            notice.textContent = issues.join(' ');
+            notice.hidden = issues.length === 0;
+            checkoutButton.disabled = restoringDraft || cart.size === 0 || issues.length > 0;
+        };
+
+        window.addEventListener('load', () => window.WorkspaceRefresh.register(async signal => {
+            if (restoringDraft || checkoutForm.dataset.submitting === 'true' || catalog.hasAttribute('aria-busy')) return;
+            const version = catalogVersion;
+            const url = location.href;
+            const ids = [...new Set([...cart.keys(), ...[...catalog.querySelectorAll('[data-product-id]')].map(item => item.dataset.productId)])];
+            const productUrls = [];
+            for (let start = 0; start < ids.length; start += 100) {
+                const productUrl = new URL(@js(route('sales.products')));
+                ids.slice(start, start + 100).forEach(id => productUrl.searchParams.append('ids[]', id));
+                productUrls.push(productUrl);
+            }
+            const responses = await Promise.all([
+                fetch(url, {signal, cache:'no-store', headers:{Accept:'application/json'}}),
+                ...productUrls.map(productUrl => fetch(productUrl, {signal, cache:'no-store', headers:{Accept:'application/json'}})),
+            ]);
+            if (responses.some(response => response && (!response.ok || response.redirected))) return;
+            const [freshCatalog, ...productBatches] = await Promise.all(responses.map(response => response.json()));
+            const freshProducts = {products: productBatches.flatMap(batch => batch.products)};
+            if (signal.aborted || document.hidden || version !== catalogVersion || location.href !== url || catalog.hasAttribute('aria-busy') || checkoutForm.dataset.submitting === 'true') return;
+            // Replace only catalog results; never rebuild or clear the current order.
+            if (!catalog.contains(document.activeElement) && !catalog.querySelector('details[open]')) {
+                const template = document.createElement('template');
+                template.innerHTML = freshCatalog.html;
+                catalog.replaceChildren(template.content);
+            }
+            const products = new Map(freshProducts.products.map(product => [String(product.id), product]));
+            cart.forEach((entry, id) => {
+                if (!ids.includes(id)) return;
+                const product = products.get(id);
+                entry.unavailable = !product;
+                entry.stock = product ? Number(product.stock) : 0;
+                entry.priceChanged = !!product && Math.round(Number(product.price) * 100) !== entry.priceInCents;
+                const row = [...orderList.children].find(row => row.dataset.orderProductId === id);
+                const input = row?.querySelector('input');
+                if (input) input.max = String(entry.stock);
+                const increase = row?.querySelector('.qty-box button:last-child');
+                if (increase) increase.disabled = entry.quantity >= entry.stock || entry.unavailable;
+            });
+            catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
+            updateOrderAvailability();
+        }));
 
         const restoreDraft = async () => {
             restoringDraft = true;
