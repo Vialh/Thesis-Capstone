@@ -80,7 +80,7 @@ class BacklogsTest extends TestCase
                 'user_role' => 'employee', 'signed_in_at' => '2026-10-25 17:00:00']);
         }
         $this->get('/admin/backlogs?tab=logins&from=2026-10-26&to=2026-10-26')->assertOk()
-            ->assertViewHas('entries', fn ($p) => $p->total() === 25 && $p->count() === 20)->assertSee('Login History');
+            ->assertViewHas('entries', fn ($p) => $p->total() === 25 && $p->count() === 5)->assertSee('Login History');
         $this->get('/admin/backlogs?tab=logins&to=2026-10-25')->assertOk()->assertViewHas('entries', fn ($p) => $p->total() === 0);
         $this->get('/admin/backlogs?tab=logins&search=Cashier%2025')->assertOk()->assertViewHas('entries', fn ($p) => $p->total() === 1);
         $this->get('/admin/backlogs?from=2026-10-26&to=2026-10-25')->assertSessionHasErrors('to');

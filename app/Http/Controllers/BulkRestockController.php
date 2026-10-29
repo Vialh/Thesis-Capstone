@@ -19,7 +19,7 @@ class BulkRestockController extends Controller
             $next = null;
         } else {
             $page = $query->when(trim($data['search'] ?? '') !== '', fn ($q) => $q->where('name', 'like', '%'.trim($data['search']).'%'))
-                ->simplePaginate(20)->withQueryString();
+                ->simplePaginate(5)->withQueryString();
             $materials = $page->getCollection();
             $next = $page->nextPageUrl();
         }

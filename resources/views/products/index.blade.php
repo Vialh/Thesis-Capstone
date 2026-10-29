@@ -86,6 +86,7 @@
     </style>
     @include('partials.navigation')
     @include('partials.theme')
+<link rel="stylesheet" href="{{ asset('css/reports.css') }}?v={{ filemtime(public_path('css/reports.css')) }}">
 </head>
 <body class="workspace-page products-page">
     @include('partials.sidebar')
@@ -137,6 +138,7 @@
     </div>
 </div>
 
+@include('products.stock-warning')
 <div class="panel">
     <div class="toolbar">
         <form class="search search-control" id="productSearchForm" role="search" method="GET" action="{{ route('products.index') }}">
@@ -144,7 +146,8 @@
                    id="productSearch" name="search"
                    placeholder="Search print products..."
                    aria-label="Search print item" value="{{ $searchTerm }}">
-            @if($categoryFilter)<input type="hidden" name="category" value="{{ $categoryFilter }}">@endif
+            @if($statusFilter !== 'all')<input type="hidden" name="status" value="{{ $statusFilter }}">@endif
+@if($categoryFilter)<input type="hidden" name="category" value="{{ $categoryFilter }}">@endif
             <button type="submit">Search</button>
         </form>
 
@@ -154,8 +157,9 @@
         </button>
     </div>
 
-    <div class="chip-list">
-        <a class="chip {{ !$categoryFilter ? 'active' : '' }}" data-category-filter="all" href="{{ route('products.index', ['search' => $searchTerm]) }}" @if(!$categoryFilter) aria-current="true" @endif>All</a>
+    @if($statusFilter !== 'all')<p>Showing {{ str_replace('_', ' ', $statusFilter) }} products. <a href="{{ route('products.index') }}">Show all products</a></p>@endif
+<div class="chip-list">
+        <a class="chip {{ !$categoryFilter ? 'active' : '' }}" data-category-filter="all" href="{{ route('products.index', ['search' => $searchTerm, 'status' => $statusFilter]) }}" @if(!$categoryFilter) aria-current="true" @endif>All</a>
         @php
             $productCategoryFilters = [
                 'Business Cards' => $categories->first(fn ($category) => in_array(strtolower(trim($category->name)), ['business card', 'business cards'], true)),
@@ -166,7 +170,7 @@
         @endphp
         @foreach ($productCategoryFilters as $label => $category)
             @if($category)
-            <a class="chip {{ (string) $categoryFilter === (string) $category->id ? 'active' : '' }}" data-category-filter="{{ $category->id }}" href="{{ route('products.index', ['search' => $searchTerm, 'category' => $category->id]) }}" @if((string) $categoryFilter === (string) $category->id) aria-current="true" @endif>{{ $label }}</a>
+            <a class="chip {{ (string) $categoryFilter === (string) $category->id ? 'active' : '' }}" data-category-filter="{{ $category->id }}" href="{{ route('products.index', ['search' => $searchTerm, 'category' => $category->id, 'status' => $statusFilter]) }}" @if((string) $categoryFilter === (string) $category->id) aria-current="true" @endif>{{ $label }}</a>
             @endif
         @endforeach
     </div>

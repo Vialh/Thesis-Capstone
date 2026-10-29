@@ -44,7 +44,7 @@ class BacklogController extends Controller
                 }
             });
         }
-        $entries = $query->orderByDesc($dateColumn)->orderByDesc('id')->paginate(20)->withQueryString();
+        $entries = $query->orderByDesc($dateColumn)->orderByDesc('id')->paginate(5)->withQueryString();
 
         return response()->view('admin.backlogs.index', compact('filters', 'entries', 'isSales', 'isChanges'))
             ->header('Cache-Control', 'no-store, private');

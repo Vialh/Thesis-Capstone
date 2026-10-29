@@ -19,9 +19,11 @@ class ProductController extends Controller
         $filters = request()->validate([
             'search' => 'nullable|string|max:255',
             'category' => 'nullable|integer|exists:categories,id',
+            'status' => 'nullable|in:all,in_stock,low_stock,out_of_stock',
         ]);
         $searchTerm = trim($filters['search'] ?? '');
         $categoryFilter = $filters['category'] ?? null;
+        $statusFilter = $filters['status'] ?? 'all';
         $products = Product::with('rawMaterials')->whereNull('archived_at')
             ->when($searchTerm !== '', fn ($query) => $query->where(function ($query) use ($searchTerm) {
                 $query->where('name', 'like', "%{$searchTerm}%")
@@ -29,18 +31,19 @@ class ProductController extends Controller
                     ->orWhereHas('rawMaterials', fn ($materials) => $materials->where('name', 'like', "%{$searchTerm}%"));
             }))
             ->when($categoryFilter, fn ($query) => $query->where('category_id', $categoryFilter))
-            ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
+            ->when($statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter)))
+            ->latest()->orderByDesc('id')->paginate(5)->withQueryString();
         $categories = Category::orderBy('name')->get();
         $rawMaterials = RawMaterial::whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
         $productStats = app(\App\Services\ProductInventorySummary::class)->counts();
 
-        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'productStats'));
+        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'statusFilter', 'productStats'));
     }
 
     public function archived()
     {
-        $products = Product::whereNotNull('archived_at')->latest('archived_at')->paginate(10);
+        $products = Product::whereNotNull('archived_at')->latest('archived_at')->paginate(5);
 
         return view('products.archived', compact('products'));
     }

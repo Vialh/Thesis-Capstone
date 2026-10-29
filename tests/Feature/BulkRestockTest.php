@@ -103,7 +103,7 @@ class BulkRestockTest extends TestCase
         $this->getJson(route('raw-materials.restock.options'))->assertUnauthorized();
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
         for ($i=0; $i<25; $i++) $this->material('Paper '.$i);
-        $this->getJson(route('raw-materials.restock.options'))->assertOk()->assertJsonCount(20, 'materials')->assertJsonPath('next', fn ($next) => str_contains($next, 'page=2'));
+        $this->getJson(route('raw-materials.restock.options'))->assertOk()->assertJsonCount(5, 'materials')->assertJsonPath('next', fn ($next) => str_contains($next, 'page=2'));
         $this->getJson(route('raw-materials.restock.options', ['search' => 'Paper 24']))->assertOk()->assertJsonCount(1, 'materials');
     }
 
@@ -131,7 +131,7 @@ class BulkRestockTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
         $m = $this->material('Paper');
         for ($i=0; $i<11; $i++) $this->postJson(route('raw-materials.restock'), $this->payload([$m]))->assertOk();
-        $this->get('/reports?restock_page=2&inventory=materials')->assertOk()->assertViewHas('restocks', fn ($r) => $r->count() === 1 && $r->total() === 11);
+        $this->get('/reports?restock_page=3&inventory=materials')->assertOk()->assertViewHas('restocks', fn ($r) => $r->count() === 1 && $r->total() === 11);
         $this->get('/reports/print')->assertOk()->assertViewHas('restocks', fn ($r) => $r->count() === 11);
         RestockBatch::query()->update(['created_at' => '2026-10-26 16:00:00']);
         $this->get('/reports?from=2026-10-27&to=2026-10-27')->assertOk()->assertViewHas('financial', fn ($f) => (float) $f['purchases'] === 440.0);

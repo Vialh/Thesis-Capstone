@@ -30,7 +30,7 @@ class RawMaterialController extends Controller
             'in_stock' => $query->whereColumn('quantity', '>', 'minimum_stock'),
             default => null,
         };
-        $materials = $query->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
+        $materials = $query->orderBy('name')->orderBy('id')->paginate(5)->withQueryString();
         $categories = $this->categories();
         $totalMaterials = RawMaterial::whereNull('archived_at')->count();
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
@@ -52,7 +52,7 @@ class RawMaterialController extends Controller
         } else {
             $search = trim($data['search'] ?? '');
             $page = $query->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
-                ->simplePaginate(20)->withQueryString();
+                ->simplePaginate(5)->withQueryString();
             $rawMaterials = $page->getCollection();
             $next = $page->nextPageUrl();
         }
@@ -67,7 +67,7 @@ class RawMaterialController extends Controller
 
     public function history(RawMaterial $rawMaterial)
     {
-        $movements = $rawMaterial->movements()->with('restockBatch')->latest('id')->paginate(20);
+        $movements = $rawMaterial->movements()->with('restockBatch')->latest('id')->paginate(5);
 
         return view('raw-materials.history', ['material' => $rawMaterial, 'movements' => $movements]);
     }

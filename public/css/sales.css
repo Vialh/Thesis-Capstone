@@ -97,6 +97,10 @@
 body.workspace-page .content .current-order-panel .order-item button.remove-item { display:grid; place-items:center; width:36px; min-width:36px; height:36px; min-height:36px; padding:0; margin:0; border:1px solid #fee2e2; border-radius:9px; background:#fff1f2; color:#dc2626; box-shadow:none; }
 body.workspace-page .content .current-order-panel .order-item button.remove-item:hover { background:#fee2e2; border-color:#fca5a5; color:#b91c1c; }
 .sales-page .current-order-panel .draft-status { margin:0 0 12px; font-size:12px; color:#7284a4; }
+.sales-page .current-order-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+.sales-page .current-order-heading h3 { margin:0; }
+.sales-page .current-order-heading button { font-size:13px; padding:8px 12px; }
+.sales-page .current-order-heading button:disabled { opacity:.5; cursor:not-allowed; }
 .sales-page .current-order-panel .totals { margin-top:16px; padding-top:16px; }
 .sales-page .current-order-panel .line { font-size:15px; }
 .sales-page .current-order-panel .line label { font-size:14px; }

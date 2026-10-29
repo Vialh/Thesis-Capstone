@@ -21,12 +21,12 @@ class InventoryPaginationTest extends TestCase
         }
         Product::create(['name' => 'Other item', 'price' => 15, 'stock' => 0]);
         $first = $this->actingAs($admin)->get('/products?search=Flyer&category='.$category->id);
-        $first->assertOk()->assertViewHas('products', fn ($p) => $p->total() === 32 && $p->count() === 15)
+        $first->assertOk()->assertViewHas('products', fn ($p) => $p->total() === 32 && $p->count() === 5)
             ->assertViewHas('productStats', fn ($stats) => $stats['total'] === 33 && $stats['available'] === 32 && $stats['unavailable'] === 1)
             ->assertSee('Flyer 032')->assertDontSee('Flyer 001')->assertSee('page=2', false);
         $second = $this->get('/products?search=Flyer&category='.$category->id.'&page=2');
-        $second->assertOk()->assertViewHas('products', fn ($p) => $p->currentPage() === 2 && $p->count() === 15)
-            ->assertSee('Flyer 003')->assertDontSee('Flyer 032');
+        $second->assertOk()->assertViewHas('products', fn ($p) => $p->currentPage() === 2 && $p->count() === 5)
+            ->assertSee('Flyer 023')->assertDontSee('Flyer 032');
         $this->assertStringContainsString('search=Flyer', $second->viewData('products')->nextPageUrl());
         $this->assertStringContainsString('category='.$category->id, $second->viewData('products')->nextPageUrl());
         $this->get('/products?search=Flyer%20001')->assertOk()

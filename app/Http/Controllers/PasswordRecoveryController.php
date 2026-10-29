@@ -30,7 +30,7 @@ class PasswordRecoveryController extends Controller {
         abort_unless($request->user()->isSuperAdmin(), 403);
         $encrypted = $request->session()->pull('recovery_password');
         return response()->view('admin.accounts.recovery', [
-            'requests'=>PasswordRecoveryRequest::with('user')->latest()->paginate(15),
+            'requests'=>PasswordRecoveryRequest::with('user')->latest()->paginate(5),
             'temporaryPassword'=>$encrypted ? Crypt::decryptString($encrypted) : null,
             'temporaryEmail'=>$request->session()->pull('recovery_email'),
         ])->header('Cache-Control','no-store, private');

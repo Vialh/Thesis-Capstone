@@ -29,10 +29,10 @@ class CatalogLoadingTest extends TestCase
         $this->get('/products')->assertOk()->assertViewHas('rawMaterials', fn ($items) => $items->isEmpty())
             ->assertDontSee('Paper 045')->assertSee('data-material-picker', false);
         $first = $this->getJson('/raw-materials/options?prefix=modal');
-        $first->assertOk()->assertJsonPath('count', 20);
-        $this->assertSame(20, substr_count($first->json('html'), 'class="material-option"'));
+        $first->assertOk()->assertJsonPath('count', 5);
+        $this->assertSame(5, substr_count($first->json('html'), 'class="material-option"'));
         $this->assertNotNull($first->json('next'));
-        $this->getJson('/raw-materials/options?prefix=modal&page=3')->assertOk()->assertJsonPath('count', 5)->assertJsonPath('next', null);
+        $this->getJson('/raw-materials/options?prefix=modal&page=9')->assertOk()->assertJsonPath('count', 5)->assertJsonPath('next', null);
         $this->getJson('/raw-materials/options?prefix=edit&ids[]='.$last->id)->assertOk()->assertJsonPath('count', 1);
         $this->getJson('/raw-materials/options?prefix=modal&search=Paper%20045')->assertOk()->assertJsonPath('count', 1);
         $last->update(['archived_at' => now()]);
@@ -46,9 +46,9 @@ class CatalogLoadingTest extends TestCase
             Product::create(['name' => sprintf('Print %03d', $i), 'price' => 10, 'stock' => 10]);
         }
         $last = Product::latest('id')->first();
-        $this->get('/sales')->assertOk()->assertViewHas('products', fn ($p) => $p->count() === 15 && $p->total() === 35)
+        $this->get('/sales')->assertOk()->assertViewHas('products', fn ($p) => $p->count() === 5 && $p->total() === 35)
             ->assertSee('Print 035')->assertDontSee('Print 001');
-        $page = $this->getJson('/sales?page=3')->assertOk();
+        $page = $this->getJson('/sales?page=7')->assertOk();
         $this->assertSame(5, substr_count($page->json('html'), '<article class="item"'));
         $this->assertStringContainsString('Print 001', $page->json('html'));
         $this->get('/sales?search=Print%20001')->assertViewHas('products', fn ($p) => $p->total() === 1);

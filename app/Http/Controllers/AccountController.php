@@ -25,7 +25,7 @@ class AccountController extends Controller
                 });
             })
             ->latest()->orderByDesc('id')
-            ->paginate(10)
+            ->paginate(5)
             ->withQueryString();
 
         $encryptedPassword = $request->session()->pull('temporary_password');
@@ -52,7 +52,7 @@ class AccountController extends Controller
                 });
             })
             ->latest('archived_at')->orderByDesc('id')
-            ->paginate(10)
+            ->paginate(5)
             ->withQueryString();
 
         return view('admin.accounts.archived', compact('accounts', 'search'));

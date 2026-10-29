@@ -29,7 +29,9 @@ class RestockReport
             'costed_count' => (clone $costed)->count(),
         ];
         $batches->with('movements')->latest('created_at')->orderByDesc('id');
-        $restocks = $printing ? $batches->get() : $batches->paginate(10, ['*'], 'restock_page')->withQueryString();
-        return compact('financial', 'restocks');
+        $restocks = $printing ? $batches->get() : $batches->paginate(5, ['*'], 'restock_page')->withQueryString();
+        $sales->with('product:id,name')->latest('sold_at')->orderByDesc('id');
+        $salesHistory = $printing ? $sales->get() : $sales->paginate(5, ['*'], 'sales_page')->withQueryString();
+        return compact('financial', 'restocks', 'salesHistory');
     }
 }

@@ -85,7 +85,8 @@
             </section>
 
             <aside class="panel current-order-panel">
-                <h3>Current Order</h3><p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
+                <div class="current-order-heading"><h3>Current Order</h3><button type="button" id="removeAllItems" class="button secondary" disabled>Remove All</button></div>
+                <p id="draftStatus" class="draft-status" role="status" aria-live="polite"></p>
                 <p id="orderAvailability" role="status" aria-live="polite" hidden></p>
                 <button type="button" id="retryDraft" class="button secondary" hidden>Retry saved order</button>
                 <ul class="order-list" id="orderList" aria-live="polite" aria-label="Current order items" tabindex="0">
@@ -165,6 +166,7 @@
         });
 
         const orderList = document.getElementById('orderList');
+        const removeAllItems = document.getElementById('removeAllItems');
         const orderEmpty = document.getElementById('orderEmpty');
         const customerType = document.getElementById('customerType');
         const checkoutButton = document.getElementById('checkoutButton');
@@ -329,7 +331,16 @@
             notice.textContent = issues.join(' ');
             notice.hidden = issues.length === 0;
             checkoutButton.disabled = restoringDraft || cart.size === 0 || issues.length > 0;
+            removeAllItems.disabled = restoringDraft || cart.size === 0;
         };
+
+        removeAllItems.addEventListener('click', () => {
+            if (restoringDraft || cart.size === 0) return;
+            cart.clear();
+            catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
+            renderOrder();
+            orderList.focus();
+        });
 
         window.addEventListener('load', () => window.WorkspaceRefresh.register(async signal => {
             if (restoringDraft || checkoutForm.dataset.submitting === 'true' || catalog.hasAttribute('aria-busy')) return;
@@ -376,6 +387,7 @@
         const restoreDraft = async () => {
             restoringDraft = true;
             checkoutButton.disabled = true;
+            removeAllItems.disabled = true;
             cart.clear();
             catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
             let draft;

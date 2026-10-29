@@ -53,7 +53,7 @@ class ReportController extends Controller
         }
         $inventory->orderBy('name')->orderBy('id');
         $rows = $printing ? $inventory->get()->map($mapRow)
-            : $inventory->paginate(10, ['*'], 'inventory_page')->withQueryString()->through($mapRow);
+            : $inventory->paginate(5, ['*'], 'inventory_page')->withQueryString()->through($mapRow);
 
         // Material usage is the stock movement for products linked to materials.
         $rawMovements = DB::table('raw_material_movements as movement')
@@ -73,7 +73,7 @@ class ReportController extends Controller
             $query->where('created_at', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
         }
         $query->orderByDesc('created_at')->orderBy('source')->orderByDesc('id');
-        $movements = $printing ? $query->get() : $query->paginate(10, ['*'], 'movement_page')->withQueryString();
+        $movements = $printing ? $query->get() : $query->paginate(5, ['*'], 'movement_page')->withQueryString();
 
         return view($printing ? 'reports.print' : 'reports.index', compact('filters', 'summary', 'rows', 'movements') + app(\App\Services\RestockReport::class)->data($filters, $printing));
     }
