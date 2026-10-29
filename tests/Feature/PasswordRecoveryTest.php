@@ -8,7 +8,7 @@ use Tests\TestCase;
 class PasswordRecoveryTest extends TestCase {
     use RefreshDatabase;
     private function employee() { return User::factory()->create(['role'=>'employee','status'=>'active','password'=>'Original123!']); }
-    private function admin() { return User::factory()->create(['role'=>'admin','status'=>'active','password'=>'Owner123!']); }
+    private function admin() { return User::factory()->create(['role'=>'super_admin','status'=>'active','password'=>'Owner123!']); }
     public function test_registered_employee_request_notifies_admin_and_blocks_duplicates(): void {
         $employee=$this->employee(); $admin=$this->admin();
         $this->get('/forgot-password')->assertOk()->assertSee('employee');

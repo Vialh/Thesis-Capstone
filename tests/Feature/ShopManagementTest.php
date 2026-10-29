@@ -35,10 +35,10 @@ class ShopManagementTest extends TestCase
         $this->put('/admin/manage/password')->assertForbidden();
     }
 
-    public function test_admin_pages_render_with_plain_navigation_and_only_two_roles(): void
+    public function test_admin_pages_render_without_super_admin_controls(): void
     {
         $this->actingAs($this->admin());
-        foreach (['/admin/manage', '/admin/manage/settings', '/admin/accounts', '/admin/manage/password', '/admin/manage/backups', '/admin/backlogs?tab=changes'] as $path) $this->get($path)->assertOk()->assertSee('Manage Shop')->assertDontSee('Super Admin');
+        foreach (['/admin/manage', '/admin/manage/settings', '/admin/accounts', '/admin/manage/backups', '/admin/backlogs?tab=changes'] as $path) $this->get($path)->assertOk()->assertSee('Manage Shop')->assertDontSee('Super Admin');
     }
 
     public function test_manage_accounts_combines_details_access_and_archive_controls(): void
@@ -90,6 +90,7 @@ class ShopManagementTest extends TestCase
     public function test_password_change_checks_current_password_and_never_logs_passwords(): void
     {
         $admin = $this->admin();
+        $admin->update(['role' => 'super_admin']);
         $this->actingAs($admin)->put('/admin/manage/password', ['current_password' => 'wrong', 'password' => 'DifferentPassword123!', 'password_confirmation' => 'DifferentPassword123!'])->assertSessionHasErrors('current_password');
         $this->put('/admin/manage/password', ['current_password' => 'OwnerPassword123!', 'password' => 'DifferentPassword123!', 'password_confirmation' => 'DifferentPassword123!'])->assertSessionHasNoErrors();
         $this->assertTrue(Hash::check('DifferentPassword123!', $admin->fresh()->password));
@@ -112,7 +113,7 @@ class ShopManagementTest extends TestCase
         Product::first()->update(['name' => 'Current product']);
         $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('shop.cmt', $contents)])->assertOk()->assertSee('Restoring replaces your current shop data.');
         $this->assertDatabaseHas('products', ['name' => 'Current product']);
-        $this->post('/admin/manage/backups/restore', ['current_password' => 'wrong', 'confirm_restore' => 1])->assertSessionHasErrors('current_password');
+        $this->post('/admin/manage/backups/restore', ['current_password' => 'wrong', 'confirm_restore' => 1])->assertForbidden();
         $this->assertDatabaseHas('products', ['name' => 'Current product']);
         $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('bad.cmt', 'invalid')])->assertSessionHasErrors('backup');
     }
@@ -120,7 +121,7 @@ class ShopManagementTest extends TestCase
     public function test_restore_recovers_data_and_photos_keeps_audit_and_creates_safety_copy(): void
     {
         Storage::fake('local'); Storage::fake('public');
-        $admin = $this->admin(); $this->actingAs($admin);
+        $admin = $this->admin(); $admin->update(['role' => 'super_admin']); $this->actingAs($admin);
         Storage::disk('public')->put('products/test.png', 'old photo');
         $product = Product::create(['name' => 'Original product', 'price' => 20, 'stock' => 5, 'image' => 'products/test.png']);
         $contents = app(ShopBackup::class)->export();

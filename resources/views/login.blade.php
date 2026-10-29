@@ -43,7 +43,6 @@
                         <button type="button" data-print-dot="1" aria-label="Show Quality in every print design" aria-pressed="false"></button>
                         <button type="button" data-print-dot="2" aria-label="Show Prints for every need design" aria-pressed="false"></button>
                     </div>
-                    <button type="button" class="print-gallery-pause" data-print-pause aria-label="Pause slideshow">Pause slideshow</button>
                 </div>
             </div>
         </section>

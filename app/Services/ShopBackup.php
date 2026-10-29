@@ -60,7 +60,7 @@ class ShopBackup
                     if ($keys !== $data['schema'][$table]) throw new \RuntimeException();
                 }
             }
-            $hasAdmin = collect($data['tables']['users'])->contains(fn ($u) => $u['role'] === 'admin' && $u['status'] === 'active' && ! $u['archived_at']);
+            $hasAdmin = collect($data['tables']['users'])->contains(fn ($u) => in_array($u['role'], ['admin', 'super_admin'], true) && $u['status'] === 'active' && ! $u['archived_at']);
             if (! $hasAdmin) throw new \RuntimeException();
             foreach ($data['images'] ?? [] as $path => $image) {
                 if (! str_starts_with($path, 'products/') || str_contains($path, '..') || base64_decode($image, true) === false) throw new \RuntimeException();

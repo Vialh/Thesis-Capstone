@@ -79,7 +79,7 @@
 
 <section class="dashboard-bottom-grid" aria-label="Latest activity">
     <div class="dashboard-panel dashboard-list-panel">
-        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon"><x-icon name="cart" /></span><h2>Recent Sales</h2></div><a class="dashboard-panel-link" href="{{ auth()->user()?->role === 'admin' ? route('admin.backlogs.index') : route('sales.index') }}">View all</a></div>
+        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon"><x-icon name="cart" /></span><h2>Recent Sales</h2></div><a class="dashboard-panel-link" href="{{ auth()->user()?->isAdmin() ? route('admin.backlogs.index') : route('sales.index') }}">View all</a></div>
         <div class="dashboard-list" data-live-region="recent-sales">
             @forelse($recentSales->take(3) as $sale)
                 <div class="dashboard-list-item">

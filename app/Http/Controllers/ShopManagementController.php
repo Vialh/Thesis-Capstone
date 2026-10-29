@@ -39,10 +39,11 @@ class ShopManagementController extends Controller
     }
     public function updateAccess(Request $request, User $user)
     {
-        $values = $request->validate(['role' => 'required|in:admin,employee', 'current_password' => 'required|current_password']);
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
+        $values = $request->validate(['role' => $request->user()->isSuperAdmin() ? 'required|in:super_admin,admin,employee' : 'required|in:admin,employee', 'current_password' => 'required|current_password']);
         DB::transaction(function () use ($values, $user) {
             // Lock administrators in a stable order so two changes cannot remove the last Admin.
-            $admins = User::where('role', 'admin')->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
             $target = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             abort_unless($target->status === 'active' && ! $target->archived_at, 404);
             if ($target->role === 'admin' && $values['role'] !== 'admin' && $admins->count() <= 1) {
@@ -50,6 +51,9 @@ class ShopManagementController extends Controller
             }
             if ($target->id === auth()->id() && $values['role'] !== 'admin') {
                 throw ValidationException::withMessages(['role' => 'Ask another Admin to change your access. This keeps you from locking yourself out.']);
+            }
+            if ($target->isSuperAdmin() && $values['role'] !== 'super_admin' && ($target->id === auth()->id() || $admins->where('role', 'super_admin')->count() <= 1)) {
+                throw ValidationException::withMessages(['role' => 'Keep your Super Admin access and at least one active Super Admin.']);
             }
             $before = $target->role;
             if ($before !== $values['role']) {
@@ -61,10 +65,12 @@ class ShopManagementController extends Controller
     }
     public function password()
     {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
         return view('admin.manage.password');
     }
     public function updatePassword(Request $request)
     {
+        abort_unless($request->user()->isSuperAdmin(), 403);
         $values = $request->validate(['current_password' => 'required|current_password', 'password' => 'required|string|min:8|max:255|confirmed|different:current_password']);
         DB::transaction(function () use ($values, $request) {
             $request->user()->update(['password' => $values['password']]);

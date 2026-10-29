@@ -15,7 +15,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->whereIn('role', ['admin', 'employee'])
+            ->whereIn('role', ['admin', 'super_admin', 'employee'])
             ->where('status', 'active')
             ->whereNull('archived_at')
             ->when($search, function ($query, $search) {
@@ -41,7 +41,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->whereIn('role', ['admin', 'employee'])
+            ->whereIn('role', ['admin', 'super_admin', 'employee'])
             ->where(function ($query) {
                 $query->where('status', '!=', 'active')->orWhereNotNull('archived_at');
             })
@@ -114,6 +114,14 @@ class AccountController extends Controller
                 'archived_at' => ($validated['status'] ?? $user->status) === 'active' ? null : ($user->archived_at ?? now()),
             ]);
 
+            if (! empty($validated['password'])) {
+                $user->forceFill(['remember_token' => Str::random(60)])->save();
+                \App\Models\PasswordRecoveryRequest::where('user_id', $user->id)->whereIn('status', ['pending', 'approved'])->update(['status' => 'superseded']);
+                if (config('session.driver') === 'database') {
+                    \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->where('id', '!=', request()->session()->getId())->delete();
+                }
+            }
+
             \App\Models\AdminAuditLog::record('account_updated', $user->email, 'Updated account details for '.$user->name.'.');
         });
         return redirect()->route('admin.accounts.index')->with('success', 'Account updated successfully.');
@@ -142,6 +150,7 @@ class AccountController extends Controller
 
     private function validateAccount(Request $request, ?User $user = null): array
     {
+        abort_if($user && $request->filled('password') && ! $request->user()->isSuperAdmin(), 403);
         $passwordRules = ['nullable', 'string', 'min:8', 'confirmed'];
 
         return $request->validate([
@@ -155,18 +164,22 @@ class AccountController extends Controller
 
     private function ensureManagedAccount(User $user): void
     {
-        abort_unless(in_array($user->role, ['admin', 'employee'], true), 404);
+        abort_if($user->isSuperAdmin() && ! auth()->user()->isSuperAdmin(), 403);
+        abort_unless(in_array($user->role, ['admin', 'super_admin', 'employee'], true), 404);
     }
 
     private function guardArchive(User $user, bool $archiving): void
     {
         if (! $archiving) return;
-        $admins = User::where('role', 'admin')->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
+        $admins = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
         $user->refresh();
+        if ($user->isSuperAdmin() && User::where('role', 'super_admin')->where('status', 'active')->whereNull('archived_at')->count() <= 1) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'Keep at least one active Super Admin.']);
+        }
         if ($user->id === auth()->id()) {
             throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'You cannot archive your own account.']);
         }
-        if ($user->role === 'admin' && $user->status === 'active' && ! $user->archived_at && $admins->count() <= 1) {
+        if ($user->isAdmin() && $user->status === 'active' && ! $user->archived_at && $admins->count() <= 1) {
             throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'Keep at least one active Admin to manage the shop.']);
         }
     }

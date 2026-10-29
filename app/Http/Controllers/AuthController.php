@@ -17,7 +17,7 @@ class AuthController extends Controller
         }
 
         if ($request->user()) {
-            return redirect()->route($request->user()->role === 'admin' ? 'admin.dashboard' : 'employee.dashboard');
+            return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard');
         }
 
         return view('login', ['loginRole' => $request->routeIs('login.admin') ? 'admin' : 'employee']);
@@ -38,7 +38,7 @@ class AuthController extends Controller
         if (Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
-            'role' => $loginRole,
+            'role' => $loginRole === 'admin' ? ['admin', 'super_admin'] : 'employee',
         ])) {
             $request->session()->regenerate();
 
@@ -77,7 +77,7 @@ class AuthController extends Controller
             if (Auth::user()->must_change_password) {
                 return redirect()->route('password.change');
             }
-            if (Auth::user()->role === 'admin') {
+            if (Auth::user()->isAdmin()) {
                 return redirect()->route('admin.dashboard');
             }
 
@@ -92,7 +92,7 @@ class AuthController extends Controller
     public function showChangePassword(Request $request)
     {
         if (! $request->user()->must_change_password) {
-            return redirect()->route($request->user()->role === 'admin' ? 'admin.dashboard' : 'employee.dashboard');
+            return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard');
         }
 
         return response()->view('auth.change-password')->header('Cache-Control', 'no-store, private');
@@ -115,13 +115,13 @@ class AuthController extends Controller
         ])->save();
         $request->session()->regenerate();
 
-        return redirect()->route($request->user()->role === 'admin' ? 'admin.dashboard' : 'employee.dashboard')
+        return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard')
             ->with('success', 'Your password has been changed successfully.');
     }
 
     public function logout(Request $request)
     {
-        $loginRoute = $request->user()?->role === 'admin' ? 'login.admin' : 'login';
+        $loginRoute = $request->user()?->isAdmin() ? 'login.admin' : 'login';
         \App\Models\LoginLog::closeForRequest($request);
         Auth::logout();
 

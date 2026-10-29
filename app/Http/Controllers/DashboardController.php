@@ -12,7 +12,7 @@ class DashboardController extends Controller
 {
     public function admin()
     {
-        if (! in_array(auth()->user()->role, ['admin', 'employee'])) {
+        if (! in_array(auth()->user()->role, ['admin', 'super_admin', 'employee'])) {
             abort(403, 'Unauthorized access.');
         }
 
@@ -83,7 +83,7 @@ class DashboardController extends Controller
         $productActivities = collect();
         $readActivityIds = collect();
         $unreadProductActivityCount = 0;
-        if ($view === 'admin.dashboard' && auth()->user()->role === 'admin') {
+        if ($view === 'admin.dashboard' && auth()->user()->isAdmin()) {
             $productActivities = ProductActivity::latest()->take(8)->get();
             $readActivityIds = DB::table('product_activity_reads')->where('user_id', auth()->id())
                 ->whereIn('product_activity_id', $productActivities->pluck('id'))->pluck('product_activity_id');
@@ -123,7 +123,7 @@ class DashboardController extends Controller
 
     public function openProductActivity(ProductActivity $activity)
     {
-        abort_unless(auth()->user()->role === 'admin', 403);
+        abort_unless(auth()->user()->isAdmin(), 403);
         DB::table('product_activity_reads')->updateOrInsert(
             ['user_id' => auth()->id(), 'product_activity_id' => $activity->id],
             ['read_at' => now()]
@@ -141,7 +141,7 @@ class DashboardController extends Controller
 
     public function markProductActivitiesRead()
     {
-        if (auth()->user()->role !== 'admin') {
+        if (! auth()->user()->isAdmin()) {
             abort(403, 'Unauthorized access.');
         }
 

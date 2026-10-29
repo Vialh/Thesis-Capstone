@@ -38,6 +38,7 @@ class ShopBackupController extends Controller
     }
     public function restore(Request $request, ShopBackup $backup)
     {
+        abort_unless($request->user()->isSuperAdmin(), 403);
         $request->validate(['current_password' => 'required|current_password', 'confirm_restore' => 'accepted']);
         $preview = $request->session()->get('restore_preview');
         if (! $preview || $preview['expires'] < now()->timestamp || ! Storage::disk('local')->exists($preview['path'])) {

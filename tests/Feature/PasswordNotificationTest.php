@@ -28,7 +28,7 @@ class PasswordNotificationTest extends TestCase
 
     public function test_admin_password_change_notifies_only_that_admin(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'password' => 'OldPassword123!']);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'OldPassword123!']);
         $other = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->actingAs($admin)->put('/admin/manage/password', ['current_password' => 'OldPassword123!', 'password' => 'NewPassword123!', 'password_confirmation' => 'NewPassword123!'])->assertSessionHasNoErrors();
         $this->assertSame(1, $admin->notifications()->count());

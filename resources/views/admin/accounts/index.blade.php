@@ -23,7 +23,9 @@
             <button type="submit">Search</button>
         </form>
         <div class="actions">
+            @if(auth()->user()->isSuperAdmin())
             <a class="button secondary" href="{{ route('admin.password-recovery.index') }}">Password recovery requests</a>
+            @endif
             <a class="button secondary" href="{{ route('admin.accounts.archived') }}">Archived Accounts</a>
             <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Employee</a>
         </div>
@@ -36,15 +38,17 @@
             <tr>
                 <td><strong>{{ $account->name }}</strong></td>
                 <td>{{ $account->email }}</td>
-                <td>{{ ucfirst($account->role) }}</td>
+                <td>{{ ucwords(str_replace('_', ' ', $account->role)) }}</td>
                 <td><span class="status active-status">Active</span></td>
                 <td>{{ $account->created_at->format('M d, Y') }}</td>
                 <td><div class="actions">
+                    @if(! $account->isSuperAdmin() || auth()->user()->isSuperAdmin())
                     <a class="button secondary" href="{{ route('admin.accounts.edit', $account) }}">Edit details</a>
                     @if($account->id !== auth()->id())
                     <form method="POST" action="{{ route('admin.accounts.archive', $account) }}" data-confirm="Archive this account? This person will no longer be able to sign in.">@csrf @method('PATCH')<button class="button danger" type="submit">Archive</button></form>
                     <button type="button" class="button secondary" data-change-access data-account-id="{{ $account->id }}" data-account-name="{{ $account->name }}" data-account-role="{{ $account->role }}" data-access-url="{{ route('admin.manage.access.update', $account) }}" aria-haspopup="dialog" aria-controls="accountAccessDialog">Change access</button>
                     @else <span class="muted">Your account</span> @endif
+                    @else <span class="muted">Super Admin</span> @endif
                 </div></td>
             </tr>
         @empty
@@ -68,6 +72,7 @@
             <input type="hidden" name="_access_account" id="accessAccountId">
             <label for="accountAccessRole">Account access</label>
             <select id="accountAccessRole" name="role" required autofocus>
+                @if(auth()->user()->isSuperAdmin())<option value="super_admin">Super Admin</option>@endif
                 <option value="employee">Employee</option>
                 <option value="admin">Admin</option>
             </select>

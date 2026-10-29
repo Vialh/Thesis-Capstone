@@ -9,7 +9,7 @@
     --accent-hover: #0877c4;
     --button-navy: #168ddc;
     --button-navy-hover: #0877c4;
-    background: var(--paper);
+    background: linear-gradient(155deg, #eaf6ff 0%, #f4f9fd 56%, #e6f3fb 100%);
     color: var(--ink);
 }
 .login-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
@@ -18,8 +18,6 @@
     flex-direction: column;
     min-width: 0;
     padding: 32px clamp(28px, 4vw, 64px);
-    background: linear-gradient(155deg, #eaf6ff 0%, #f4f9fd 56%, #e6f3fb 100%);
-    border-right: 1px solid var(--line);
     overflow: hidden;
 }
 .login-page .studio-brand { padding: 0; color: var(--ink); }
@@ -126,8 +124,6 @@
 }
 .print-gallery-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #9db9d0; transition: width .3s ease, background .3s ease; }
 .print-gallery-dots button[aria-pressed=true]::before { width: 24px; border-radius: 8px; background: var(--accent); }
-.login-page .print-gallery-pause { min-height: 36px; padding: 6px 8px; color: #476889; font-size: 14px; background: transparent; border: 0; }
-.login-page .print-gallery-pause:hover { color: #0877c4; background: #e2f2fd; }
 .login-form-side {
     display: flex;
     flex-direction: column;
@@ -135,7 +131,6 @@
     justify-content: center;
     min-width: 0;
     padding: 42px clamp(24px, 5vw, 72px);
-    background: #f5f8fc;
 }
 .login-mobile-brand { display: none; }
 .login-box {
