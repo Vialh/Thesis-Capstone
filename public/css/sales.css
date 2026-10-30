@@ -10,13 +10,6 @@
 .sales-page .search-wrap input::placeholder { color: #4e594d; opacity: 1; }
 .sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 46px; font-size: 18px; }
 .sales-page .catalog .product-name { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
-.sales-page .catalog .item p.muted { text-align: justify; text-justify: inter-word; }
-.sales-page .sales-description { margin: 8px 0; }
-.sales-page .sales-description summary { width: fit-content; color: var(--button-navy); font-size: 15px; font-weight: 600; cursor: pointer; }
-.sales-page .sales-description summary:hover { color: var(--button-navy-hover); }
-.sales-page .sales-description .description-hide, .sales-page .sales-description[open] .description-show { display: none; }
-.sales-page .sales-description[open] .description-hide { display: inline; }
-.sales-page .sales-description p { margin: 8px 0 0; }
 .sales-page .catalog .price { font-size: 19px; line-height: 1.4; }
 .sales-page .catalog .stock { font-size: 17px; color: #374b3e; }
 .sales-page .product-image.placeholder { font-size: 16px; }

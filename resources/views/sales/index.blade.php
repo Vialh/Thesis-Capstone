@@ -64,7 +64,7 @@
         </header>
 
         @if (session('success') || session('error') || $errors->any())
-            <div role="alert" style="margin-bottom: 18px; padding: 14px; border-radius: 8px; background: #fff4e5; color: #7a3e00;">
+            <div data-feedback="{{ session('success') ? 'auto' : 'persistent' }}" role="{{ session('success') ? 'status' : 'alert' }}" style="margin-bottom: 18px; padding: 14px; border-radius: 8px; background: #fff4e5; color: #7a3e00;">
                 {{ session('success') ?? session('error') ?? $errors->first() }}
             </div>
         @endif
@@ -362,7 +362,7 @@
             const freshProducts = {products: productBatches.flatMap(batch => batch.products)};
             if (signal.aborted || document.hidden || version !== catalogVersion || location.href !== url || catalog.hasAttribute('aria-busy') || checkoutForm.dataset.submitting === 'true') return;
             // Replace only catalog results; never rebuild or clear the current order.
-            if (!catalog.contains(document.activeElement) && !catalog.querySelector('details[open]')) {
+            if (!catalog.contains(document.activeElement) && !document.querySelector('.floating-description-panel:not([hidden])')) {
                 const template = document.createElement('template');
                 template.innerHTML = freshCatalog.html;
                 catalog.replaceChildren(template.content);

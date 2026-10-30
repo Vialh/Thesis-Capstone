@@ -198,13 +198,8 @@
                                 <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:13px;">No image</div>
                             @endif
                             <div>
-                                <strong>{{ $product->name }}</strong><small style="display:block; color:#62665e; margin-top:5px">@foreach($product->rawMaterials as $material){{ $material->name }} ({{ (float) $material->pivot->quantity_per_unit }} {{ $material->unit }}/item){{ !$loop->last ? ', ' : '' }}@endforeach</small>
-
-                                @if($product->description)
-                                    <div class="muted">
-                                        {{ $product->description }}
-                                    </div>
-                                @endif
+                                <strong>{{ $product->name }}</strong>
+                                @include('partials.floating-description', ['descriptionContext' => 'product'])
                             </div>
                         </div>
                     </td>

@@ -1,7 +1,7 @@
 (() => {
     const tasks = [];
     let timer, running = false, controller;
-    const blocked = () => document.hidden || document.querySelector('dialog[open], .modal-backdrop.open, [data-submitting="true"]');
+    const blocked = () => document.hidden || document.querySelector('dialog[open], .modal-backdrop.open, [data-submitting="true"], .floating-description-panel:not([hidden])');
     const schedule = () => { clearTimeout(timer); timer = setTimeout(tick, 5000); };
     async function tick() {
         if (running) return;
