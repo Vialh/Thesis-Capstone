@@ -1,5 +1,5 @@
 <dialog id="stockAdjustDialog" class="stock-adjust-dialog" aria-labelledby="stockAdjustTitle">
-    <div class="stock-adjust-header"><h2 id="stockAdjustTitle">Adjust Stock</h2><button type="button" class="close-modal" data-stock-close aria-label="Close stock adjustment">&times;</button></div>
+    <div class="stock-adjust-header"><h2 id="stockAdjustTitle">Adjust Stock</h2><button type="button" class="popup-close" data-stock-close aria-label="Close stock adjustment">&times;</button></div>
     <div class="stock-adjust-body">
         <h3 data-stock-name></h3><p>Current stock: <strong data-stock-current></strong></p>
         <form method="POST" data-stock-form class="material-stock-form">@csrf

@@ -62,7 +62,7 @@
 <dialog id="accountAccessDialog" class="stock-adjust-dialog account-access-dialog" aria-labelledby="accountAccessTitle" aria-describedby="accountAccessDescription">
     <div class="stock-adjust-header">
         <h2 id="accountAccessTitle">Change access</h2>
-        <button type="button" class="close-modal" data-close-access aria-label="Close change access">×</button>
+        <button type="button" class="popup-close" data-close-access aria-label="Close change access">&times;</button>
     </div>
     <div class="stock-adjust-body">
         <p id="accountAccessDescription">Update access for <strong id="accountAccessName"></strong>. Admin access allows this person to manage the shop.</p>

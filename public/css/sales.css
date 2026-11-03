@@ -1,31 +1,31 @@
-.sales-page .content { font-size: 18px; line-height: 1.55; }
-.sales-page .page-description { font-size: 18px; color: #424b40; }
-.sales-page .eyebrow { font-size: 15px; color: #535d51; letter-spacing: .06em; }
-.sales-page .admin { font-size: 17px; }
+.sales-page .content { font-size: 1.125rem; line-height: 1.55; }
+.sales-page .page-description { font-size: 1.125rem; color: #424b40; }
+.sales-page .eyebrow { font-size: 0.9375rem; color: #535d51; letter-spacing: .06em; }
+.sales-page .admin { font-size: 1.0625rem; }
 .sales-page .panel { min-width: 0; }
-.sales-page .panel h3 { margin: 0 0 12px; font-size: 21px; line-height: 1.35; }
+.sales-page .panel h3 { margin: 0 0 12px; font-size: 1.3125rem; line-height: 1.35; }
 .sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 100%; }
-.sales-page .search-wrap input, .sales-page .discount-select { min-width: 0; min-height: 46px; font-size: 18px; color: #242b22; }
+.sales-page .search-wrap input, .sales-page .discount-select { min-width: 0; min-height: 46px; font-size: 1.125rem; color: #242b22; }
 .sales-page .search-wrap input[type="search"] { width: 100%; height: 46px; }
 .sales-page .search-wrap input::placeholder { color: #4e594d; opacity: 1; }
-.sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 46px; font-size: 18px; }
-.sales-page .catalog .product-name { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
-.sales-page .catalog .price { font-size: 19px; line-height: 1.4; }
-.sales-page .catalog .stock { font-size: 17px; color: #374b3e; }
-.sales-page .product-image.placeholder { font-size: 16px; }
-.sales-page .empty-catalog, .sales-page .order-empty { font-size: 17px; color: #50594c; }
-.sales-page .draft-status { font-size: 17px; color: #424d43; }
-.sales-page .order-item { align-items: flex-start; font-size: 17px; line-height: 1.45; }
+.sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 46px; font-size: 1.125rem; }
+.sales-page .catalog .product-name { font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; }
+.sales-page .catalog .price { font-size: 1.1875rem; line-height: 1.4; }
+.sales-page .catalog .stock { font-size: 1.0625rem; color: #374b3e; }
+.sales-page .product-image.placeholder { font-size: 1rem; }
+.sales-page .empty-catalog, .sales-page .order-empty { font-size: 1.0625rem; color: #50594c; }
+.sales-page .draft-status { font-size: 1.0625rem; color: #424d43; }
+.sales-page .order-item { align-items: flex-start; font-size: 1.0625rem; line-height: 1.45; }
 .sales-page .order-item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
-.sales-page .order-item small { display: inline-block; margin-top: 4px; font-size: 17px; color: #404a40; }
+.sales-page .order-item small { display: inline-block; margin-top: 4px; font-size: 1.0625rem; color: #404a40; }
 .sales-page .qty-box { flex-wrap: wrap; justify-content: flex-end; }
-.sales-page .qty-box button { min-width: 42px; min-height: 42px; font-size: 18px; }
-.sales-page .qty-box input { width: 62px; min-height: 42px; padding: 5px; font-size: 18px; text-align: center; }
-.sales-page .qty-box .remove-item { font-size: 17px; }
-.sales-page .line { gap: 12px; align-items: center; font-size: 18px; }
-.sales-page .line label { margin: 0; color: #354239; font-size: 18px; }
+.sales-page .qty-box button { min-width: 42px; min-height: 42px; font-size: 1.125rem; }
+.sales-page .qty-box input { width: 62px; min-height: 42px; padding: 5px; font-size: 1.125rem; text-align: center; }
+.sales-page .qty-box .remove-item { font-size: 1.0625rem; }
+.sales-page .line { gap: 12px; align-items: center; font-size: 1.125rem; }
+.sales-page .line label { margin: 0; color: #354239; font-size: 1.125rem; }
 .sales-page .line strong, .sales-page .line > span:last-child { font-variant-numeric: tabular-nums; }
-.sales-page .grand { font-size: 23px; }
+.sales-page .grand { font-size: 1.4375rem; }
 .sales-page .checkout:disabled, .sales-page .catalog .add-to-cart:disabled { background: #dce4ed; border-color: #cbd7e4; color: #3b4c60; opacity: 1; }
 .sales-page .catalog .add-to-cart { background: var(--button-navy); border-color: var(--button-navy); color: #fff; }
 .sales-page .catalog .add-to-cart:not(:disabled):hover { background: var(--button-navy-hover); color: #fff; }
@@ -76,26 +76,26 @@
     align-items:start;
     padding:18px 0;
 }
-.sales-page .current-order-panel .order-item-details > strong { display:block; font-size:15px; line-height:1.45; font-weight:600; }
-.sales-page .current-order-panel .order-item-details small { display:block; margin-top:5px; font-size:13px; color:#7284a4; }
+.sales-page .current-order-panel .order-item-details > strong { display:block; font-size:0.9375rem; line-height:1.45; font-weight:600; }
+.sales-page .current-order-panel .order-item-details small { display:block; margin-top:5px; font-size:0.8125rem; color:#7284a4; }
 .sales-page .current-order-panel .order-item-bottom { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
 .sales-page .current-order-panel .qty-box { display:flex; flex-wrap:nowrap; gap:0; border:1px solid #dce7f2; border-radius:9px; overflow:hidden; width:max-content; }
-.sales-page .current-order-panel .qty-box button { width:36px; min-width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:0; background:#f0f7fd; color:#1689db; font-size:18px; box-shadow:none; }
+.sales-page .current-order-panel .qty-box button { width:36px; min-width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:0; background:#f0f7fd; color:#1689db; font-size:1.125rem; box-shadow:none; }
 .sales-page .current-order-panel .qty-box button:hover { background:#e1f0fc; }
 .sales-page .current-order-panel .qty-box button:disabled { color:#a4b2c2; background:#f5f8fc; cursor:not-allowed; }
-.sales-page .current-order-panel .qty-box input { width:52px; min-width:0; height:36px; min-height:36px; margin:0; padding:4px; border:0; border-inline:1px solid #dce7f2; border-radius:0; background:#fff; font-size:14px; appearance:textfield; }
+.sales-page .current-order-panel .qty-box input { width:52px; min-width:0; height:36px; min-height:36px; margin:0; padding:4px; border:0; border-inline:1px solid #dce7f2; border-radius:0; background:#fff; font-size:0.875rem; appearance:textfield; }
 .sales-page .current-order-panel .qty-box input::-webkit-inner-spin-button,
 .sales-page .current-order-panel .qty-box input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
-.sales-page .current-order-panel .order-item-total { color:#102449; font-size:16px; font-variant-numeric:tabular-nums; }
+.sales-page .current-order-panel .order-item-total { color:#102449; font-size:1rem; font-variant-numeric:tabular-nums; }
 body.workspace-page .content .current-order-panel .order-item button.remove-item { display:grid; place-items:center; width:36px; min-width:36px; height:36px; min-height:36px; padding:0; margin:0; border:1px solid #fee2e2; border-radius:9px; background:#fff1f2; color:#dc2626; box-shadow:none; }
 body.workspace-page .content .current-order-panel .order-item button.remove-item:hover { background:#fee2e2; border-color:#fca5a5; color:#b91c1c; }
-.sales-page .current-order-panel .draft-status { margin:0 0 12px; font-size:12px; color:#7284a4; }
+.sales-page .current-order-panel .draft-status { margin:0 0 12px; font-size:0.75rem; color:#7284a4; }
 .sales-page .current-order-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
 .sales-page .current-order-heading h3 { margin:0; }
-.sales-page .current-order-heading button { font-size:13px; padding:8px 12px; }
+.sales-page .current-order-heading button { font-size:0.8125rem; padding:8px 12px; }
 .sales-page .current-order-heading button:disabled { opacity:.5; cursor:not-allowed; }
 .sales-page .current-order-panel .totals { margin-top:16px; padding-top:16px; }
-.sales-page .current-order-panel .line { font-size:15px; }
-.sales-page .current-order-panel .line label { font-size:14px; }
-.sales-page .current-order-panel .discount-select { min-height:38px; font-size:14px; }
-.sales-page .current-order-panel .grand { font-size:21px; }
+.sales-page .current-order-panel .line { font-size:0.9375rem; }
+.sales-page .current-order-panel .line label { font-size:0.875rem; }
+.sales-page .current-order-panel .discount-select { min-height:38px; font-size:0.875rem; }
+.sales-page .current-order-panel .grand { font-size:1.3125rem; }

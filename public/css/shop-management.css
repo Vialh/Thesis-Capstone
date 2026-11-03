@@ -1,4 +1,4 @@
-.shop-intro { color:var(--muted); font-size:16px; line-height:1.6; }
+.shop-intro { color:var(--muted); font-size:1rem; line-height:1.6; }
 .shop-stats { display:flex; flex-wrap:wrap; gap:12px 28px; margin:20px 0 24px; }
 .shop-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
 .shop-tool { display:flex; gap:16px; text-decoration:none; color:var(--ink); min-width:0; transition:background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
@@ -16,9 +16,9 @@
     .workspace-page .shop-tools .shop-tool:hover,
     .workspace-page .shop-tools .shop-tool:focus-visible { transform:none; }
 }
-.shop-tool h2 { margin:0 0 8px; font-size:20px; }
+.shop-tool h2 { margin:0 0 8px; font-size:1.25rem; }
 .shop-tool p,.shop-help { color:var(--muted); line-height:1.6; }
 .shop-tool span:last-child { color:var(--accent); }
-.shop-tool-icon { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; background:var(--accent-soft); color:var(--accent); border-radius:12px; font-size:24px; }
+.shop-tool-icon { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; background:var(--accent-soft); color:var(--accent); border-radius:12px; font-size:1.5rem; }
 .shop-help { margin-top:24px; }
 @media(max-width:760px) { .shop-tools { grid-template-columns:1fr; } }

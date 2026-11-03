@@ -6,7 +6,7 @@
     dialog.innerHTML = `
         <div class="confirmation-heading">
             <h2 id="confirmationTitle">Confirm action</h2>
-            <button type="button" class="confirmation-close" aria-label="Close confirmation">×</button>
+            <button type="button" class="confirmation-close popup-close" aria-label="Close confirmation">&times;</button>
         </div>
         <p id="confirmationMessage"></p>
         <div class="confirmation-actions">

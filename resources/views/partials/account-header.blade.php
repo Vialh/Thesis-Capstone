@@ -20,7 +20,7 @@
 <div class="top-right workspace-header-actions">
                     <div class="notification-wrap" id="notificationMenu">
                         <button class="notification-toggle" id="notificationToggle" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel" data-read-url="{{ route('admin.product-activities.read') }}" data-csrf-token="{{ csrf_token() }}">
-                            <x-icon name="bell" style="font-size: 22px;" />
+                            <x-icon name="bell" style="font-size: 1.375rem;" />
                             @if($notificationCount > 0)
                                 <span class="notification-count">{{ $notificationCount }}</span>
                             @endif

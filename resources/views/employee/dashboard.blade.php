@@ -43,7 +43,7 @@
             display: flex;
             align-items: center;
             padding: 20px;
-            font-size: 21px;
+            font-size: 1.3125rem;
             font-weight: bold;
             line-height: 1.2;
         }
@@ -57,7 +57,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 21px;
+            font-size: 1.3125rem;
         }
 
         .nav {
@@ -73,7 +73,7 @@
             padding: 14px 16px;
             margin-bottom: 7px;
             border-radius: 7px;
-            font-size: 17px;
+            font-size: 1.0625rem;
             font-weight: bold;
             transition: 0.2s;
         }
@@ -89,7 +89,7 @@
         .nav-icon {
             width: 24px;
             text-align: center;
-            font-size: 22px;
+            font-size: 1.375rem;
         }
 
         .logout {
@@ -110,7 +110,7 @@
             text-align: left;
             padding: 13px 16px;
             border-radius: 7px;
-            font-size: 17px;
+            font-size: 1.0625rem;
             font-weight: bold;
             cursor: pointer;
         }
@@ -135,7 +135,7 @@
         }
 
         .page-title {
-            font-size: 36px;
+            font-size: 2.25rem;
             font-weight: 700;
             margin: 0;
         }
@@ -163,7 +163,7 @@
             outline: none;
             width: 100%;
             margin-left: 8px;
-            font-size: 16px;
+            font-size: 1rem;
         }
 
         .admin {
@@ -171,7 +171,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 16px;
+            font-size: 1rem;
             cursor: pointer;
         }
 
@@ -184,7 +184,7 @@
             align-items: center;
             justify-content: center;
             color: #8792a3;
-            font-size: 20px;
+            font-size: 1.25rem;
         }
 
         .admin-menu {
@@ -245,19 +245,19 @@
         }
 
         .stat-title {
-            font-size: 16px;
+            font-size: 1rem;
             font-weight: bold;
             margin-bottom: 20px;
         }
 
         .stat-value {
-            font-size: 31px;
+            font-size: 1.9375rem;
             font-weight: 700;
             margin-bottom: 18px;
         }
 
         .stat-change {
-            font-size: 15px;
+            font-size: 0.9375rem;
         }
 
         .positive {
@@ -278,7 +278,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
+            font-size: 1.6875rem;
         }
 
         .blue-icon {
@@ -326,7 +326,7 @@
         }
 
         .chart-title {
-            font-size: 20px;
+            font-size: 1.25rem;
             font-weight: bold;
             margin: 0;
         }
@@ -336,7 +336,7 @@
             background: white;
             border-radius: 8px;
             padding: 8px 12px;
-            font-size: 15px;
+            font-size: 0.9375rem;
         }
 
         .chart-container {
@@ -383,7 +383,7 @@
             display: flex;
             align-items: center;
             gap: 9px;
-            font-size: 16px;
+            font-size: 1rem;
         }
 
         .legend-dot {
@@ -425,13 +425,13 @@
             padding: 8px 13px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 0.9375rem;
         }
 
         .sales-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 15px;
+            font-size: 0.9375rem;
         }
 
         .sales-table th {
@@ -450,7 +450,7 @@
             display: inline-block;
             padding: 5px 10px;
             border-radius: 20px;
-            font-size: 14px;
+            font-size: 0.875rem;
             font-weight: bold;
         }
 
@@ -588,6 +588,7 @@
         if (typeof Chart === 'undefined') return;
         const salesCtx = document.getElementById('salesChart');
 
+        Chart.defaults.font.size = 14.42;
         new Chart(salesCtx, {
 
             type: 'bar',

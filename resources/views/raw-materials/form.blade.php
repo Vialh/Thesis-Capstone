@@ -10,7 +10,19 @@
         <div class="form-grid">
             <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type"><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (milliliters / ml)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select><p id="material_type_help" class="material-help"></p></div>
             <div><label for="name">Material Name</label><input id="name" name="name" maxlength="255" value="{{ old('name', $material->name) }}" required></div>
-            <div><label for="category">Category</label><input id="category" name="category" list="material-categories" maxlength="255" placeholder="Choose or enter a category" value="{{ old('category', $material->category) }}"><datalist id="material-categories">@foreach($categories as $category)<option value="{{ $category }}">@endforeach</datalist></div>
+            <div>
+                <label for="category">Category</label>
+                @php
+                    $selectedCategory = old('category', $material->category);
+                    $categoryOptions = $categories->merge(['Paper', 'Inks', 'Banners & Flexible Signage', 'Self-Adhesive Films & Stickers', 'Laminating Films', $selectedCategory])->filter()->unique()->sort();
+                @endphp
+                <select id="category" name="category">
+                    <option value="">Choose a category</option>
+                    @foreach ($categoryOptions as $category)
+                        <option value="{{ $category }}" @selected($selectedCategory === $category)>{{ $category }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div id="material_unit_field"><label for="unit">Count this material in</label><input id="unit" name="unit" maxlength="30" placeholder="e.g. sheet, liter, meter" value="{{ old('unit', $material->unit) }}" required></div>
             <div id="material_roll_field"><label for="roll_width_ft">How wide is the roll? (feet)</label><input id="roll_width_ft" name="roll_width_ft" type="number" min="0.001" max="999.999" step="0.001" placeholder="e.g. 6 for a 6 ft-wide roll" value="{{ old('roll_width_ft', $material->roll_width_ft) }}"></div>
             @unless($material->exists)<div><label for="quantity" id="quantity_label">How much do you have?</label><input id="quantity" type="number" name="quantity" min="0" max="999999999.999" step="0.001" value="{{ old('quantity', 0) }}" required></div>@endunless

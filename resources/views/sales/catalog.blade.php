@@ -3,7 +3,7 @@
                         <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->availableQuantity() }}">
                             <div class="product-details">
                                 <div class="product-name">{{ $product->name }}</div>
-                                @include('partials.floating-description', ['descriptionContext' => 'sales'])
+                                @include('partials.floating-description', ['descriptionItem' => $product, 'recipeMaterials' => $product->rawMaterials, 'descriptionContext' => 'sales'])
                                 <div class="price">₱ {{ number_format((float) $product->price, 2) }}</div>
                                 <div class="stock">{{ $product->availableQuantity() > 0 ? 'In stock: ' . $product->availableQuantity() : 'Out of stock' }}</div>
                             </div>

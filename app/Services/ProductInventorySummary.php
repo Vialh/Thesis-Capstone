@@ -32,6 +32,7 @@ class ProductInventorySummary
         $query = DB::query()->fromSub($this->flagsQuery(), 'inventory')->select('id');
         return match ($status) {
             'out_of_stock' => $query->whereRaw('NOT '.$available),
+            'available' => $query->whereRaw($available),
             'low_stock' => $query->whereRaw($available.' AND '.$low),
             'in_stock' => $query->whereRaw($available.' AND NOT '.$low),
             default => $query,

@@ -19,7 +19,7 @@ class ProductController extends Controller
         $filters = request()->validate([
             'search' => 'nullable|string|max:255',
             'category' => 'nullable|integer|exists:categories,id',
-            'status' => 'nullable|in:all,in_stock,low_stock,out_of_stock',
+            'status' => 'nullable|in:all,available,in_stock,low_stock,out_of_stock',
         ]);
         $searchTerm = trim($filters['search'] ?? '');
         $categoryFilter = $filters['category'] ?? null;

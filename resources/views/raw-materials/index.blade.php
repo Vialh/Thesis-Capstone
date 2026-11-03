@@ -24,16 +24,18 @@
                     $unitLabel = in_array(strtolower(trim($material->unit)), ['ml', 'l', 'g', 'kg', 'mg', 'mm', 'cm', 'm', 'km', 'ft', 'in', 'oz', 'lb', 'pcs', 'sqm', 'sq ft', 'sq. ft.'], true) ? $material->unit : ucfirst($material->unit);
                 @endphp
                 <tr data-material-row="{{ $material->id }}">
-                    <td><strong>{{ $material->name }}</strong>@if($material->roll_width_ft)<div>{{ (float) $material->roll_width_ft }} ft-wide roll &middot; stock tracked by length</div>@endif<div>{{ $material->description }}</div></td>
+                    <td><strong>{{ $material->name }}</strong>@if($material->roll_width_ft)<div>{{ (float) $material->roll_width_ft }} ft-wide roll &middot; stock tracked by length</div>@endif
+                        @include('partials.floating-description', ['descriptionItem' => $material, 'recipeMaterials' => null, 'descriptionContext' => 'raw-material'])
+                    </td>
                     <td>{{ $material->category ?? 'Uncategorized' }}</td>
                     <td>{{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $unitLabel }}</td>
                     <td>{{ \App\Services\MaterialQuantity::format($material->minimum_stock) }} {{ $unitLabel }}</td>
                     <td>&#8369; {{ number_format((float) $material->unit_cost, 2) }}</td>
                     <td><span class="status {{ $material->quantity > $material->minimum_stock ? 'active-status' : 'inactive-status' }}">{{ $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock') }}</span></td>
                     <td><div class="material-actions">
-                        <a class="button secondary material-row-action" href="{{ route('raw-materials.edit', $material) }}">Edit Details</a>
-                        <a class="button secondary material-row-action" href="{{ route('raw-materials.history', $material) }}">Stock History</a>
-                        <button type="button" class="material-row-action material-stock-adjustment" data-stock-material="{{ json_encode($material->only(['id', 'name', 'quantity', 'unit', 'minimum_stock'])) }}" data-stock-url="{{ route('raw-materials.stock', $material) }}" data-stock-history="{{ route('raw-materials.history', $material) }}" aria-haspopup="dialog" aria-controls="stockAdjustDialog">Adjust Stock</button>
+                        <a class="button secondary material-row-action" href="{{ route('raw-materials.edit', $material) }}">Edit</a>
+                        <a class="button secondary material-row-action" href="{{ route('raw-materials.history', $material) }}">History</a>
+                        <button type="button" class="material-row-action" data-stock-material="{{ json_encode($material->only(['id', 'name', 'quantity', 'unit', 'minimum_stock'])) }}" data-stock-url="{{ route('raw-materials.stock', $material) }}" data-stock-history="{{ route('raw-materials.history', $material) }}" aria-haspopup="dialog" aria-controls="stockAdjustDialog">Adjust</button>
                     </div></td>
                 </tr>
             @empty

@@ -81,9 +81,19 @@
         const status = picker.querySelector('[data-material-status]');
         const url = new URL(more && state.next ? state.next : picker.dataset.optionsUrl, location.origin);
         url.searchParams.set('prefix', picker.dataset.prefix);
+        const search = picker.querySelector('[data-material-search]');
+        const category = picker.closest('form').elements.category_id;
+        if (!search && !category.value) {
+            state.next = null;
+            button.hidden = true;
+            button.disabled = false;
+            status.textContent = 'Choose a product category to load materials.';
+            return;
+        }
+        if (!search) url.searchParams.set('product_category', category.value);
         if (!more) {
             state.next = null;
-            url.searchParams.set('search', picker.querySelector('[data-material-search]').value.trim());
+            if (search) url.searchParams.set('search', search.value.trim());
             picker.querySelectorAll('.material-option').forEach(row => {
                 if (!row.querySelector('[type=checkbox]').checked) row.remove();
             });
@@ -98,7 +108,9 @@
             state.next = result.next;
             button.hidden = !result.next;
             button.textContent = 'Load more materials';
-            status.textContent = result.count ? 'Choose materials below. Selected materials stay when you search.' : 'No matching materials. Your selections are kept below.';
+            status.textContent = result.count
+                ? 'Select the materials you use and enter the quantity per print.'
+                : 'No matching materials. Your selections are kept below.';
         } catch (error) {
             if (error.name !== 'AbortError') {
                 status.textContent = 'Could not load materials. Please try again.';
@@ -142,6 +154,17 @@
     };
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-material-picker]').forEach(picker => {
+            const search = picker.querySelector('[data-material-search]');
+            picker.querySelector('[data-material-more]').addEventListener('click', () => loadOptions(picker, Boolean(stateFor(picker).next)));
+            if (!search) {
+                const category = picker.closest('form').elements.category_id;
+                category.addEventListener('change', () => {
+                    picker.querySelector('.material-options').replaceChildren();
+                    loadOptions(picker);
+                });
+                if (category.value) loadOptions(picker);
+                return;
+            }
             let timer;
             picker.querySelector('[data-material-search]').addEventListener('input', () => {
                 clearTimeout(timer);
@@ -151,7 +174,6 @@
                 if (event.key === 'Enter') { event.preventDefault(); clearTimeout(timer); loadOptions(picker); }
             });
             picker.querySelector('[data-material-find]').addEventListener('click', () => { clearTimeout(timer); loadOptions(picker); });
-            picker.querySelector('[data-material-more]').addEventListener('click', () => loadOptions(picker, Boolean(stateFor(picker).next)));
         });
     });
 

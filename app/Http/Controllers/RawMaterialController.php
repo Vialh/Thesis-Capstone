@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\ProductActivity;
 use App\Models\RawMaterial;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class RawMaterialController extends Controller
     {
         $data = $request->validate([
             'search' => 'nullable|string|max:255',
+            'product_category' => 'nullable|integer|exists:categories,id',
             'prefix' => ['required', 'string', 'max:40', 'regex:/^[a-zA-Z][a-zA-Z0-9_]*$/'],
             'ids' => 'nullable|array|max:100', 'ids.*' => 'integer|min:1',
         ]);
@@ -49,6 +51,18 @@ class RawMaterialController extends Controller
         if (! empty($data['ids'])) {
             $rawMaterials = $query->whereIn('id', $data['ids'])->limit(100)->get();
             $next = null;
+        } elseif (! empty($data['product_category'])) {
+            $category = Category::find($data['product_category']);
+            $media = match (strtolower(trim($category?->name ?? ''))) {
+                'business card', 'business cards', 'flyer', 'flyers', 'other printing products' => 'Paper',
+                'tarpaulin', 'tarpaulins' => 'Banners & Flexible Signage',
+                'sticker', 'stickers' => 'Self-Adhesive Films & Stickers',
+                default => $category?->name,
+            };
+            $page = $query->whereIn('category', array_filter([$media, 'Inks']))
+                ->simplePaginate(20)->withQueryString();
+            $rawMaterials = $page->getCollection();
+            $next = $page->nextPageUrl();
         } else {
             $search = trim($data['search'] ?? '');
             $page = $query->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))

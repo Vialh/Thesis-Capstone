@@ -46,7 +46,7 @@
                 </div>
             </div>
         </section>
-        <section class="login-form-side" aria-label="Sign in">
+        <section class="login-form-side">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="login-box">
                 <h1>{{ $loginRole === 'admin' ? 'Admin sign in' : 'Employee sign in' }}</h1>

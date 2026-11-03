@@ -57,7 +57,7 @@
     document.addEventListener('pointerover', event => {
         if (event.pointerType === 'touch') return;
         const trigger = triggerFor(event.target);
-        if (trigger) open(trigger);
+        if (trigger && !trigger.closest('[data-description-click-only]')) open(trigger);
         else if (active?.panel.contains(event.target)) cancelClose();
     });
     document.addEventListener('pointerout', event => {
@@ -66,7 +66,7 @@
     document.addEventListener('focusin', event => {
         if (restoringFocus) return;
         const trigger = triggerFor(event.target);
-        if (trigger) open(trigger);
+        if (trigger && !trigger.closest('[data-description-click-only]')) open(trigger);
         else if (withinActive(event.target)) cancelClose();
         else close();
     });

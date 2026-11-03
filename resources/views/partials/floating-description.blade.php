@@ -1,12 +1,12 @@
-@if(filled($product->description) || $product->rawMaterials->isNotEmpty())
-    @php($descriptionId = ($descriptionContext ?? 'product') . '-description-' . $product->id)
-    <div class="floating-description" data-floating-description>
-        <button type="button" class="description-trigger" aria-label="Show description for {{ $product->name }}" aria-expanded="false" aria-controls="{{ $descriptionId }}">Show description</button>
-        <section id="{{ $descriptionId }}" class="floating-description-panel" aria-label="Description for {{ $product->name }}" tabindex="0" hidden>
-            <div class="description-heading"><strong>{{ $product->name }}</strong><button type="button" class="description-close" aria-label="Close description">&times;</button></div>
-            @if(filled($product->description))<p class="description-copy">{{ $product->description }}</p>@endif
-            @if($product->rawMaterials->isNotEmpty())
-                <div class="description-materials"><strong>Materials per item</strong><ul>@foreach($product->rawMaterials as $material)<li>{{ $material->name }} ({{ (float) $material->pivot->quantity_per_unit }} {{ $material->unit }}/item)</li>@endforeach</ul></div>
+@if(filled($descriptionItem->description) || ($recipeMaterials?->isNotEmpty() ?? false))
+    @php($descriptionId = ($descriptionContext ?? 'product') . '-description-' . $descriptionItem->id)
+    <div class="floating-description" data-floating-description @if($descriptionContext === 'raw-material') data-description-click-only @endif>
+        <button type="button" class="description-trigger" aria-label="Show description for {{ $descriptionItem->name }}" aria-expanded="false" aria-controls="{{ $descriptionId }}">Show description</button>
+        <section id="{{ $descriptionId }}" class="floating-description-panel" aria-label="Description for {{ $descriptionItem->name }}" tabindex="0" hidden>
+            <div class="description-heading"><strong>{{ $descriptionItem->name }}</strong><button type="button" class="description-close popup-close" aria-label="Close description">&times;</button></div>
+            @if(filled($descriptionItem->description))<p class="description-copy">{{ $descriptionItem->description }}</p>@endif
+            @if(($recipeMaterials?->isNotEmpty() ?? false))
+                <div class="description-materials"><strong>Materials per item</strong><ul>@foreach($recipeMaterials as $material)<li>{{ $material->name }} ({{ (float) $material->pivot->quantity_per_unit }} {{ $material->unit }}/item)</li>@endforeach</ul></div>
             @endif
         </section>
     </div>

@@ -2,7 +2,7 @@
 <dialog id="bulkRestockDialog" class="bulk-restock-dialog" aria-labelledby="bulkRestockTitle" data-options-url="{{ route('raw-materials.restock.options') }}" data-save-url="{{ route('raw-materials.restock') }}">
     <form id="bulkRestockForm" novalidate>
         @csrf
-        <div class="bulk-heading"><div><h2 id="bulkRestockTitle">Bulk Restock</h2><p>Add a delivery of several raw materials in one update.</p></div><button type="button" class="secondary" data-bulk-close aria-label="Close bulk restock">×</button></div>
+        <div class="bulk-heading"><div><h2 id="bulkRestockTitle">Bulk Restock</h2><p>Add a delivery of several raw materials in one update.</p></div><button type="button" class="popup-close" data-bulk-close aria-label="Close bulk restock">&times;</button></div>
         <div class="bulk-error" role="alert" hidden></div>
         <div class="bulk-success" role="status" hidden></div>
         <div class="bulk-fields">

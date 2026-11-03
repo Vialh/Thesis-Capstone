@@ -1,4 +1,4 @@
-<section class="panel report-section">
+<section id="sales-history" class="panel report-section">
     <h2>Sales History</h2>
     <p class="report-note">Recorded sales by product, after discounts. Date From and Date To use Philippine time. Inventory and movement type filters apply only to stock movement history.</p>
     <table class="mobile-records">
