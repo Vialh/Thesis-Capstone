@@ -205,6 +205,19 @@
 .workspace-page .material-stock-group { padding: 8px 0; border-bottom-color: var(--dashboard-line); }
 .workspace-page .material-stock-group summary { color: #344b6b; font-size: 0.8125rem; }
 .workspace-page .material-stock-group ul { max-height: 120px; }
+.workspace-page .material-stock-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #344b6b; font: inherit; font-size: 0.8125rem; font-weight: 600; line-height: normal; text-align: left; cursor: pointer; box-shadow: none; }
+.workspace-page .material-stock-label { display: inline-flex; align-items: center; gap: 6px; }
+.workspace-page .material-stock-marker { width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 7px solid currentColor; }
+.workspace-page .material-stock-open > span:last-child { color: var(--muted); }
+.workspace-page .material-stock-open:hover { color: #344b6b; background: transparent; box-shadow: none; }
+.workspace-page .material-stock-open:focus-visible { outline: 2px solid #168ddc; outline-offset: 4px; }
+.material-stock-dialog { position: fixed; inset: auto; z-index: 1100; width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: 0; padding: 0; overflow-y: auto; border: 1px solid #dbe8f5; border-radius: 16px; background: #fff; color: #193153; box-shadow: 0 12px 36px #13234426; text-align: left; }
+.material-stock-dialog::backdrop { background: transparent; backdrop-filter: none; }
+.material-stock-dialog .material-stock-modal-list { list-style: none; margin: 0; padding: 0; }
+.material-stock-dialog .material-stock-modal-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e3edf6; }
+.material-stock-dialog .material-stock-modal-list li:last-child { border-bottom: 0; }
+.material-stock-dialog .material-stock-modal-list a { color: #176b9c; overflow-wrap: anywhere; }
+.material-stock-dialog .material-stock-modal-list li > span { color: #617b98; text-align: right; overflow-wrap: anywhere; }
 .dashboard-list { display: flex; flex-direction: column; gap: 9px; }
 .dashboard-list-panel { min-height: 285px; }
 .dashboard-list-item { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px; padding: 9px 10px; background: #f8fbfe; border: 1px solid #f0f4f9; border-radius: 14px; color: var(--dashboard-ink); text-decoration: none; }

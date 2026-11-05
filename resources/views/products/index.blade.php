@@ -302,9 +302,9 @@
 
                         <div class="form-group full product-image-field">
                             <label for="modal_image">Product Image</label>
-                            <input type="file" id="modal_image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
+                            <input type="file" id="modal_image" name="image" accept="image/jpeg,image/png,image/webp">
                             @if(old('_product_form', 'create') === 'create') @error('image')<p class="field-error" id="modal_image_error" role="alert">{{ $message }}</p>@enderror @endif
-                            <small class="image-upload-help">JPG, PNG, GIF or WebP only. Maximum 2 MB.</small>
+                            <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="addImagePreview" aria-live="polite">
                                 <img id="addImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -368,9 +368,9 @@
 
                         <div class="form-group full product-image-field">
                             <label for="edit_image">Product Image</label>
-                            <input type="file" id="edit_image" name="image" accept="image/jpeg,image/png,image/gif,image/webp">
+                            <input type="file" id="edit_image" name="image" accept="image/jpeg,image/png,image/webp">
                             @if(old('_product_form', 'create') === 'edit') @error('image')<p class="field-error" id="edit_image_error" role="alert">{{ $message }}</p>@enderror @endif
-                            <small class="image-upload-help">JPG, PNG, GIF or WebP only. Maximum 2 MB.</small>
+                            <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="editImagePreview" aria-live="polite">
                                 <img id="editImagePreviewImg" alt="Selected product preview" />
                                 <div class="placeholder">No image selected</div>
@@ -430,10 +430,10 @@
             document.querySelector(`[data-clear-product-image="${input.id}"]`).hidden = !selectedFile;
 
             input.setCustomValidity('');
-            if (selectedFile && (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 2 * 1024 * 1024)) {
+            if (selectedFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 2 * 1024 * 1024)) {
                 input.setCustomValidity(selectedFile.size > 2 * 1024 * 1024
                     ? 'Choose an image no larger than 2 MB.'
-                    : 'Choose a JPG, PNG, GIF or WebP image.');
+                    : 'Choose a JPG, PNG or WebP image.');
                 previewImg.removeAttribute('src');
                 previewBox.classList.remove('has-image');
                 input.reportValidity();

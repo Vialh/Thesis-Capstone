@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ asset('css/dashboard-design.css') }}?v={{ filemtime(public_path('css/dashboard-design.css')) }}">
 
 <script src="{{ asset('js/stock-adjustments.js') }}?v={{ filemtime(public_path('js/stock-adjustments.js')) }}" defer></script>
+<script src="{{ asset('js/material-stock-dialog.js') }}?v={{ filemtime(public_path('js/material-stock-dialog.js')) }}" defer></script>
 
 <link rel="stylesheet" href="{{ asset('css/workspace-layout.css') }}?v={{ filemtime(public_path('css/workspace-layout.css')) }}">
 

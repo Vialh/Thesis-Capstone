@@ -14,6 +14,30 @@ class ProductImageUploadTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_gif_uploads_are_rejected_when_creating_and_updating_products(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $material = RawMaterial::create(['name' => 'Paper', 'unit' => 'sheet', 'quantity' => 100]);
+        $product = Product::create(['name' => 'Existing product', 'price' => 12.50]);
+        $payload = [
+            'name' => 'Rejected GIF', 'price' => 12.50,
+            'materials' => [['raw_material_id' => $material->id, 'quantity' => 1]],
+        ];
+
+        foreach (['product.gif', 'disguised.png'] as $filename) {
+            $image = fn () => UploadedFile::fake()->createWithContent($filename, base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'));
+            $this->actingAs($user)->post(route('products.store'), $payload + ['image' => $image()])
+                ->assertSessionHasErrors('image');
+            $this->put(route('products.update', $product), $payload + ['image' => $image()])
+                ->assertSessionHasErrors('image');
+        }
+
+        $this->assertDatabaseMissing('products', ['name' => 'Rejected GIF']);
+        $this->assertSame('Existing product', $product->fresh()->name);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
     public function test_saved_photo_can_be_removed_without_replacement(): void
     {
         Storage::fake('public');
@@ -64,7 +88,7 @@ class ProductImageUploadTest extends TestCase
             'stock' => 10,
             'low_stock_threshold' => 5,
             'category_id' => null,
-            'image' => UploadedFile::fake()->createWithContent('product.gif', base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')),
+            'image' => UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=')),
         ]);
 
         $response->assertRedirect('/products');

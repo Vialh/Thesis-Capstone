@@ -158,7 +158,7 @@ class ProductMaterialsTest extends TestCase
     {
         \Illuminate\Support\Facades\Storage::fake('public');
         $paper = $this->material();
-        $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.gif', base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'));
+        $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII='));
         $this->post('/products', ['name' => 'Image test', 'price' => 10, 'materials' => [
             ['raw_material_id' => $paper->id, 'quantity' => 1],
         ], 'image' => $image])->assertSessionHasNoErrors();

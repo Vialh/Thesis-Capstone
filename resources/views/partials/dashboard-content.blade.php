@@ -110,3 +110,11 @@
 </section>
 
 @include('partials.stock-adjustment')
+
+<dialog id="materialStockDialog" class="material-stock-dialog" aria-labelledby="materialStockTitle">
+    <div class="stock-adjust-header">
+        <h2 id="materialStockTitle">Material Stock</h2>
+        <button type="button" class="popup-close" data-material-stock-close aria-label="Close material stock">&times;</button>
+    </div>
+    <div class="stock-adjust-body" data-material-stock-content></div>
+</dialog>
