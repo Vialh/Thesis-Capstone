@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Models\User;
@@ -38,6 +39,24 @@ class CatalogLoadingTest extends TestCase
         $last->update(['archived_at' => now()]);
         $this->getJson('/raw-materials/options?prefix=edit&ids[]='.$last->id)->assertOk()->assertJsonPath('count', 0);
         $this->getJson('/raw-materials/options?prefix=bad%3Cscript%3E')->assertUnprocessable();
+    }
+
+    public function test_imported_product_categories_offer_their_required_materials(): void
+    {
+        $paper = RawMaterial::create(['name' => 'Mapping paper', 'category' => 'Paper', 'unit' => 'sheet', 'quantity' => 100]);
+        $film = RawMaterial::create(['name' => 'Mapping film', 'category' => 'Laminating Films', 'unit' => 'piece', 'quantity' => 100]);
+        $ink = RawMaterial::create(['name' => 'Mapping ink', 'category' => 'Inks', 'unit' => 'ml', 'quantity' => 100]);
+        $banner = RawMaterial::create(['name' => 'Mapping banner', 'category' => 'Banners & Flexible Signage', 'unit' => 'meter', 'quantity' => 100]);
+
+        foreach (['Photocopying' => $paper, 'Photo Printing' => $paper, 'Rush ID Pictures' => $paper, 'Lamination' => $film] as $name => $requiredMaterial) {
+            $category = Category::firstOrCreate(['name' => $name]);
+            $response = $this->getJson('/raw-materials/options?prefix=modal&product_category='.$category->id);
+            $response->assertOk()->assertJsonPath('count', 2)->assertJsonPath('next', null);
+            $this->assertStringContainsString($requiredMaterial->name, $response->json('html'));
+            $this->assertStringContainsString($ink->name, $response->json('html'));
+            $this->assertStringNotContainsString($banner->name, $response->json('html'));
+            $this->assertStringNotContainsString(($requiredMaterial->is($paper) ? $film : $paper)->name, $response->json('html'));
+        }
     }
 
     public function test_sales_pages_and_cart_lookups_are_bounded_and_search_all_products(): void

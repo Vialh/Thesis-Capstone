@@ -39,8 +39,12 @@ class ReportsTest extends TestCase
     public function test_stock_warnings_live_on_products_and_filter_affected_items(): void
     {
         $this->seedReport();
-        $this->get('/products')->assertOk()->assertSee('Stock needs attention')
-            ->assertSee(route('products.index', ['status' => 'out_of_stock']), false);
+        $this->get('/products')->assertOk()
+            ->assertSee('class="stat-card stock-filter"', false)
+            ->assertSee('Limited by Materials')->assertSee('Unavailable Products')
+            ->assertSee('class="stock-filter-alert"', false)
+            ->assertSee(route('products.index', ['status' => 'out_of_stock']), false)
+            ->assertSee(route('products.index', ['status' => 'low_stock']), false);
         $this->get('/products?status=out_of_stock')->assertOk()
             ->assertViewHas('products', fn ($products) => $products->pluck('name')->all() === ['Empty Product']);
         $this->get('/products?status=low_stock')->assertOk()
