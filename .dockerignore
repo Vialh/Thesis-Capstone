@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+auth.json
+vendor
+node_modules
+storage
+bootstrap/cache/*.php
+public/storage
+public/hot
+public/previews
+*.log
