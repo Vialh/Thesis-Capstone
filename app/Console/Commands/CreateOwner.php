@@ -7,20 +7,26 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateOwner extends Command
 {
-    protected $signature = 'app:create-owner {--name= : Owner name} {--email= : Owner email}';
+    protected $signature = 'app:create-owner {--name= : Owner name} {--email= : Owner email} {--from-env : Read initial owner details from environment variables}';
     protected $description = 'Create the initial owner account without demo credentials or displaying passwords';
 
     public function handle(): int
     {
+        $fromEnv = (bool) $this->option('from-env');
+
         if (User::where('role', 'super_admin')->exists()) {
+            if ($fromEnv) {
+                $this->info('Owner account already exists.');
+                return self::SUCCESS;
+            }
             $this->error('An owner account already exists. This command does not replace accounts.');
             return self::FAILURE;
         }
         $values = [
-            'name' => $this->option('name') ?: $this->ask('Owner name'),
-            'email' => $this->option('email') ?: $this->ask('Owner email'),
-            'password' => $this->secret('Choose a password (8+ characters, uppercase, number and symbol)'),
-            'password_confirmation' => $this->secret('Confirm password'),
+            'name' => $fromEnv ? env('INITIAL_OWNER_NAME') : ($this->option('name') ?: $this->ask('Owner name')),
+            'email' => $fromEnv ? env('INITIAL_OWNER_EMAIL') : ($this->option('email') ?: $this->ask('Owner email')),
+            'password' => $fromEnv ? env('INITIAL_OWNER_PASSWORD') : $this->secret('Choose a password (8+ characters, uppercase, number and symbol)'),
+            'password_confirmation' => $fromEnv ? env('INITIAL_OWNER_PASSWORD') : $this->secret('Confirm password'),
         ];
         $validator = Validator::make($values, [
             'name' => ['required','string','max:255'],

@@ -32,4 +32,4 @@ RUN printf '%s\n' \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan migrate --force && exec apache2-foreground"]
+CMD ["sh", "-c", "php artisan migrate --force && if [ -n \"$INITIAL_OWNER_EMAIL\" ]; then php artisan app:create-owner --from-env || exit 1; fi && exec apache2-foreground"]
