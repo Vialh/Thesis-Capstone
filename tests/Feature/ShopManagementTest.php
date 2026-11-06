@@ -118,6 +118,41 @@ class ShopManagementTest extends TestCase
         $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('bad.cmt', 'invalid')])->assertSessionHasErrors('backup');
     }
 
+    public function test_database_only_photos_survive_backup_and_restore(): void
+    {
+        Storage::fake('public');
+        $this->admin();
+        $bytes = base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+        $path = 'products/database-only.gif';
+        \App\Services\ProductImageStore::save($path, $bytes);
+        Storage::disk('public')->put($path, 'outdated file');
+        $product = Product::create(['name' => 'Photo product', 'price' => 20, 'stock' => 5, 'image' => $path]);
+        $backup = app(ShopBackup::class);
+        $data = $backup->inspect($backup->export());
+        $this->assertSame($bytes, base64_decode($data['images'][$path]));
+
+        \Illuminate\Support\Facades\DB::table('product_images')->delete();
+        Storage::disk('public')->delete($path);
+        $backup->restore($data);
+        $restoredPath = $product->fresh()->image;
+        $this->assertNotSame($path, $restoredPath);
+        $this->assertDatabaseHas('product_images', [
+            'path' => $restoredPath, 'mime_type' => 'image/gif', 'contents' => base64_encode($bytes),
+        ]);
+        $this->assertSame($bytes, Storage::disk('public')->get($restoredPath));
+        $this->assertSame(base64_encode($bytes), $backup->inspect($backup->export())['images'][$restoredPath]);
+    }
+
+    public function test_repair_migration_rollback_preserves_existing_user_columns(): void
+    {
+        $admin = $this->admin();
+        $migration = require database_path('migrations/2026_08_26_134030_force_add_role_status_to_users_table.php');
+        $migration->up();
+        $migration->down();
+        $this->assertSame('admin', $admin->fresh()->role);
+        $this->assertSame('active', $admin->fresh()->status);
+    }
+
     public function test_restore_recovers_data_and_photos_keeps_audit_and_creates_safety_copy(): void
     {
         Storage::fake('local'); Storage::fake('public');

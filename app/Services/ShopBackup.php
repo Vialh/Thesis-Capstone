@@ -34,7 +34,9 @@ class ShopBackup
             $images = [];
             foreach (collect($tables['products'])->pluck('image')->filter()->unique() as $path) {
                 if (! str_starts_with($path, 'products/') || str_contains($path, '..')) continue;
-                if (Storage::disk('public')->exists($path)) $images[$path] = base64_encode(Storage::disk('public')->get($path));
+                $stored = DB::table('product_images')->where('path', $path)->value('contents');
+                if ($stored !== null) $images[$path] = $stored;
+                elseif (Storage::disk('public')->exists($path)) $images[$path] = base64_encode(Storage::disk('public')->get($path));
             }
             return ['format' => 'cmt-shop-v1', 'created_at' => now()->toIso8601String(), 'schema' => $this->schema(),
                 'tables' => $tables, 'images' => $images, 'audit_history' => DB::table('admin_audit_logs')->get()->map(fn ($row) => (array) $row)->all()];
@@ -89,7 +91,15 @@ class ShopBackup
                 if (isset($paths[$product['image'] ?? ''])) $product['image'] = $paths[$product['image']];
             }
             unset($product);
-            DB::transaction(function () use ($data) {
+            DB::transaction(function () use ($data, $paths) {
+                DB::table('product_images')->delete();
+                foreach ($data['images'] ?? [] as $old => $image) {
+                    $bytes = base64_decode($image, true);
+                    $mime = @getimagesizefromstring($bytes)['mime'] ?? null;
+                    if (in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) {
+                        ProductImageStore::save($paths[$old], $bytes);
+                    }
+                }
                 foreach (array_reverse(self::TABLES) as $table) DB::table($table)->delete();
                 foreach (self::TABLES as $table) {
                     foreach (array_chunk($data['tables'][$table], 100) as $batch) DB::table($table)->insert($batch);

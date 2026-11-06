@@ -21,14 +21,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            if (Schema::hasColumn('users', 'role')) {
-                $table->dropColumn('role');
-            }
-
-            if (Schema::hasColumn('users', 'status')) {
-                $table->dropColumn('status');
-            }
-        });
+        // This repair migration does not own these columns. The earlier
+        // add_username_role_status migration removes them during rollback.
     }
 };

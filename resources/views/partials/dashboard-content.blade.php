@@ -36,7 +36,7 @@
             <span class="metric-icon"><x-icon name="cart" /></span>
             <span class="metric-label">Sale Entries (This Month)</span>
             <strong>{{ number_format($totalOrdersThisMonth) }}</strong>
-            <small>Completed orders</small>
+            <small>One entry per product line</small>
         </a>
     </div>
 </section>
