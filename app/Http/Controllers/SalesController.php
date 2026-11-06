@@ -23,7 +23,7 @@ class SalesController extends Controller
         $products = Product::with('rawMaterials')->whereNull('archived_at')
             ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
             ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
-            ->latest()->orderByDesc('id')->paginate(5)->withQueryString();
+            ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
         if ($request->expectsJson()) {
             return response()->json(['html' => view('sales.catalog', compact('products'))->render()])
                 ->header('Cache-Control', 'no-store, private');

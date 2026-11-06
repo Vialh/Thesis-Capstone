@@ -1,5 +1,12 @@
 # Demo database data
 
+To preview removal of the marked demo dataset, run `php artisan demo:remove`.
+To remove it, run `php artisan demo:remove --execute`. The command saves an
+encrypted local recovery snapshot first, removes demo-dependent history and
+material links, and checks that non-demo accounts, inventory, and sales remain.
+Shared categories are preserved. Products linked to removed demo materials
+must have their real materials configured before use.
+
 For a smaller sample, run `php artisan db:seed --class=SmallDemoDataSeeder`.
 This creates up to 10 demo accounts (001–002 admins and 003–010 employees),
 35 raw materials, and 30 products with material links and opening stock history.

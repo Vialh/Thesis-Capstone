@@ -76,10 +76,6 @@
                     <button type="submit" id="searchProducts">Search</button>
                 </form>
 
-                <div style="margin-bottom: 18px;">
-                    <label for="photocopySize">Photocopy size</label>
-                    <select id="photocopySize" name="size" form="salesSearchForm"><option value="">All sizes</option>@foreach(['Short', 'Long', 'A4', 'Legal'] as $option)<option value="{{ $option }}" @selected($size === $option)>{{ $option }}</option>@endforeach</select>
-                </div>
                 <div id="salesCatalog" aria-live="polite">@include('sales.catalog')</div>
                 <p id="catalogStatus" role="status"></p>
             </section>
@@ -118,7 +114,6 @@
     </main>
     <script>
         const productSearch = document.getElementById('productSearch');
-        const photocopySize = document.getElementById('photocopySize');
         const catalog = document.getElementById('salesCatalog');
         const catalogStatus = document.getElementById('catalogStatus');
         let catalogController;
@@ -146,11 +141,9 @@
             clearTimeout(searchTimer);
             const url = new URL(@js(route('sales.index')));
             if (productSearch.value.trim()) url.searchParams.set('search', productSearch.value.trim());
-            if (photocopySize.value) url.searchParams.set('size', photocopySize.value);
             loadCatalog(url);
         };
         productSearch.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(filterProducts, 300); });
-        photocopySize.addEventListener('change', filterProducts);
         document.getElementById('salesSearchForm').addEventListener('submit', event => { event.preventDefault(); filterProducts(); });
         catalog.addEventListener('click', event => {
             const link = event.target.closest('.material-page-links a');
@@ -161,7 +154,6 @@
             clearTimeout(searchTimer);
             const url = new URL(location.href);
             productSearch.value = url.searchParams.get('search') || '';
-            photocopySize.value = url.searchParams.get('size') || '';
             loadCatalog(url, false);
         });
 

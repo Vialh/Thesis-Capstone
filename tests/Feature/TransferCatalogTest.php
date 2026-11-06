@@ -43,7 +43,8 @@ class TransferCatalogTest extends TestCase {
         $product=Product::sole();
         $this->assertSame('Photo',$product->name);
         $this->assertSame(21,$product->availableQuantity());
-        Storage::disk('public')->assertExists($product->image);
+        $this->assertDatabaseHas('product_images', ['path' => $product->image, 'mime_type' => 'image/gif']);
+        $this->assertSame(json_decode(file_get_contents($file), true)['images']['products/sample.gif'], DB::table('product_images')->where('path', $product->image)->value('contents'));
         $this->assertDatabaseCount('categories',$categoryCount);
         $this->assertSame($hash,$owner->fresh()->password);
         $this->assertDatabaseCount('users',1);

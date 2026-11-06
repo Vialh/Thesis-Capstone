@@ -22,7 +22,7 @@
             @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->all())])
             @if($product->image)
             <div class="form-group full">
-                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}" width="100" height="100" style="object-fit:cover;border-radius:10px">
+                <img src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" width="100" height="100" style="object-fit:cover;border-radius:10px">
                 <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" name="remove_image" value="1" style="width:auto" @checked(old('remove_image'))>Remove saved photo</label>
                 <small>The photo will be removed when you save changes.</small>
             </div>
