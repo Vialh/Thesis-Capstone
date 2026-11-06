@@ -7,14 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
-class MeasureProductPage
+class MeasurePage
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->is('products')) {
-            return $next($request);
-        }
-
         $started = microtime(true);
         $databaseMs = 0.0;
         $queryCount = 0;

@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [EnsureActiveAccount::class, \App\Http\Middleware\ShopDataProtection::class, \App\Http\Middleware\MeasureProductPage::class]);
+        $middleware->web(append: [EnsureActiveAccount::class, \App\Http\Middleware\ShopDataProtection::class, \App\Http\Middleware\MeasurePage::class]);
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'password.changed' => RequirePasswordChange::class,
