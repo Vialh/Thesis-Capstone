@@ -106,7 +106,7 @@
                     <div class="line grand"><span>Total</span><span id="total">₱ 0.00</span></div>
                 </div>
 
-                <button type="button" class="checkout" id="checkoutButton" disabled>Proceed to Payment</button>
+                <button type="button" class="checkout" id="checkoutButton" disabled>Review Sale</button>
             </aside>
         </div>
 
@@ -426,7 +426,7 @@
         document.getElementById('retryDraft').addEventListener('click', restoreDraft);
         restoreDraft();
         window.addEventListener('pageshow', event => {
-            if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Proceed to Payment'; }
+            if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Review Sale'; }
         });
         catalog.addEventListener('click', event => {
             const button = event.target.closest('.add-to-cart');

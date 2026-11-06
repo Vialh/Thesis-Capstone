@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Cash Payment')
-@section('heading', 'Cash Payment')
+@section('title', 'Sale Summary')
+@section('heading', 'Sale Summary')
 @section('content')
 <div>
         <section class="panel">
 
-            <p class="muted">Review the order and enter the amount received from the customer.</p>
+            <p class="muted">Review the order and record the sale.</p>
 
             <div>
                 @foreach ($items as $item)
@@ -24,37 +24,11 @@
 
             <form method="POST" action="{{ route('sales.complete') }}" id="paymentForm">
                 @csrf
-                <label for="amount_received">Cash received (₱)</label>
-                <input
-                    type="number"
-                    name="amount_received"
-                    id="amount_received"
-                    min="{{ number_format((float) $total, 2, '.', '') }}"
-                    step="0.01"
-                    value="{{ old('amount_received', number_format((float) $total, 2, '.', '')) }}"
-                    required
-                >
-
-                <div class="change" id="changePreview" aria-live="polite"></div>
                 <div class="actions">
                     <a class="back" href="{{ route('sales.index') }}">Back to Sales</a>
-                    <button type="submit">Record Payment</button>
+                    <button type="submit">Record Sale</button>
                 </div>
             </form>
         </section>
     </div>
-    <script>
-        const amountReceived = document.getElementById('amount_received');
-        const changePreview = document.getElementById('changePreview');
-        const totalDue = {{ json_encode((float) $total) }};
-        const updateChange = () => {
-            const received = Number(amountReceived.value);
-            changePreview.textContent = Number.isFinite(received) && received >= totalDue
-                ? `Change due: ₱ ${(received - totalDue).toFixed(2)}`
-                : 'Cash received must cover the total due.';
-        };
-
-        amountReceived.addEventListener('input', updateChange);
-        updateChange();
-    </script>
 @endsection

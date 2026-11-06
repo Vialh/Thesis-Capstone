@@ -126,7 +126,7 @@ class SalesController extends Controller
     public function completePayment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount_received' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
+            'amount_received' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ]);
         $cart = $request->session()->get('sales_order');
 
@@ -135,7 +135,7 @@ class SalesController extends Controller
                 ->with('error', 'This order has expired. Please create the order again.');
         }
 
-        $payment = DB::transaction(function () use ($cart, $validated): array {
+        DB::transaction(function () use ($cart, $validated): void {
             $productIds = collect($cart['items'])->pluck('product_id');
             $products = Product::with('rawMaterials')
                 ->whereNull('archived_at')
@@ -155,7 +155,7 @@ class SalesController extends Controller
             }
 
             if ($this->recipesChanged($cart, $products)) {
-                throw ValidationException::withMessages(['items' => 'The materials used by a product changed. Return to Sales and check out again before recording payment.']);
+                throw ValidationException::withMessages(['items' => 'The materials used by a product changed. Return to Sales and check out again before recording the sale.']);
             }
 
             foreach ($cart['items'] as $item) {
@@ -170,7 +170,7 @@ class SalesController extends Controller
 
             $materials = app(ProductMaterials::class)->check($cart['items'], $products, true);
             $order = $this->orderDetails($cart, $products);
-            $amountReceivedCents = (int) round((float) $validated['amount_received'] * 100);
+            $amountReceivedCents = (int) round((float) ($validated['amount_received'] ?? $order['total']) * 100);
             $totalCents = (int) round((float) $order['total'] * 100);
 
             if ($amountReceivedCents < $totalCents) {
@@ -209,17 +209,13 @@ class SalesController extends Controller
 
             app(ProductMaterials::class)->consume($cart['items'], $products, $materials);
 
-            return [
-                'change' => number_format(($amountReceivedCents - $totalCents) / 100, 2),
-                'total' => $order['total'],
-            ];
         });
 
         $request->session()->forget('sales_order');
 
         return redirect()->route('sales.index')->with('sale_completed', true)->with(
             'success',
-            'Payment recorded. Change due: ₱ '.$payment['change']
+            'Sale recorded.'
         );
     }
 
