@@ -27,8 +27,8 @@ class ProductInventorySummary
 
     public function matchingIds(string $status): \Illuminate\Database\Query\Builder
     {
-        $available = '(CASE WHEN has_materials = 1 THEN missing_materials = 0 ELSE stock > 0 END)';
-        $low = '(CASE WHEN has_materials = 1 THEN low_materials = 1 ELSE stock <= low_stock_threshold END)';
+        $available = '(CASE WHEN has_materials = TRUE THEN missing_materials = FALSE ELSE stock > 0 END)';
+        $low = '(CASE WHEN has_materials = TRUE THEN low_materials = TRUE ELSE stock <= low_stock_threshold END)';
         $query = DB::query()->fromSub($this->flagsQuery(), 'inventory')->select('id');
         return match ($status) {
             'out_of_stock' => $query->whereRaw('NOT '.$available),
@@ -42,8 +42,8 @@ class ProductInventorySummary
     public function counts(): array
     {
         $flags = $this->flagsQuery();
-        $available = '(CASE WHEN has_materials = 1 THEN missing_materials = 0 ELSE stock > 0 END)';
-        $low = '(CASE WHEN has_materials = 1 THEN low_materials = 1 ELSE stock <= low_stock_threshold END)';
+        $available = '(CASE WHEN has_materials = TRUE THEN missing_materials = FALSE ELSE stock > 0 END)';
+        $low = '(CASE WHEN has_materials = TRUE THEN low_materials = TRUE ELSE stock <= low_stock_threshold END)';
         $row = DB::query()->fromSub($flags, 'inventory')->selectRaw("COUNT(*) AS total,
             COALESCE(SUM(CASE WHEN {$available} THEN 1 ELSE 0 END), 0) AS available,
             COALESCE(SUM(CASE WHEN {$available} AND {$low} THEN 1 ELSE 0 END), 0) AS limited")->first();
