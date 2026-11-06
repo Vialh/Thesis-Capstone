@@ -1,10 +1,11 @@
 <div class="material-stock-groups">
     @foreach(['in_stock' => 'In Stock', 'low_stock' => 'Low Stock', 'out_of_stock' => 'Out of Stock'] as $status => $label)
-        <div class="material-stock-group">
-            <button type="button" class="material-stock-open" data-material-group="{{ $status }}" data-material-label="{{ $label }}" aria-haspopup="dialog" aria-controls="materialStockDialog">
+        <div class="material-stock-group" data-floating-description>
+            <button type="button" class="material-stock-open description-trigger" aria-expanded="false" aria-controls="stock-description-{{ $status }}">
                 <span class="material-stock-label"><span class="material-stock-marker" aria-hidden="true"></span>{{ $label }}</span><span>{{ $materialStockCounts[$status] }}</span>
             </button>
-            <template data-material-list="{{ $status }}">
+            <section id="stock-description-{{ $status }}" class="floating-description-panel" aria-label="{{ $label }} materials" tabindex="0" hidden>
+            <div class="description-heading"><strong>{{ $label }}</strong><button type="button" class="description-close popup-close" aria-label="Close description">&times;</button></div>
             <ul class="material-stock-modal-list">
                 @forelse($materialStockGroups[$status] as $material)
                     <li>
@@ -18,7 +19,7 @@
                     <li><a href="{{ route('raw-materials.index', ['status' => $status]) }}">View all {{ $materialStockCounts[$status] }} materials</a></li>
                 @endif
             </ul>
-            </template>
+            </section>
         </div>
     @endforeach
 </div>

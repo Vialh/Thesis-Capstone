@@ -188,7 +188,7 @@
                     <td>
                         <div style="display:flex; align-items:center; gap:12px;">
                             @if($product->image)
-                                <img loading="lazy" decoding="async" src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="product-image-preview">
+                                <img loading="lazy" decoding="async" src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" class="product-image-preview">
                             @else
                                 <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:0.8125rem;">No image</div>
                             @endif
@@ -229,7 +229,7 @@
                                     data-price="{{ $product->price }}"
                                     data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->toJson() }}"
 
-                                    data-image="{{ $product->image ? asset('storage/' . $product->image) : '' }}">
+                                    data-image="{{ $product->image ? route('products.image', $product, false) : '' }}">
                                 Edit
                             </button>
 

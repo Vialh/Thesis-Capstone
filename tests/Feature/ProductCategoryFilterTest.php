@@ -57,16 +57,13 @@ class ProductCategoryFilterTest extends TestCase
             $productsPage->assertSee('value="'.$category->id.'"', false);
         }
 
-        $filterCategories = [
-            'Business Cards' => $businessCards,
-            'Flyers' => $flyers,
-            'Tarpaulin' => Category::where('name', 'Tarpaulins')->firstOrFail(),
-            'Stickers' => Category::where('name', 'Stickers')->firstOrFail(),
-        ];
-
-        foreach ($filterCategories as $label => $category) {
-            $productsPage->assertSee($label)
-                ->assertSee('data-category-filter="'.$category->id.'"', false);
-        }
+        $productsPage->assertSee('<select name="category" aria-label="Product category"', false)
+            ->assertSee('All categories');
+        $this->get('/products?category='.$flyers->id.'&status=available')
+            ->assertOk()
+            ->assertViewHas('categoryFilter', fn ($value) => (string) $value === (string) $flyers->id)
+            ->assertViewHas('products', fn ($products) => $products->total() === 1 && $products->first()->category_id === $flyers->id)
+            ->assertSee('Event Flyer')
+            ->assertDontSee('Name Card');
     }
 }

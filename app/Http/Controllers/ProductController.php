@@ -82,12 +82,15 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = 'products/'.$request->file('image')->hashName();
         }
 
         $materials = app(ProductRecipe::class)->make($validated['materials']);
         unset($validated['materials']);
-        $product = DB::transaction(function () use ($validated, $materials) {
+        $product = DB::transaction(function () use ($validated, $materials, $request) {
+            if ($request->hasFile('image')) {
+                \App\Services\ProductImageStore::save($validated['image'], $request->file('image')->get());
+            }
             $product = Product::create($validated);
             $product->rawMaterials()->sync($materials);
 
@@ -104,6 +107,26 @@ class ProductController extends Controller
         return redirect()
             ->route('products.index')
             ->with('success', 'Product added successfully.');
+    }
+
+    public function image(Product $product)
+    {
+        abort_unless($product->image, 404);
+        $image = DB::table('product_images')->where('path', $product->image)->first();
+        if ($image) {
+            return response(base64_decode($image->contents), 200, [
+                'Content-Type' => $image->mime_type,
+                'Cache-Control' => 'private, no-cache',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        // Keep legacy catalog images readable until they have been migrated.
+        abort_unless(str_starts_with($product->image, 'products/') && ! str_contains($product->image, '..'), 404);
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        abort_unless($disk->exists($product->image), 404);
+
+        return $disk->response($product->image);
     }
 
     // Show one product
@@ -155,10 +178,10 @@ class ProductController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $validated['image'] = 'products/'.$request->file('image')->hashName();
         }
 
-        $removedImage = $request->boolean('remove_image') && ! $request->hasFile('image') ? $product->image : null;
+        $removedImage = ($request->boolean('remove_image') || $request->hasFile('image')) ? $product->image : null;
         if ($request->boolean('remove_image') && ! $request->hasFile('image')) {
             $validated['image'] = null;
         }
@@ -193,7 +216,10 @@ class ProductController extends Controller
             $validated['materials'] = app(ProductRecipe::class)->make($validated['materials']);
         }
 
-        DB::transaction(function () use ($product, $validated, &$changes) {
+        DB::transaction(function () use ($product, $validated, &$changes, $request) {
+            if ($request->hasFile('image')) {
+                \App\Services\ProductImageStore::save($validated['image'], $request->file('image')->get());
+            }
             $materials = $validated['materials'] ?? null;
             unset($validated['materials']);
             $product->update($validated);
@@ -206,6 +232,7 @@ class ProductController extends Controller
         });
 
         if ($removedImage && str_starts_with($removedImage, 'products/') && ! Product::where('image', $removedImage)->exists()) {
+            DB::table('product_images')->where('path', $removedImage)->delete();
             \Illuminate\Support\Facades\Storage::disk('public')->delete($removedImage);
         }
 

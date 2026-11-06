@@ -3,6 +3,10 @@
 .sales-page .eyebrow { font-size: 0.9375rem; color: #535d51; letter-spacing: .06em; }
 .sales-page .admin { font-size: 1.0625rem; }
 .sales-page .panel { min-width: 0; }
+.sales-page #salesCatalog { width: 100%; margin-top: 14px; }
+.sales-page .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.sales-page .catalog .item { min-width: 0; }
+.sales-page #catalogStatus:empty { display: none; }
 .sales-page .panel h3 { margin: 0 0 12px; font-size: 1.3125rem; line-height: 1.35; }
 .sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 100%; }
 .sales-page .search-wrap input, .sales-page .discount-select { min-width: 0; min-height: 46px; font-size: 1.125rem; color: #242b22; }

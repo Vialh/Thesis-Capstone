@@ -54,9 +54,11 @@ class RawMaterialController extends Controller
         } elseif (! empty($data['product_category'])) {
             $category = Category::find($data['product_category']);
             $media = match (strtolower(trim($category?->name ?? ''))) {
-                'business card', 'business cards', 'flyer', 'flyers', 'other printing products' => 'Paper',
+                'business card', 'business cards', 'flyer', 'flyers', 'other printing products',
+                'photocopying', 'photo printing', 'rush id pictures' => 'Paper',
                 'tarpaulin', 'tarpaulins' => 'Banners & Flexible Signage',
                 'sticker', 'stickers' => 'Self-Adhesive Films & Stickers',
+                'lamination' => 'Laminating Films',
                 default => $category?->name,
             };
             $page = $query->whereIn('category', array_filter([$media, 'Inks']))

@@ -36,6 +36,12 @@ body.workspace-page .floating-description-panel {
     animation: description-fade-in 140ms ease-out;
 }
 .floating-description-panel[hidden] { display: none; }
+body.workspace-page .content button.material-stock-open.description-trigger { min-height: 30px; padding: 0; color: #344b6b; font-size: 0.8125rem; text-decoration: none; }
+.floating-description-panel .material-stock-modal-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.floating-description-panel .material-stock-modal-list li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #e3edf6; }
+.floating-description-panel .material-stock-modal-list li:last-child { border-bottom: 0; }
+.floating-description-panel .material-stock-modal-list a { color: #176b9c; overflow-wrap: anywhere; }
+.floating-description-panel .material-stock-modal-list li > span { color: #617b98; text-align: right; overflow-wrap: anywhere; }
 .floating-description-panel .description-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; color: #102449; font-size: 0.9375rem; }
 .floating-description-panel .description-copy { margin: 12px 0 0; white-space: pre-line; }
 .floating-description-panel .description-materials { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e6eef7; font-size: 0.8125rem; }

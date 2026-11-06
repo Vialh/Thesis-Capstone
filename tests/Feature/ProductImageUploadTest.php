@@ -93,5 +93,29 @@ class ProductImageUploadTest extends TestCase
 
         $response->assertRedirect('/products');
         $this->assertDatabaseHas('products', ['name' => 'Sample Product']);
+        $product = Product::where('name', 'Sample Product')->firstOrFail();
+        $stored = \Illuminate\Support\Facades\DB::table('product_images')->where('path', $product->image)->first();
+        $this->assertNotNull($stored);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->get(route('products.image', $product))->assertOk()
+            ->assertHeader('Content-Type', 'image/png')
+            ->assertContent(base64_decode($stored->contents));
+
+        $replacement = UploadedFile::fake()->createWithContent('replacement.png', base64_decode($stored->contents));
+        $this->put(route('products.update', $product), [
+            'name' => $product->name, 'price' => '12.50',
+            'materials' => [['raw_material_id' => $material->id, 'quantity' => 1]],
+            'image' => $replacement,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('product_images', ['path' => $product->image]);
+        $product->refresh();
+        $this->get(route('products.image', $product))->assertOk();
+        $this->put(route('products.update', $product), [
+            'name' => $product->name, 'price' => '12.50',
+            'materials' => [['raw_material_id' => $material->id, 'quantity' => 1]],
+            'remove_image' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('product_images', 0);
+        $this->get(route('products.image', $product))->assertNotFound();
     }
 }

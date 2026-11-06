@@ -32,6 +32,8 @@ class TransferCatalog extends Command
                     }
                     $images=[]; $missing=0;
                     foreach (collect($tables['products'])->pluck('image')->filter()->unique() as $path) {
+                        $stored = DB::table('product_images')->where('path', $path)->value('contents');
+                        if ($stored !== null) { $images[$path] = $stored; continue; }
                         if (!str_starts_with($path,'products/') || str_contains($path,'..') || !Storage::disk('public')->exists($path)) { $missing++; continue; }
                         $images[$path]=base64_encode(Storage::disk('public')->get($path));
                     }
@@ -65,7 +67,7 @@ class TransferCatalog extends Command
                             $mime=getimagesizefromstring($bytes)['mime'];
                             $ext=['image/jpeg'=>'jpg','image/png'=>'png','image/gif'=>'gif','image/webp'=>'webp'][$mime];
                             $path='products/imported-'.Str::uuid().'.'.$ext;
-                            if (!Storage::disk('public')->put($path,$bytes)) throw new \RuntimeException('Could not save product image.');
+                            \App\Services\ProductImageStore::save($path, $bytes);
                             $written[]=$path; $images[$old]=$path;
                         }
                         foreach (self::FIELDS as $table=>$fields) {
