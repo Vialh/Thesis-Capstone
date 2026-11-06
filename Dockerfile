@@ -3,9 +3,17 @@ FROM php:8.5-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git unzip libpq-dev libzip-dev libonig-dev \
-    && docker-php-ext-install pdo_pgsql mbstring bcmath zip \
+    && docker-php-ext-install pdo_pgsql mbstring bcmath zip opcache \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
+
+RUN printf '%s\n' \
+    'opcache.enable=1' \
+    'opcache.memory_consumption=64' \
+    'opcache.interned_strings_buffer=8' \
+    'opcache.max_accelerated_files=10000' \
+    'opcache.validate_timestamps=0' \
+    > /usr/local/etc/php/conf.d/opcache-production.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
