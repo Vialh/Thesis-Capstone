@@ -10,13 +10,18 @@
     <a class="button {{ $isChanges ? '' : 'secondary' }}" href="{{ route('admin.backlogs.index', ['tab' => 'changes']) }}" @if($isChanges) aria-current="page" @endif>Shop Changes</a>
 </nav>
 <section class="panel">
-    <form method="GET" action="{{ route('admin.backlogs.index') }}" class="backlog-filters">
+    <form method="GET" action="{{ route('admin.backlogs.index') }}" class="backlog-filters filter-form">
         <input type="hidden" name="tab" value="{{ $filters['tab'] }}">
         @if($isSales && $filters['login'])<input type="hidden" name="login" value="{{ $filters['login'] }}">@endif
-        <div class="backlog-search"><label for="backlog_search">Search {{ $isSales ? 'cashier, product, or reference' : ($isChanges ? 'person or change' : 'name or email') }}</label><input id="backlog_search" type="search" name="search" value="{{ $filters['search'] }}" maxlength="255"></div>
-        <div><label for="backlog_from">Date From</label><input id="backlog_from" type="date" name="from" value="{{ $filters['from'] }}"></div>
-        <div><label for="backlog_to">Date To</label><input id="backlog_to" type="date" name="to" value="{{ $filters['to'] }}"></div>
-        <div class="actions"><button type="submit">Apply Filters</button><a class="button secondary" href="{{ route('admin.backlogs.index', ['tab' => $filters['tab']]) }}">Reset</a></div>
+        <div class="filter-fields">
+            <div class="backlog-search"><label for="backlog_search">Search {{ $isSales ? 'cashier, product, or reference' : ($isChanges ? 'person or change' : 'name or email') }}</label><input id="backlog_search" type="search" name="search" value="{{ $filters['search'] }}" maxlength="255"></div>
+            <div><label for="backlog_from">Date From</label><input id="backlog_from" type="date" name="from" value="{{ $filters['from'] }}"></div>
+            <div><label for="backlog_to">Date To</label><input id="backlog_to" type="date" name="to" value="{{ $filters['to'] }}"></div>
+        </div>
+        <div class="filter-actions">
+            <button type="submit">Apply Filters</button>
+            <a class="button secondary" href="{{ route('admin.backlogs.index', ['tab' => $filters['tab']]) }}">Reset</a>
+        </div>
     </form>
     @if($isSales)
         <p class="backlog-note">Each row is a sold item. Items paid together share a transaction reference. Older sales without cashier details are marked Not recorded.</p>
