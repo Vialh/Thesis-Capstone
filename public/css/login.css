@@ -13,6 +13,23 @@
     color: var(--ink);
 }
 .login-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; }
+.login-navigation { position: absolute; top: 24px; right: clamp(24px, 4vw, 64px); z-index: 3; }
+.login-page .admin-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--accent-hover);
+    font-weight: 600;
+    text-decoration: none;
+}
+.login-page .admin-login-link:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.login-page .admin-login-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.login-navigation + .login-layout .login-form-side { padding-top: 92px; }
 .login-art {
     display: flex;
     flex-direction: column;
@@ -229,6 +246,9 @@
     .print-stage, .print-gallery-controls { width: min(100%, 340px, 48vh); }
 }
 @media (max-width: 680px) {
+    .login-navigation { position: static; display: flex; justify-content: flex-end; padding: 16px 18px 0; }
+    .login-navigation + .login-layout { min-height: calc(100dvh - 60px); }
+    .login-navigation + .login-layout .login-form-side { padding-top: 16px; }
     .login-layout { display: flex; flex-direction: column; }
     .login-art { display: none; }
     .login-form-side { justify-content: flex-start; padding: 16px 18px 24px; }
