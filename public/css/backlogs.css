@@ -1,10 +1,10 @@
 .backlog-intro, .backlog-note { color:var(--muted); line-height:1.6; }
 .backlog-tabs { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
-.backlog-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
-.backlog-filters > div { flex:1 1 150px; min-width:0; }
+.backlog-filters { margin-bottom:20px; }
+.backlog-filters .filter-fields { display:flex; flex-wrap:wrap; flex-basis:584px; }
+.backlog-filters .filter-fields > div { flex:1 1 150px; min-width:0; }
 .backlog-filters .backlog-search { flex:2 1 260px; }
 .backlog-filters label { display:block; margin-bottom:8px; }
-.backlog-filters .actions { display:flex; gap:8px; flex-wrap:wrap; flex:0 1 auto; }
 .backlog-table small { display:block; margin-top:5px; color:var(--muted); }
 .backlog-reference { overflow-wrap:anywhere; max-width:240px; }
 .backlog-amount { white-space:nowrap; }
