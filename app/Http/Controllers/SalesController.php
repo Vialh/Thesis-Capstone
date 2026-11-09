@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Services\ProductInventorySummary;
 use App\Services\ProductMaterials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,11 @@ class SalesController extends Controller
         $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
         $searchTerm = trim($filters['search'] ?? '');
         $size = $filters['size'] ?? '';
+        $availableIds = app(ProductInventorySummary::class)->matchingIds('available');
         $products = Product::with('rawMaterials')->whereNull('archived_at')
             ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
             ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
+            ->orderByRaw('CASE WHEN products.id IN ('.$availableIds->toSql().') THEN 0 ELSE 1 END', $availableIds->getBindings())
             ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
         if ($request->expectsJson()) {
             return response()->json(['html' => view('sales.catalog', compact('products'))->render()])
