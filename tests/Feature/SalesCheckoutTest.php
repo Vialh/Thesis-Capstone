@@ -12,7 +12,7 @@ class SalesCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_cash_checkout_records_sale_and_calculates_change(): void
+    public function test_cash_checkout_records_sale_without_cash_received(): void
     {
         $user = User::factory()->create([
             'role' => 'employee',
@@ -39,14 +39,18 @@ class SalesCheckoutTest extends TestCase
 
         $this->get(route('sales.payment'))
             ->assertOk()
-            ->assertSee('Cash Payment')
+            ->assertSee('Sale Summary')
+            ->assertSee('Record Sale')
+            ->assertDontSee('Cash received')
+            ->assertDontSee('Change due')
+            ->assertDontSee('name="amount_received"', false)
             ->assertSee('₱ 200.00')
             ->assertSee('₱ 30.00')
             ->assertSee('₱ 170.00');
 
-        $this->post(route('sales.complete'), ['amount_received' => '200.00'])
+        $this->post(route('sales.complete'))
             ->assertRedirect(route('sales.index'))
-            ->assertSessionHas('success', 'Payment recorded. Change due: ₱ 30.00');
+            ->assertSessionHas('success', 'Sale recorded.');
 
         $this->assertDatabaseHas('sales', [
             'product_id' => $product->id,

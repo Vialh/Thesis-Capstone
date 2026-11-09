@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
 <body class="login-page">
+    <nav class="login-navigation" aria-label="Login options">
+        <a class="admin-login-link" href="{{ route($loginRole === 'admin' ? 'login' : 'login.admin') }}">{{ $loginRole === 'admin' ? 'Employee Login' : 'Admin Login' }}</a>
+    </nav>
     <main class="login-layout">
         <section class="login-art" aria-label="Camayo Magic Touch Printing Services">
             <div class="studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
