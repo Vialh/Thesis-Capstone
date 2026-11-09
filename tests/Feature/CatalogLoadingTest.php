@@ -59,17 +59,29 @@ class CatalogLoadingTest extends TestCase
         }
     }
 
-    public function test_sales_pages_and_cart_lookups_are_bounded_and_search_all_products(): void
+    public function test_sales_pages_and_search_put_available_products_first_and_keep_cart_lookups_bounded(): void
     {
+        $paper = RawMaterial::create(['name' => 'Sales paper', 'unit' => 'sheet', 'quantity' => 1, 'minimum_stock' => 2]);
         for ($i = 1; $i <= 35; $i++) {
-            Product::create(['name' => sprintf('Print %03d', $i), 'price' => 10, 'stock' => 10]);
+            $product = Product::create([
+                'name' => sprintf('Print %03d', $i),
+                'price' => 10,
+                'stock' => in_array($i, [1, 3], true) ? 0 : 10,
+            ]);
+            if ($i === 2 || $i === 3) {
+                $product->rawMaterials()->attach($paper->id, ['quantity_per_unit' => $i === 2 ? 2 : 1]);
+            }
         }
         $last = Product::latest('id')->first();
-        $this->get('/sales')->assertOk()->assertViewHas('products', fn ($p) => $p->count() === 5 && $p->total() === 35)
-            ->assertSee('Print 035')->assertDontSee('Print 001');
-        $page = $this->getJson('/sales?page=7')->assertOk();
-        $this->assertSame(5, substr_count($page->json('html'), '<article class="item"'));
-        $this->assertStringContainsString('Print 001', $page->json('html'));
+        $this->get('/sales')->assertOk()->assertViewHas('products', fn ($p) => $p->count() === 12 && $p->total() === 35)
+            ->assertSeeInOrder(['Print 003', 'Print 004', 'Print 014'])
+            ->assertDontSee('Print 001')->assertDontSee('Print 002');
+        $page = $this->getJson('/sales?page=3')->assertOk()
+            ->assertSeeInOrder(['Print 035', 'Print 001', 'Print 002']);
+        $this->assertSame(11, substr_count($page->json('html'), '<article class="item"'));
+        $this->get('/sales?search=Print%2000')->assertSeeInOrder(['Print 003', 'Print 009', 'Print 001', 'Print 002']);
+        $paper->update(['archived_at' => now()]);
+        $this->get('/sales?search=Print%2000')->assertSeeInOrder(['Print 004', 'Print 009', 'Print 001', 'Print 002', 'Print 003']);
         $this->get('/sales?search=Print%20001')->assertViewHas('products', fn ($p) => $p->total() === 1);
         $this->getJson('/sales/products?ids[]='.$last->id)->assertOk()->assertJsonPath('products.0.stock', 10);
         $last->update(['archived_at' => now()]);
