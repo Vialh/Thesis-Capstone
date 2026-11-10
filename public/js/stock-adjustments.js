@@ -71,13 +71,8 @@
             stockFeedback.dismiss();
         }
     });
-    dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.addEventListener('close', () => { ++openVersion; loadController?.abort(); });
-    dialog.addEventListener('click', event => {
-        if (event.target !== dialog || saving) return;
-        const box = dialog.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
-    });
     form.addEventListener('input', preview);
     form.addEventListener('change', preview);
     const mobileHeaders = container => container.querySelectorAll('table').forEach(table => {

@@ -63,6 +63,8 @@
     transform: rotate(3deg);
 }
 .print-sheet {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     inset: 0;
     width: 100%;
@@ -99,6 +101,10 @@
     font-weight: 700;
 }
 .print-sheet h2 span { color: #168ddc; }
+.login-page .slide-brand { justify-content: center; gap: 10px; margin-top: auto; padding-top: 20px; }
+.login-page .slide-brand .brand-mark { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 10px; font-size: 1.25rem; }
+.login-page .slide-brand .brand-name { font-size: clamp(.75rem, 1.1vw, .9375rem); }
+.login-page .slide-brand .brand-name small { font-size: .5625rem; letter-spacing: 1px; }
 .print-slide-color { background: #fdfefe; }
 .print-slide-color h2 span { color: #21a6d8; }
 .print-slide-bold { background: #f7fbff; }

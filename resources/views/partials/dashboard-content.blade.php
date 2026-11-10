@@ -26,13 +26,13 @@
             <strong data-stock-low-count>{{ number_format($lowStockCount) }}</strong>
             <small data-stock-low-caption>{{ $lowStockCount > 0 ? 'Need attention' : 'All materials stocked' }}</small>
         </a>
-        <a class="dashboard-metric metric-sales" href="{{ route('reports.index') }}#sales-history">
+        <a class="dashboard-metric metric-sales" href="{{ route('reports.index', ['tab' => 'sales']) }}#sales-history">
             <span class="metric-icon"><x-icon name="file" /></span>
             <span class="metric-label">Sales This Month</span>
             <strong>₱ {{ number_format((float) $totalSalesThisMonth, 2) }}</strong>
             <small>Paid sales</small>
         </a>
-        <a class="dashboard-metric metric-orders" href="{{ route('reports.index') }}#sales-history">
+        <a class="dashboard-metric metric-orders" href="{{ route('reports.index', ['tab' => 'sales']) }}#sales-history">
             <span class="metric-icon"><x-icon name="cart" /></span>
             <span class="metric-label">Sale Entries (This Month)</span>
             <strong>{{ number_format($totalOrdersThisMonth) }}</strong>

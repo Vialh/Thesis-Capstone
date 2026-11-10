@@ -78,7 +78,7 @@
     }
     document.querySelectorAll('[data-bulk-restock-open]').forEach(button => button.addEventListener('click', () => {dialog.showModal(); if (!choices.size) search();}));
     find('[data-bulk-close]').onclick = () => { if (!saving) dialog.close(); };
-    dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.addEventListener('close', () => { if (stage === 'saved') location.reload(); });
     find('[data-bulk-search]').onclick = () => search();
     find('[data-bulk-toggle-options]').onclick = () => {expandedChoices = !expandedChoices; renderChoices();};
