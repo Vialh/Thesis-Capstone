@@ -45,7 +45,7 @@
             </tbody>
         </table>
     @elseif($isChanges)
-        <p class="backlog-note">Read-only history of account access, shop settings, backups, and stock changes. Passwords and backup contents are never displayed here.</p>
+        <p class="backlog-note">Read-only history of account access, shop settings, backups, stock changes, and product archiving and restoration. Passwords and backup contents are never displayed here.</p>
         <table class="backlog-table"><thead><tr><th>Date and Time</th><th>Changed By</th><th>Item</th><th>What Happened</th></tr></thead><tbody>
         @forelse($entries as $entry)<tr><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y h:i A') }}</td><td><strong>{{ $entry->actor_name }}</strong><small>{{ $entry->actor_email }}</small></td><td>{{ $entry->subject }}</td><td>{{ $entry->summary }}</td></tr>@empty<tr><td colspan="4" class="empty">No shop changes match these filters.</td></tr>@endforelse
         </tbody></table>

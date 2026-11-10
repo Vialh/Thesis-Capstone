@@ -23,7 +23,7 @@
                 <x-password-input id="password_confirmation" label="Confirm new password" />
                 <div class="password-requirements">
                     <strong>Password requirements</strong>
-                    <ul><li data-rule="length">At least 8 characters</li><li data-rule="uppercase">At least one uppercase letter (A–Z)</li><li data-rule="number">At least one number (0–9)</li><li data-rule="symbol">At least one symbol (e.g. ! @ #)</li><li data-rule="different">Different from your temporary password</li><li data-rule="match">Both new passwords match</li></ul>
+                    <ul><li data-rule="length">At least 8 characters</li><li data-rule="uppercase">At least one uppercase letter (Aâ€“Z)</li><li data-rule="number">At least one number (0â€“9)</li><li data-rule="symbol">At least one symbol (e.g. ! @ #)</li><li data-rule="different">Different from your temporary password</li><li data-rule="match">Both new passwords match</li></ul>
                 </div>
                 <button class="setup-submit" type="submit">Change password</button>
             </form>

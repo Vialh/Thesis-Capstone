@@ -66,6 +66,29 @@ class ProductArchivingTest extends TestCase
             ->assertSee('Archived Flyer');
     }
 
+    public function test_archive_and_restore_record_who_changed_the_product_in_shop_changes(): void
+    {
+        $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $product = Product::create(['name' => 'Audit Flyer', 'price' => 25]);
+
+        $this->actingAs($employee)->patch(route('products.archive', $product))->assertRedirect(route('products.index'));
+        $this->patch(route('products.archive', $product))->assertRedirect(route('products.index'));
+        $this->actingAs($admin)->patch(route('products.restore', $product))->assertRedirect(route('products.archived'));
+        $this->patch(route('products.restore', $product))->assertRedirect(route('products.archived'));
+
+        $this->assertDatabaseCount('admin_audit_logs', 2);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'product_archived', 'user_id' => $employee->id, 'subject' => $product->name,
+        ]);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'product_restored', 'user_id' => $admin->id, 'subject' => $product->name,
+        ]);
+        $this->get(route('admin.backlogs.index', ['tab' => 'changes', 'search' => $product->name]))
+            ->assertOk()->assertSee($employee->email)->assertSee($admin->email)
+            ->assertSee('Archived product Audit Flyer.')->assertSee('Restored product Audit Flyer.');
+    }
+
     public function test_product_delete_route_is_not_available(): void
     {
         $admin = User::factory()->create([

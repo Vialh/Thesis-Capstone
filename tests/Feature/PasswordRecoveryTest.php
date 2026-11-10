@@ -30,7 +30,9 @@ class PasswordRecoveryTest extends TestCase {
         $entry=PasswordRecoveryRequest::create(['user_id'=>$employee->id]);
         $this->actingAs($admin)->post('/admin/password-recovery/'.$entry->id,['decision'=>'approve','current_password'=>'Owner123!'])->assertSessionHasNoErrors();
         $temporary=Crypt::decryptString(session('recovery_password'));
-        $this->get('/admin/password-recovery')->assertOk()->assertSee($temporary);
+        $this->get('/admin/password-recovery')->assertOk()->assertSee($temporary)
+            ->assertSee('Verify the employee’s identity')
+            ->assertSee('Temporary password — copy it now');
         $this->get('/admin/password-recovery')->assertDontSee($temporary);
         $this->post('/logout');
         $this->post('/login',['email'=>$employee->email,'password'=>$temporary])->assertRedirect(route('password.change'));
