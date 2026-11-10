@@ -28,6 +28,7 @@ Route::post('/login/admin', [AuthController::class, 'login'])
     ->middleware('throttle:6,1')->name('login.admin.submit');
 
 Route::middleware('auth')->group(function () {
+    Route::post('/session/activity', fn () => response()->noContent())->name('session.activity');
     Route::post('/notifications/read', function (\Illuminate\Http\Request $request) {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
         return back();

@@ -27,7 +27,7 @@
             <a class="button secondary" href="{{ route('admin.password-recovery.index') }}">Password recovery requests</a>
             @endif
             <a class="button secondary" href="{{ route('admin.accounts.archived') }}">Archived Accounts</a>
-            <a class="button" href="{{ route('admin.accounts.create') }}">+ {{ auth()->user()->isSuperAdmin() ? 'Add Account' : 'Add Employee' }}</a>
+            <button type="button" class="button" id="openAddAccount" aria-haspopup="dialog" aria-controls="addAccountDialog">+ {{ auth()->user()->isSuperAdmin() ? 'Add Account' : 'Add Employee' }}</button>
         </div>
     </div>
     <div data-live-region="accounts">
@@ -61,6 +61,28 @@
     @include('partials.pagination', ['paginator' => $accounts, 'label' => 'Account pages'])
     </div>
 </div>
+<dialog id="addAccountDialog" class="stock-adjust-dialog add-account-dialog" aria-labelledby="addAccountTitle">
+    <div class="stock-adjust-header">
+        <h2 id="addAccountTitle">{{ auth()->user()->isSuperAdmin() ? 'Add Account' : 'Add Employee' }}</h2>
+        <button type="button" class="popup-close" id="closeAddAccount" aria-label="Close add account">&times;</button>
+    </div>
+    <div class="stock-adjust-body">
+        @include('admin.accounts.create-form')
+    </div>
+</dialog>
+<script>
+(() => {
+    const dialog = document.getElementById('addAccountDialog');
+    const opener = document.getElementById('openAddAccount');
+    opener.addEventListener('click', () => dialog.showModal());
+    document.getElementById('closeAddAccount').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.addEventListener('close', () => opener.focus());
+    @if($errors->any() && old('_account_form') === 'create')
+        dialog.showModal();
+    @endif
+})();
+</script>
 <dialog id="accountAccessDialog" class="stock-adjust-dialog account-access-dialog" aria-labelledby="accountAccessTitle" aria-describedby="accountAccessDescription">
     <div class="stock-adjust-header">
         <h2 id="accountAccessTitle">Change access</h2>

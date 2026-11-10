@@ -71,6 +71,7 @@ class AuthController extends Controller
                 'user_email' => $user->email, 'user_role' => $user->role, 'signed_in_at' => now(),
             ]);
             $request->session()->put('login_log_id', $login->id);
+            $request->session()->put('user_last_activity', now()->timestamp);
             $request->session()->put('shop_session_epoch', \Illuminate\Support\Facades\DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial');
 
             // Redirect based on the user's role

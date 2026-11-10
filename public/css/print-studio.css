@@ -283,3 +283,7 @@ body:has(.stock-adjust-dialog[open]) { overflow: hidden; }
 @media(prefers-reduced-motion:reduce) { .stock-just-changed { animation:none; outline:2px solid #b6ddc7; outline-offset:-2px; } }
 
 .stock-feedback[hidden], .stock-recent[hidden], .stock-form-error[hidden] { display:none!important; }
+
+.add-account-dialog { width:min(660px, calc(100vw - 32px)); }
+.add-account-dialog .form-grid > div { min-width:0; }
+.add-account-dialog .form-grid input, .add-account-dialog .form-grid select { width:100%; }

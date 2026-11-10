@@ -15,6 +15,13 @@
 <link rel="stylesheet" href="{{ asset('css/workspace-layout.css') }}?v={{ filemtime(public_path('css/workspace-layout.css')) }}">
 
 <script src="{{ asset('js/account-header.js') }}?v={{ filemtime(public_path('js/account-header.js')) }}" defer></script>
+@auth
+<script src="{{ asset('js/idle-session.js') }}?v={{ filemtime(public_path('js/idle-session.js')) }}"
+    data-activity-url="{{ route('session.activity') }}" data-logout-url="{{ route('logout') }}"
+    data-login-url="{{ route(auth()->user()->isAdmin() ? 'login.admin' : 'login') }}"
+    data-session-key="{{ session('login_log_id', auth()->id()) }}" data-csrf="{{ csrf_token() }}"
+    data-idle-seconds="{{ max(0, now()->timestamp - (int) session('user_last_activity', now()->timestamp)) }}" defer></script>
+@endauth
 <script>
 window.materialUsesWholeQuantities = unit => @json(\App\Services\MaterialQuantity::WHOLE_UNITS).includes(String(unit).trim().toLowerCase());
 </script>
