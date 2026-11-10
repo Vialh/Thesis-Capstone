@@ -8,14 +8,14 @@
 <section class="credential-note" aria-labelledby="temporary-password-heading">
     <h2 id="temporary-password-heading">Temporary password &mdash; copy it now</h2>
     <p>Give this password to {{ $temporaryPasswordEmail }}. It will not be shown again.</p>
-    <div class="credential-copy"><input id="temporaryPassword" type="text" value="{{ $temporaryPassword }}" readonly aria-label="Temporary employee password" autocomplete="off" spellcheck="false"><button type="button" data-copy-password="temporaryPassword">Copy password</button></div>
+    <div class="credential-copy"><input id="temporaryPassword" type="text" value="{{ $temporaryPassword }}" readonly aria-label="Temporary password" autocomplete="off" spellcheck="false"><button type="button" data-copy-password="temporaryPassword">Copy password</button></div>
     <p class="copy-status" role="status" aria-live="polite"></p>
 </section>
 <script src="{{ asset('js/account-onboarding.js') }}" defer></script>
 @endif
 <a class="button secondary" href="{{ route('admin.manage.index') }}">&larr; Manage Shop</a>
 <div class="panel" style="margin-top:20px">
-    <p>Add employees, edit details, change access, and archive accounts here.</p>
+    <p>Add {{ auth()->user()->isSuperAdmin() ? 'admins and employees' : 'employees' }}, edit details, change access, and archive accounts here.</p>
     <p><strong>Admin:</strong> manages the shop and accounts. <strong>Employee:</strong> handles sales and permitted inventory tasks. Keep at least one active Admin.</p>
     <div class="toolbar">
         <form class="search search-control" role="search" method="GET" action="{{ route('admin.accounts.index') }}">
@@ -27,7 +27,7 @@
             <a class="button secondary" href="{{ route('admin.password-recovery.index') }}">Password recovery requests</a>
             @endif
             <a class="button secondary" href="{{ route('admin.accounts.archived') }}">Archived Accounts</a>
-            <a class="button" href="{{ route('admin.accounts.create') }}">+ Add Employee</a>
+            <a class="button" href="{{ route('admin.accounts.create') }}">+ {{ auth()->user()->isSuperAdmin() ? 'Add Account' : 'Add Employee' }}</a>
         </div>
     </div>
     <div data-live-region="accounts">
