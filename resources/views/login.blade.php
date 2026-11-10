@@ -8,12 +8,8 @@
     <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
 <body class="login-page">
-    <nav class="login-navigation" aria-label="Login options">
-        <a class="admin-login-link" href="{{ route($loginRole === 'admin' ? 'login' : 'login.admin') }}">{{ $loginRole === 'admin' ? 'Employee Login' : 'Admin Login' }}</a>
-    </nav>
     <main class="login-layout">
         <section class="login-art" aria-label="Camayo Magic Touch Printing Services">
-            <div class="studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="print-gallery" role="region" aria-label="Printing design slideshow">
                 <div class="print-composition" aria-hidden="true">
                     <div class="print-stage">
@@ -23,6 +19,7 @@
                             <h2>Made<br>to<br><span>print.</span></h2>
                             <div class="proof-graphic"><span></span><span></span><span></span><span></span></div>
                             <div class="proof-footer"><span>IDEAS ON PAPER.</span><span>C / M / Y / K</span></div>
+                            <div class="slide-brand studio-brand"><span class="brand-mark">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
                         </div>
                         <div class="print-sheet print-slide print-slide-color" data-print-slide>
                             <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
@@ -30,6 +27,7 @@
                             <h2>Quality<br>in every<br><span>print.</span></h2>
                             <div class="color-registration"><span></span><span></span><span></span></div>
                             <div class="proof-footer"><span>PHOTO &amp; DOCUMENT PRINTS.</span><span>FULL COLOR</span></div>
+                            <div class="slide-brand studio-brand"><span class="brand-mark">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
                         </div>
                         <div class="print-sheet print-slide print-slide-bold" data-print-slide>
                             <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
@@ -37,6 +35,7 @@
                             <h2>Prints<br>for every<br><span>need.</span></h2>
                             <div class="print-lines"><span></span><span></span><span></span><span></span></div>
                             <div class="proof-footer"><span>CARDS, BANNERS &amp; MORE.</span><span>MADE FOR YOU</span></div>
+                            <div class="slide-brand studio-brand"><span class="brand-mark">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
                         </div>
                     </div>
                 </div>

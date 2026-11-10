@@ -85,7 +85,6 @@
             <input id="accountAccessPassword" type="password" name="current_password" autocomplete="current-password" required>
             @error('current_password')<p class="field-error" role="alert">{{ $message }}</p>@enderror
             <div class="stock-adjust-actions">
-                <button type="button" class="button secondary" data-close-access>Cancel</button>
                 <button type="submit">Save access</button>
             </div>
         </form>
@@ -113,10 +112,7 @@
         if (button) open(button);
     });
     dialog.querySelectorAll('[data-close-access]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => {
-        const bounds = dialog.getBoundingClientRect();
-        if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
-    });
+    dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.addEventListener('close', () => { password.value = ''; opener?.focus(); });
     const failedAccount = @js($errors->any() ? (string) old('_access_account', '') : '');
     if (failedAccount) {

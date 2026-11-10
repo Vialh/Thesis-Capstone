@@ -323,7 +323,6 @@
                     </div>
 
                     <div class="modal-actions">
-                        <button type="button" class="button secondary" id="cancelAddItemModal">Cancel</button>
                         <button type="submit">Add Product</button>
                     </div>
                 </form>
@@ -392,7 +391,6 @@
                     </div>
 
                     <div class="modal-actions">
-                        <button type="button" class="button secondary" id="cancelEditItemModal">Cancel</button>
                         <button type="submit">Save Changes</button>
                     </div>
                 </form>
@@ -405,9 +403,7 @@
         const editItemModal = document.getElementById('editItemModal');
         const openAddItemModal = document.getElementById('openAddItemModal');
         const closeAddItemModal = document.getElementById('closeAddItemModal');
-        const cancelAddItemModal = document.getElementById('cancelAddItemModal');
         const closeEditItemModal = document.getElementById('closeEditItemModal');
-        const cancelEditItemModal = document.getElementById('cancelEditItemModal');
         const editProductForm = document.getElementById('editProductForm');
         const addImageInput = document.getElementById('modal_image');
         const addImagePreview = document.getElementById('addImagePreview');
@@ -430,13 +426,18 @@
             document.querySelector(`[data-clear-product-image="${input.id}"]`).hidden = !selectedFile;
 
             input.setCustomValidity('');
+            document.getElementById(`${input.id}_selection_error`)?.remove();
             if (selectedFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type) || selectedFile.size > 2 * 1024 * 1024)) {
-                input.setCustomValidity(selectedFile.size > 2 * 1024 * 1024
-                    ? 'Choose an image no larger than 2 MB.'
-                    : 'Choose a JPG, PNG or WebP image.');
-                previewImg.removeAttribute('src');
-                previewBox.classList.remove('has-image');
-                input.reportValidity();
+                input.value = '';
+                updateImagePreview(input, previewBox, previewImg, fallbackUrl);
+                const error = document.createElement('p');
+                error.id = `${input.id}_selection_error`;
+                error.className = 'field-error';
+                error.setAttribute('role', 'alert');
+                error.textContent = selectedFile.size > 2 * 1024 * 1024
+                    ? 'The product image must not exceed 2 MB. The file was not attached.'
+                    : 'Choose a JPG, PNG or WebP image. The file was not attached.';
+                input.insertAdjacentElement('afterend', error);
                 return;
             }
             if (selectedFile) {
@@ -546,9 +547,6 @@
 
             modalPanel.addEventListener('pointerup', stopDragging);
             modalPanel.addEventListener('pointerleave', stopDragging);
-            modal.addEventListener('click', (event) => {
-                if (event.target === modal) toggleModal(false);
-            });
             window.addEventListener('resize', () => {
                 if (modal.classList.contains('open')) {
                     centerModal();
@@ -567,9 +565,7 @@
 
         openAddItemModal.addEventListener('click', () => toggleAddItemModal(true));
         closeAddItemModal.addEventListener('click', () => toggleAddItemModal(false));
-        cancelAddItemModal.addEventListener('click', () => toggleAddItemModal(false));
         closeEditItemModal.addEventListener('click', () => toggleEditItemModal(false));
-        cancelEditItemModal.addEventListener('click', () => toggleEditItemModal(false));
 
         document.addEventListener('keydown', (event) => {
             const activeModal = [addItemModal, editItemModal].find((modal) => modal.classList.contains('open'));
@@ -582,12 +578,6 @@
                 } else if (!event.shiftKey && document.activeElement === last) {
                     event.preventDefault(); first?.focus();
                 }
-            }
-            if (event.key === 'Escape' && addItemModal.classList.contains('open')) {
-                toggleAddItemModal(false);
-            }
-            if (event.key === 'Escape' && editItemModal.classList.contains('open')) {
-                toggleEditItemModal(false);
             }
         });
 
