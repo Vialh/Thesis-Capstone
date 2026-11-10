@@ -4,13 +4,15 @@
 @section('heading', 'Archived Accounts')
 
 @section('content')
+<div class="toolbar">
+    <a class="button secondary" href="{{ route('admin.accounts.index') }}">&larr; Back to Manage Accounts</a>
+</div>
 <div class="panel">
     <div class="toolbar">
         <form class="search search-control" role="search" method="GET" action="{{ route('admin.accounts.archived') }}">
             <input type="search" name="search" value="{{ $search }}" placeholder="Search archived accounts..." aria-label="Search archived accounts">
             <button type="submit">Search</button>
         </form>
-        <a class="button secondary" href="{{ route('admin.accounts.index') }}">Manage Accounts</a>
     </div>
     <table class="accounts-table">
         <thead><tr><th>Account</th><th>Email</th><th>Role</th><th>Status</th><th>Archived Date</th><th>Actions</th></tr></thead>
