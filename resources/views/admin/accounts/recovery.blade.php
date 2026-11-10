@@ -2,6 +2,9 @@
 @section('title', 'Password recovery requests')
 @section('heading', 'Password recovery requests')
 @section('content')
+<div class="toolbar">
+    <a class="button secondary" href="{{ route('admin.accounts.index') }}">&larr; Back to Manage Accounts</a>
+</div>
 <p>Verify the employee’s identity in person before approving a request. Temporary passwords expire after 24 hours and can be used for one sign-in.</p>
 @if($temporaryPassword)
 <section class="credential-note"><h2>Temporary password — copy it now</h2><p>Give this password privately to {{ $temporaryEmail }}. It will not be shown again.</p>
