@@ -89,12 +89,15 @@ class ProductMaterialsTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 3]]])
             ->assertSessionHasNoErrors()->assertRedirect(route('sales.payment'));
         $this->assertSame('1.000', $paper->fresh()->quantity);
-        $this->post(route('sales.complete'), ['amount_received' => 30])->assertSessionHasNoErrors()->assertRedirect(route('sales.index'));
+        $orderId = session('sales_order.order_id');
+        $this->post(route('sales.complete'), ['order_id' => $orderId, 'amount_received' => 30])->assertSessionHasNoErrors()->assertRedirect(route('sales.index'));
         $this->assertSame('0.625', $paper->fresh()->quantity);
         $this->assertSame(0, $product->fresh()->stock);
         $this->assertDatabaseHas('raw_material_movements', ['raw_material_id' => $paper->id, 'type' => 'job_usage', 'quantity' => 0.375, 'quantity_before' => 1, 'quantity_after' => 0.625]);
+        $this->assertDatabaseCount('stock_movements', 0);
         $this->assertDatabaseCount('sales', 1);
-        $this->post(route('sales.complete'), ['amount_received' => 30]);
+        $this->post(route('sales.complete'), ['order_id' => $orderId, 'amount_received' => 30])
+            ->assertSessionHas('success', 'This sale was already recorded.');
         $this->assertSame('0.625', $paper->fresh()->quantity);
         $this->assertDatabaseCount('sales', 1);
     }
@@ -119,7 +122,7 @@ class ProductMaterialsTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [
             ['product_id' => $first->id, 'quantity' => 2], ['product_id' => $second->id, 'quantity' => 3],
         ]])->assertSessionHasNoErrors();
-        $this->post(route('sales.complete'), ['amount_received' => 50])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 50])->assertSessionHasNoErrors();
         $this->assertSame('4.000', $paper->fresh()->quantity);
         $this->assertDatabaseCount('sales', 2);
         $this->assertDatabaseCount('raw_material_movements', 1);
@@ -131,10 +134,10 @@ class ProductMaterialsTest extends TestCase
         $paper = $this->material();
         $product = $this->product($paper, 2);
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 3]]]);
-        $this->post(route('sales.complete'), ['amount_received' => 1])->assertSessionHasErrors('amount_received');
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 1])->assertSessionHasErrors('amount_received');
         $this->assertSame('10.000', $paper->fresh()->quantity);
         $paper->update(['quantity' => 5]);
-        $this->post(route('sales.complete'), ['amount_received' => 30])->assertSessionHasErrors('items');
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 30])->assertSessionHasErrors('items');
         $this->assertSame('5.000', $paper->fresh()->quantity);
         $this->assertDatabaseCount('sales', 0);
         $this->assertDatabaseCount('raw_material_movements', 0);
@@ -156,12 +159,14 @@ class ProductMaterialsTest extends TestCase
 
     public function test_product_image_accepts_a_real_image(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
         $paper = $this->material();
-        $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII='));
+        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=');
+        $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.png', $bytes);
         $this->post('/products', ['name' => 'Image test', 'price' => 10, 'materials' => [
             ['raw_material_id' => $paper->id, 'quantity' => 1],
         ], 'image' => $image])->assertSessionHasNoErrors();
-        \Illuminate\Support\Facades\Storage::disk('public')->assertExists(Product::where('name', 'Image test')->firstOrFail()->image);
+        $product = Product::where('name', 'Image test')->firstOrFail();
+        $this->assertDatabaseHas('product_images', ['path' => $product->image, 'mime_type' => 'image/png']);
+        $this->get(route('products.image', $product))->assertOk()->assertHeader('Content-Type', 'image/png')->assertContent($bytes);
     }
 }

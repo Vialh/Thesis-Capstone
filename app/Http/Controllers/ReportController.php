@@ -58,7 +58,7 @@ class ReportController extends Controller
         // Material usage is the stock movement for products linked to materials.
         $rawMovements = DB::table('raw_material_movements as movement')
             ->leftJoin('raw_materials as item', 'item.id', '=', 'movement.raw_material_id')
-            ->selectRaw("movement.id, item.name, item.unit, movement.quantity, movement.notes as remarks, movement.created_at, 'Raw material' as source, CASE WHEN movement.type IN ('stock_in', 'adjustment_in') THEN 'in' ELSE 'out' END as direction");
+            ->selectRaw("movement.id, item.name, COALESCE(movement.stock_unit, item.unit) as unit, movement.quantity, movement.notes as remarks, movement.created_at, 'Raw material' as source, CASE WHEN movement.type IN ('stock_in', 'adjustment_in') THEN 'in' ELSE 'out' END as direction");
         $productMovements = DB::table('stock_movements as movement')
             ->leftJoin('products as item', 'item.id', '=', 'movement.product_id')
             ->selectRaw("movement.id, item.name, 'items' as unit, movement.quantity, movement.remarks, movement.created_at, 'Product' as source, movement.type as direction");
@@ -67,10 +67,10 @@ class ReportController extends Controller
             $query->where('direction', $filters['movement']);
         }
         if ($filters['from']) {
-            $query->where('created_at', '>=', $filters['from'].' 00:00:00');
+            $query->where('created_at', '>=', Carbon::parse($filters['from'], 'Asia/Manila')->startOfDay()->utc());
         }
         if ($filters['to']) {
-            $query->where('created_at', '<', Carbon::parse($filters['to'])->addDay()->toDateString());
+            $query->where('created_at', '<', Carbon::parse($filters['to'], 'Asia/Manila')->addDay()->startOfDay()->utc());
         }
         $query->orderByDesc('created_at')->orderBy('source')->orderByDesc('id');
         $movements = $printing ? $query->get() : $query->paginate(5, ['*'], 'movement_page')->withQueryString();

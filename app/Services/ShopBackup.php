@@ -3,6 +3,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -62,19 +63,36 @@ class ShopBackup
                     if ($keys !== $data['schema'][$table]) throw new \RuntimeException();
                 }
             }
-            $hasAdmin = collect($data['tables']['users'])->contains(fn ($u) => in_array($u['role'], ['admin', 'super_admin'], true) && $u['status'] === 'active' && ! $u['archived_at']);
-            if (! $hasAdmin) throw new \RuntimeException();
             foreach ($data['images'] ?? [] as $path => $image) {
                 if (! str_starts_with($path, 'products/') || str_contains($path, '..') || base64_decode($image, true) === false) throw new \RuntimeException();
             }
-            return $data;
         } catch (\Throwable $error) {
             throw ValidationException::withMessages(['backup' => 'Choose a valid backup created by this installation and version of your shop system. The file may be damaged or belong to another installation.']);
         }
+
+        $activeAdmins = collect($data['tables']['users'])->filter(fn ($user) =>
+            in_array($user['role'], ['admin', 'super_admin'], true) && $user['status'] === 'active' && ! $user['archived_at']);
+        $signInAccounts = $activeAdmins->where('role', 'super_admin');
+        if ($signInAccounts->isEmpty()) {
+            $signInAccounts = $activeAdmins;
+        }
+        if (! $signInAccounts->contains(fn ($user) => ! $user['must_change_password'])) {
+            throw ValidationException::withMessages(['backup' => 'This backup needs an active administrator with a regular password so you can sign in after restoring.']);
+        }
+
+        return $data;
     }
 
     public function restore(array $data): void
     {
+        // Backups retain password hashes without the recovery records that enforce expiry and one-time use.
+        foreach ($data['tables']['users'] as &$user) {
+            if ($user['must_change_password']) {
+                $user['password'] = Hash::make(Str::random(64));
+            }
+        }
+        unset($user);
+
         $written = [];
         try {
             $folder = 'products/restored-'.Str::uuid();

@@ -23,7 +23,7 @@ class ReportsTest extends TestCase
         Product::create(['name' => 'Empty Product', 'price' => 5, 'stock' => 0]);
         Product::create(['name' => 'Archived Product', 'price' => 5, 'stock' => 100, 'archived_at' => now()]);
         StockMovement::create(['product_id' => $product->id, 'type' => 'in', 'quantity' => 2, 'remarks' => 'Legacy stock entry', 'created_at' => '2026-10-20 12:00:00']);
-        $material->movements()->create(['type' => 'job_usage', 'quantity' => 1, 'quantity_before' => 11, 'quantity_after' => 10, 'notes' => 'Sale material usage'])->forceFill(['created_at' => '2026-10-21 23:59:59'])->save();
+        $material->movements()->create(['type' => 'job_usage', 'quantity' => 1, 'quantity_before' => 11, 'quantity_after' => 10, 'notes' => 'Sale material usage'])->forceFill(['created_at' => '2026-10-21 15:59:59'])->save();
     }
 
     public function test_report_shows_live_inventory_movements_and_stock_warnings(): void
@@ -64,6 +64,25 @@ class ReportsTest extends TestCase
         $this->get('/reports?to=2026-10-20')->assertOk()->assertDontSee('Sale material usage');
         $this->get('/reports?from=2026-10-22&to=2026-10-20')->assertSessionHasErrors('to');
         $this->get('/reports?movement=invalid')->assertSessionHasErrors('movement');
+    }
+
+    public function test_sales_and_stock_movements_use_the_same_philippine_report_date(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-10-21 16:30:00', 'UTC'));
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Late order', 'price' => 10, 'stock' => 5]);
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertRedirect(route('sales.payment'));
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id')])->assertSessionHasNoErrors();
+
+        $this->get('/reports?from=2026-10-22&to=2026-10-22')->assertOk()
+            ->assertViewHas('salesHistory', fn ($sales) => $sales->total() === 1)
+            ->assertViewHas('movements', fn ($movements) => $movements->total() === 1)
+            ->assertSee('Oct 22, 2026 12:30 AM');
+        $this->get('/reports/print?from=2026-10-21&to=2026-10-21')->assertOk()
+            ->assertViewHas('salesHistory', fn ($sales) => $sales->isEmpty())
+            ->assertViewHas('movements', fn ($movements) => $movements->isEmpty());
     }
 
     public function test_material_report_uses_material_stock_and_units(): void

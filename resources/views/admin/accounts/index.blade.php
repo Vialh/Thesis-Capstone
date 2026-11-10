@@ -46,7 +46,9 @@
                     <a class="button secondary" href="{{ route('admin.accounts.edit', $account) }}">Edit details</a>
                     @if($account->id !== auth()->id())
                     <form method="POST" action="{{ route('admin.accounts.archive', $account) }}" data-confirm="Archive this account? This person will no longer be able to sign in.">@csrf @method('PATCH')<button class="button danger" type="submit">Archive</button></form>
+                    @if(auth()->user()->isSuperAdmin() || $account->isAdmin())
                     <button type="button" class="button secondary" data-change-access data-account-id="{{ $account->id }}" data-account-name="{{ $account->name }}" data-account-role="{{ $account->role }}" data-access-url="{{ route('admin.manage.access.update', $account) }}" aria-haspopup="dialog" aria-controls="accountAccessDialog">Change access</button>
+                    @endif
                     @else <span class="muted">Your account</span> @endif
                     @else <span class="muted">Super Admin</span> @endif
                 </div></td>
@@ -65,16 +67,18 @@
         <button type="button" class="popup-close" data-close-access aria-label="Close change access">&times;</button>
     </div>
     <div class="stock-adjust-body">
-        <p id="accountAccessDescription">Update access for <strong id="accountAccessName"></strong>. Admin access allows this person to manage the shop.</p>
+        <p id="accountAccessDescription">Update access for <strong id="accountAccessName"></strong>. {{ auth()->user()->isSuperAdmin() ? 'Admin access allows this person to manage the shop.' : 'Changing this account to Employee removes its Admin access.' }}</p>
         <form id="accountAccessForm" method="POST" class="material-stock-form">
             @csrf
             @method('PATCH')
             <input type="hidden" name="_access_account" id="accessAccountId">
             <label for="accountAccessRole">Account access</label>
             <select id="accountAccessRole" name="role" required autofocus>
-                @if(auth()->user()->isSuperAdmin())<option value="super_admin">Super Admin</option>@endif
+                @if(auth()->user()->isSuperAdmin())
+                    <option value="super_admin">Super Admin</option>
+                    <option value="admin">Admin</option>
+                @endif
                 <option value="employee">Employee</option>
-                <option value="admin">Admin</option>
             </select>
             @error('role')<p class="field-error" role="alert">{{ $message }}</p>@enderror
             <label for="accountAccessPassword">Your password to confirm</label>
@@ -100,6 +104,7 @@
         document.getElementById('accessAccountId').value = button.dataset.accountId;
         document.getElementById('accountAccessName').textContent = button.dataset.accountName;
         role.value = button.dataset.accountRole;
+        if (role.selectedIndex === -1) role.value = 'employee';
         password.value = '';
         dialog.showModal();
     };
@@ -116,7 +121,11 @@
     const failedAccount = @js($errors->any() ? (string) old('_access_account', '') : '');
     if (failedAccount) {
         const button = [...document.querySelectorAll('[data-change-access]')].find(button => button.dataset.accountId === failedAccount);
-        if (button) { open(button); role.value = @js(old('role', 'employee')); }
+        if (button) {
+            open(button);
+            const submittedRole = @js(old('role', 'employee'));
+            if ([...role.options].some(option => option.value === submittedRole)) role.value = submittedRole;
+        }
     }
 })();
 </script>

@@ -23,7 +23,7 @@ class DashboardSalesTest extends TestCase
             'customer_type' => 'reseller',
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
         ])->assertRedirect(route('sales.payment'));
-        $this->post(route('sales.complete'), ['amount_received' => 200])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 200])->assertSessionHasNoErrors();
 
         foreach (['/admin/dashboard', '/employee/dashboard'] as $url) {
             $this->get($url)->assertOk()

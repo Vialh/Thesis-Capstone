@@ -80,11 +80,11 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/sales', [SalesController::class, 'index'])
         ->name('sales.index');
     Route::post('/sales/checkout', [SalesController::class, 'checkout'])
-        ->name('sales.checkout');
+        ->block(120, 10)->name('sales.checkout');
     Route::get('/sales/payment', [SalesController::class, 'payment'])
-        ->name('sales.payment');
+        ->block(120, 10)->name('sales.payment');
     Route::post('/sales/payment', [SalesController::class, 'completePayment'])
-        ->name('sales.complete');
+        ->block(120, 10)->name('sales.complete');
 
     // Reports
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
@@ -142,8 +142,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::put('/password', [\App\Http\Controllers\ShopManagementController::class, 'updatePassword'])->name('password.update');
         Route::get('/backups', [\App\Http\Controllers\ShopBackupController::class, 'index'])->name('backups');
         Route::post('/backups/download', [\App\Http\Controllers\ShopBackupController::class, 'download'])->name('backups.download');
-        Route::post('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'review'])->name('backups.review');
-        Route::post('/backups/restore', [\App\Http\Controllers\ShopBackupController::class, 'restore'])->name('backups.restore');
+        Route::post('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'review'])->block(120, 10)->name('backups.review');
+        Route::post('/backups/restore', [\App\Http\Controllers\ShopBackupController::class, 'restore'])->block(120, 10)->name('backups.restore');
         Route::get('/backups/safety/{token}', [\App\Http\Controllers\ShopBackupController::class, 'safety'])->name('backups.safety');
     });
 

@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\StockMovement;
 use App\Services\ProductInventorySummary;
 use App\Services\ProductMaterials;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -79,6 +81,7 @@ class SalesController extends Controller
         app(ProductMaterials::class)->check($validated['items'], $products);
 
         $request->session()->put('sales_order', [
+            'order_id' => (string) Str::uuid(),
             'items' => $validated['items'],
             'customer_type' => $validated['customer_type'],
             'discount_percent' => \App\Services\ShopSettings::discount(),
@@ -123,29 +126,52 @@ class SalesController extends Controller
             return redirect()->route('sales.index')->with('error', 'The materials used by a product changed. Review the order and check out again.');
         }
 
-        return view('sales.payment', $this->orderDetails($cart, $products));
+        if (! isset($cart['order_id'])) {
+            $cart['order_id'] = (string) Str::uuid();
+            $request->session()->put('sales_order', $cart);
+        }
+
+        return view('sales.payment', $this->orderDetails($cart, $products) + ['orderId' => $cart['order_id']]);
     }
 
     public function completePayment(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'order_id' => ['nullable', 'uuid'],
             'amount_received' => ['sometimes', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
         ]);
+        $orderId = $validated['order_id'] ?? null;
         $cart = $request->session()->get('sales_order');
+        $recordedSale = Sale::where('transaction_reference', $orderId)->where('user_id', $request->user()->id);
 
         if (! $cart) {
+            if ($orderId !== null && $recordedSale->exists()) {
+                return redirect()->route('sales.index')->with('success', 'This sale was already recorded.');
+            }
+
             return redirect()->route('sales.index')
                 ->with('error', 'This order has expired. Please create the order again.');
         }
 
-        DB::transaction(function () use ($cart, $validated): void {
+        if ($orderId === null || $orderId !== ($cart['order_id'] ?? null)) {
+            return redirect()->route('sales.payment')
+                ->withErrors(['order_id' => 'This sale summary is out of date. Review the current order before recording the sale.']);
+        }
+
+        $recorded = DB::transaction(function () use ($cart, $validated, $orderId, $recordedSale): bool {
             $productIds = collect($cart['items'])->pluck('product_id');
             $products = Product::with('rawMaterials')
                 ->whereNull('archived_at')
                 ->whereIn('id', $productIds)
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
+
+            // Recheck after locking stock in case the sale committed before its session was cleared.
+            if ($recordedSale->exists()) {
+                return false;
+            }
 
             if ($products->count() !== count($cart['items'])) {
                 throw ValidationException::withMessages([
@@ -191,34 +217,44 @@ class SalesController extends Controller
                 $discountCents
             );
 
-            $transactionReference = (string) \Illuminate\Support\Str::uuid();
             foreach ($cart['items'] as $index => $item) {
                 $product = $products->get($item['product_id']);
 
-                $materialCostCents = $product->rawMaterials->isEmpty() ? null : 0;
+                $usesRawMaterials = $product->rawMaterials->isNotEmpty();
+                $materialCostCents = $usesRawMaterials ? 0 : null;
                 foreach ($product->rawMaterials as $ingredient) {
                     $quantityThousandths = (int) round($ingredient->pivot->quantity_per_unit * 1000) * $item['quantity'];
                     $materialCostCents += (int) round($quantityThousandths * (int) round($materials->get($ingredient->id)->unit_cost * 100) / 1000);
                 }
                 Sale::create([
-                    'transaction_reference' => $transactionReference,
+                    'transaction_reference' => $orderId,
                     'product_id' => $product->id,
                     'quantity' => $item['quantity'],
                     'total_price' => number_format($lineTotalsCents[$index] / 100, 2, '.', ''),
                     'sold_at' => now(),
                     'material_cost' => $materialCostCents === null ? null : number_format($materialCostCents / 100, 2, '.', ''),
                 ]);
+
+                if (! $usesRawMaterials) {
+                    StockMovement::create([
+                        'product_id' => $product->id,
+                        'type' => 'out',
+                        'quantity' => $item['quantity'],
+                        'remarks' => 'Sold',
+                    ]);
+                }
             }
 
             app(ProductMaterials::class)->consume($cart['items'], $products, $materials);
 
+            return true;
         });
 
         $request->session()->forget('sales_order');
 
         return redirect()->route('sales.index')->with('sale_completed', true)->with(
             'success',
-            'Sale recorded.'
+            $recorded ? 'Sale recorded.' : 'This sale was already recorded.'
         );
     }
 

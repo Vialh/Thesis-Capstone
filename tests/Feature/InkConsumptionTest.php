@@ -46,7 +46,7 @@ class InkConsumptionTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => $items])->assertSessionHasNoErrors();
         $this->assertSame('10.000', $black->fresh()->quantity);
         $this->get(route('sales.payment'))->assertOk();
-        $this->post(route('sales.complete'), ['amount_received' => 70])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 70])->assertSessionHasNoErrors();
         $this->assertSame('9.514', $black->fresh()->quantity);
         $this->assertSame('4.380', $cyan->fresh()->quantity);
         $this->assertSame('95.000', $paper->fresh()->quantity);
@@ -78,7 +78,7 @@ class InkConsumptionTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $print->id, 'quantity' => 1]]])->assertSessionHasNoErrors();
         $this->get(route('sales.payment'))->assertOk();
         $print->rawMaterials()->updateExistingPivot($ink->id, ['quantity_per_unit' => 0.1]);
-        $this->post(route('sales.complete'), ['amount_received' => 10])->assertSessionHasErrors('items');
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 10])->assertSessionHasErrors('items');
         $this->assertSame('1.000', $ink->fresh()->quantity);
         $this->assertDatabaseCount('raw_material_movements', 0);
         $this->assertDatabaseCount('sales', 0);
@@ -90,7 +90,7 @@ class InkConsumptionTest extends TestCase
         $ink = $this->material('Ink', 'ml', 0.003);
         $print = $this->product('Print', [['raw_material_id' => $ink->id, 'quantity' => 0.001]]);
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $print->id, 'quantity' => 3]]])->assertSessionHasNoErrors();
-        $this->post(route('sales.complete'), ['amount_received' => 30])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 30])->assertSessionHasNoErrors();
         $this->assertSame('0.000', $ink->fresh()->quantity);
         $this->assertSame(0, $print->fresh()->availableQuantity());
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $print->id, 'quantity' => 1]]])->assertSessionHasErrors('items');
