@@ -41,7 +41,7 @@ class RollMaterialsTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [
             ['product_id' => $products[0]->id, 'quantity' => 2], ['product_id' => $products[1]->id, 'quantity' => 1],
         ]])->assertSessionHasNoErrors();
-        $this->post(route('sales.complete'), ['amount_received' => 300])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 300])->assertSessionHasNoErrors();
         $this->assertSame('46.910', $roll->fresh()->quantity);
         $this->assertDatabaseCount('raw_materials', 1);
         $this->assertDatabaseCount('raw_material_movements', 1);

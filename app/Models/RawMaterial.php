@@ -19,4 +19,9 @@ class RawMaterial extends Model
     {
         return $this->hasMany(RawMaterialMovement::class);
     }
+
+    public function hasStockOrMovements(): bool
+    {
+        return (float) $this->quantity !== 0.0 || $this->movements()->exists();
+    }
 }

@@ -90,7 +90,7 @@ class RawMaterialController extends Controller
 
     public function create()
     {
-        return view('raw-materials.form', ['material' => new RawMaterial, 'categories' => $this->categories()]);
+        return view('raw-materials.form', ['material' => new RawMaterial, 'categories' => $this->categories(), 'unitLocked' => false]);
     }
 
     public function store(Request $request)
@@ -114,26 +114,32 @@ class RawMaterialController extends Controller
     {
         abort_if($rawMaterial->archived_at, 404);
 
-        return view('raw-materials.form', ['material' => $rawMaterial, 'categories' => $this->categories()]);
+        return view('raw-materials.form', [
+            'material' => $rawMaterial,
+            'categories' => $this->categories(),
+            'unitLocked' => $rawMaterial->hasStockOrMovements(),
+        ]);
     }
 
     public function update(Request $request, RawMaterial $rawMaterial)
     {
-        abort_if($rawMaterial->archived_at, 404);
-        $data = $request->validate($this->rules());
-        $this->validateRoll(array_replace($rawMaterial->only(['unit', 'roll_width_ft']), $data));
-        \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
-        if ($data['unit'] !== $rawMaterial->unit) \App\Services\MaterialQuantity::validate($data['unit'], $rawMaterial->quantity, 'unit');
-        $rawMaterial->fill($data);
-        if ($rawMaterial->isDirty(['unit', 'roll_width_ft']) && $rawMaterial->products()->exists()) {
-            throw ValidationException::withMessages(['roll_width_ft' => 'This material is linked to products. Keep its stock unit and roll width unchanged; add a separate material for a different roll width.']);
-        }
-        if ($rawMaterial->isDirty()) {
-            DB::transaction(function () use ($rawMaterial) {
-                $rawMaterial->save();
-                ProductActivity::recordForEmployee('updated', $rawMaterial->name, 'updated raw material '.$rawMaterial->name.'.', null, $rawMaterial->id);
-            });
-        }
+        DB::transaction(function () use ($rawMaterial, $request) {
+            $material = RawMaterial::whereKey($rawMaterial->id)->whereNull('archived_at')->lockForUpdate()->firstOrFail();
+            $data = $request->validate($this->rules());
+            $this->validateRoll(array_replace($material->only(['unit', 'roll_width_ft']), $data));
+            \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
+            $material->fill($data);
+            if ($material->isDirty(['unit', 'roll_width_ft']) && $material->products()->exists()) {
+                throw ValidationException::withMessages(['roll_width_ft' => 'This material is linked to products. Keep its stock unit and roll width unchanged; add a separate material for a different roll width.']);
+            }
+            if ($material->isDirty('unit') && $material->hasStockOrMovements()) {
+                throw ValidationException::withMessages(['unit' => 'This material has stock or movement history. Add a separate material to use a different unit.']);
+            }
+            if ($material->isDirty()) {
+                $material->save();
+                ProductActivity::recordForEmployee('updated', $material->name, 'updated raw material '.$material->name.'.', null, $material->id);
+            }
+        });
 
         return redirect()->route('raw-materials.index')->with('success', 'Material updated successfully.');
     }

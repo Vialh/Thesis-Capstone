@@ -36,11 +36,14 @@ class SalesCheckoutTest extends TestCase
 
         $this->assertSame(8, $product->fresh()->stock);
         $this->assertDatabaseCount('sales', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
 
+        $order = session('sales_order');
         $this->get(route('sales.payment'))
             ->assertOk()
             ->assertSee('Sale Summary')
             ->assertSee('Record Sale')
+            ->assertSee('name="order_id" value="'.$order['order_id'].'"', false)
             ->assertDontSee('Cash received')
             ->assertDontSee('Change due')
             ->assertDontSee('name="amount_received"', false)
@@ -48,17 +51,93 @@ class SalesCheckoutTest extends TestCase
             ->assertSee('₱ 30.00')
             ->assertSee('₱ 170.00');
 
-        $this->post(route('sales.complete'))
+        $this->post(route('sales.complete'), ['order_id' => $order['order_id']])
             ->assertRedirect(route('sales.index'))
             ->assertSessionHas('success', 'Sale recorded.');
 
         $this->assertDatabaseHas('sales', [
+            'transaction_reference' => $order['order_id'],
             'product_id' => $product->id,
             'quantity' => 2,
             'total_price' => '170.00',
         ]);
         $this->assertSame(6, $product->fresh()->stock);
         $this->assertSame(1, Sale::count());
+        $this->assertDatabaseHas('stock_movements', [
+            'product_id' => $product->id,
+            'type' => 'out',
+            'quantity' => 2,
+            'remarks' => 'Sold',
+        ]);
+        $this->get(route('stock.index'))->assertOk()->assertSee('Photo Print')->assertSee('STOCK OUT')->assertSee('Sold');
+        $this->get(route('reports.index', ['movement' => 'out']))->assertOk()
+            ->assertViewHas('movements', fn ($movements) => $movements->total() === 1)
+            ->assertSee('Sold');
+
+        // A retry can still have the original cart if the session was not cleared after the sale committed.
+        $this->withSession(['sales_order' => $order])
+            ->post(route('sales.complete'), ['order_id' => $order['order_id']])
+            ->assertRedirect(route('sales.index'))
+            ->assertSessionHas('success', 'This sale was already recorded.')
+            ->assertSessionMissing('sales_order');
+        $this->assertDatabaseCount('sales', 1);
+        $this->assertDatabaseCount('stock_movements', 1);
+        $this->assertSame(6, $product->fresh()->stock);
+    }
+
+    public function test_an_older_sale_summary_cannot_record_a_newer_order(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $first = Product::create(['name' => 'Mug', 'price' => 50, 'stock' => 10]);
+        $second = Product::create(['name' => 'Shirt', 'price' => 100, 'stock' => 10]);
+
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular', 'items' => [['product_id' => $first->id, 'quantity' => 2]],
+        ])->assertRedirect(route('sales.payment'));
+        $firstOrderId = $this->get(route('sales.payment'))->assertOk()->viewData('orderId');
+
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular', 'items' => [['product_id' => $second->id, 'quantity' => 5]],
+        ])->assertRedirect(route('sales.payment'));
+        $secondOrderId = session('sales_order.order_id');
+        $this->assertNotSame($firstOrderId, $secondOrderId);
+
+        $this->post(route('sales.complete'), ['order_id' => $firstOrderId])
+            ->assertRedirect(route('sales.payment'))
+            ->assertSessionHasErrors('order_id')
+            ->assertSessionHas('sales_order.order_id', $secondOrderId);
+        $this->assertDatabaseCount('sales', 0);
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertSame(10, $first->fresh()->stock);
+        $this->assertSame(10, $second->fresh()->stock);
+
+        $this->get(route('sales.payment'))->assertOk()->assertViewHas('orderId', $secondOrderId)
+            ->assertSee('This sale summary is out of date. Review the current order before recording the sale.');
+        $this->post(route('sales.complete'), ['order_id' => $secondOrderId])->assertRedirect(route('sales.index'));
+        $this->assertDatabaseHas('sales', ['product_id' => $second->id, 'quantity' => 5]);
+        $this->assertSame(5, $second->fresh()->stock);
+    }
+
+    public function test_a_summary_opened_before_order_ids_were_added_must_be_reviewed_again(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Mug', 'price' => 50, 'stock' => 10]);
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 2]],
+        ])->assertRedirect(route('sales.payment'));
+        $legacyOrder = session('sales_order');
+        unset($legacyOrder['order_id']);
+
+        $this->withSession(['sales_order' => $legacyOrder])->post(route('sales.complete'))
+            ->assertRedirect(route('sales.payment'))->assertSessionHasErrors('order_id');
+        $this->assertDatabaseCount('sales', 0);
+
+        $review = $this->get(route('sales.payment'))->assertOk()->assertSee('Mug');
+        $orderId = $review->viewData('orderId');
+        $review->assertSessionHas('sales_order.order_id', $orderId);
+        $this->post(route('sales.complete'), ['order_id' => $orderId])->assertRedirect(route('sales.index'));
+        $this->assertDatabaseHas('sales', ['product_id' => $product->id, 'quantity' => 2]);
     }
 
     public function test_checkout_rejects_underpayment_without_recording_the_sale(): void
@@ -83,12 +162,13 @@ class SalesCheckoutTest extends TestCase
             ]);
 
         $this->from(route('sales.payment'))
-            ->post(route('sales.complete'), ['amount_received' => '199.99'])
+            ->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => '199.99'])
             ->assertRedirect(route('sales.payment'))
             ->assertSessionHasErrors('amount_received');
 
         $this->assertSame(0, Sale::count());
         $this->assertSame(8, $product->fresh()->stock);
+        $this->assertDatabaseCount('stock_movements', 0);
     }
 
     public function test_checkout_rechecks_stock_before_recording_sale(): void
@@ -116,7 +196,7 @@ class SalesCheckoutTest extends TestCase
         $product->decrement('stock');
 
         $this->from(route('sales.payment'))
-            ->post(route('sales.complete'), ['amount_received' => '300.00'])
+            ->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => '300.00'])
             ->assertRedirect(route('sales.payment'))
             ->assertSessionHasErrors('items');
 
@@ -149,7 +229,7 @@ class SalesCheckoutTest extends TestCase
             ])
             ->assertRedirect(route('sales.payment'));
 
-        $this->post(route('sales.complete'), ['amount_received' => '0.17'])
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => '0.17'])
             ->assertRedirect(route('sales.index'));
 
         $this->assertSame(20, Sale::count());

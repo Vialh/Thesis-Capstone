@@ -2,6 +2,7 @@
 namespace Tests\Feature;
 
 use App\Models\AdminAuditLog;
+use App\Models\PasswordRecoveryRequest;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Sale;
@@ -46,7 +47,10 @@ class ShopManagementTest extends TestCase
         $admin = $this->admin();
         $otherAdmin = $this->admin();
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
-        $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertSee('Manage Accounts')->assertSee($otherAdmin->email)->assertSee($employee->email)->assertSee('Change access')->assertSee('Edit details')->assertSee('Archived Accounts');
+        $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertSee('Manage Accounts')->assertSee($otherAdmin->email)->assertSee($employee->email)->assertSee('Edit details')->assertSee('Archived Accounts')
+            ->assertSee('data-access-url="'.route('admin.manage.access.update', $otherAdmin).'"', false)
+            ->assertDontSee('data-access-url="'.route('admin.manage.access.update', $employee).'"', false)
+            ->assertDontSee('<option value="admin">', false);
         $this->get('/admin/manage/access?search=Example')->assertRedirect(route('admin.accounts.index', ['search' => 'Example']));
         $this->put(route('admin.accounts.update', $otherAdmin), ['first_name' => 'Updated', 'last_name' => 'Administrator', 'email' => $otherAdmin->email])->assertSessionHasNoErrors();
         $this->assertSame('admin', $otherAdmin->fresh()->role);
@@ -60,17 +64,31 @@ class ShopManagementTest extends TestCase
         $this->get('/admin/manage')->assertOk()->assertSee('Manage Accounts')->assertDontSee('Manage account access')->assertDontSee('Manage employees');
     }
 
-    public function test_account_access_changes_require_password_and_cannot_remove_the_last_admin(): void
+    public function test_admin_can_remove_admin_access_but_cannot_grant_it(): void
     {
         $admin = $this->admin();
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
-        $this->actingAs($admin)->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        $this->actingAs($admin)->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'OwnerPassword123!'])->assertSessionHasErrors('role');
         $this->assertSame('employee', $employee->fresh()->role);
+        $this->assertDatabaseMissing('admin_audit_logs', ['action' => 'access_changed', 'subject' => $employee->email]);
         $this->patch('/admin/manage/access/'.$admin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertSessionHasErrors('role');
+        $otherAdmin = $this->admin();
+        $this->patch('/admin/manage/access/'.$otherAdmin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertSessionHasNoErrors();
+        $this->assertSame('employee', $otherAdmin->fresh()->role);
+    }
+
+    public function test_super_admin_can_grant_admin_access_after_confirming_password(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'OwnerPassword123!']);
+        $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+        $this->actingAs($superAdmin)->get('/admin/accounts')->assertOk()
+            ->assertSee('data-access-url="'.route('admin.manage.access.update', $employee).'"', false)
+            ->assertSee('<option value="admin">', false);
+        $this->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        $this->assertSame('employee', $employee->fresh()->role);
         $this->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'OwnerPassword123!'])->assertSessionHasNoErrors();
         $this->assertSame('admin', $employee->fresh()->role);
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'access_changed', 'subject' => $employee->email]);
-        $this->patch('/admin/manage/access/'.$employee->id, ['role' => 'super_admin', 'current_password' => 'OwnerPassword123!'])->assertSessionHasErrors('role');
     }
 
     public function test_discount_is_used_by_frontend_and_payment_and_is_frozen_at_checkout(): void
@@ -82,7 +100,7 @@ class ShopManagementTest extends TestCase
         $this->post('/sales/checkout', ['customer_type' => 'reseller', 'items' => [['product_id' => $product->id, 'quantity' => 1]]])->assertSessionHasNoErrors();
         ShopSettings::save(array_replace(ShopSettings::get(), ['reseller_discount' => 10]));
         $this->get('/sales/payment')->assertOk()->assertDontSee('My Print Shop')->assertSee('20%')->assertSee('80.00');
-        $this->post('/sales/payment', ['amount_received' => 100])->assertSessionHasNoErrors();
+        $this->post('/sales/payment', ['order_id' => session('sales_order.order_id'), 'amount_received' => 100])->assertSessionHasNoErrors();
         $this->assertSame('80.00', Sale::sole()->total_price);
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'settings_updated']);
     }
@@ -127,8 +145,10 @@ class ShopManagementTest extends TestCase
         $contents = app(ShopBackup::class)->export();
         $product->update(['name' => 'Latest product']);
         Storage::disk('public')->put('products/test.png', 'latest photo');
-        $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('shop.cmt', $contents)])->assertOk();
-        $this->post('/admin/manage/backups/restore', ['current_password' => 'OwnerPassword123!', 'confirm_restore' => 1])->assertRedirect('/login')->assertSessionHasNoErrors();
+        $preview = $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('shop.cmt', $contents)])->assertOk();
+        $this->post('/admin/manage/backups/restore', [
+            'preview_id' => $preview->viewData('previewId'), 'current_password' => 'OwnerPassword123!', 'confirm_restore' => 1,
+        ])->assertRedirect('/login')->assertSessionHasNoErrors();
         $restored = Product::findOrFail($product->id);
         $this->assertSame('Original product', $restored->name);
         $this->assertSame('old photo', Storage::disk('public')->get($restored->image));
@@ -141,5 +161,56 @@ class ShopManagementTest extends TestCase
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'backup_restored']);
         $this->post('/login/admin', ['email' => $admin->email, 'password' => 'OwnerPassword123!'])->assertSessionHasNoErrors();
         $this->get('/admin/manage')->assertOk();
+    }
+
+    public function test_an_older_backup_preview_cannot_restore_a_different_file(): void
+    {
+        Storage::fake('local');
+        $admin = $this->admin();
+        $admin->update(['role' => 'super_admin']);
+        $this->actingAs($admin)->withCookie(config('session.cookie'), session()->getId());
+        $backup = app(ShopBackup::class);
+        Product::create(['name' => 'First snapshot', 'price' => 10]);
+        $first = $backup->export();
+        Product::create(['name' => 'Second snapshot only', 'price' => 10]);
+        $second = $backup->export();
+        Product::create(['name' => 'Current only', 'price' => 10]);
+
+        $firstPreview = $this->post(route('admin.manage.backups.review'), [
+            'backup' => UploadedFile::fake()->createWithContent('first.cmt', $first),
+        ])->assertOk()->assertSee('1 products');
+        $firstPreviewId = $firstPreview->viewData('previewId');
+        $firstPreview->assertSee('name="preview_id" value="'.$firstPreviewId.'"', false);
+        $secondPreview = $this->post(route('admin.manage.backups.review'), [
+            'backup' => UploadedFile::fake()->createWithContent('second.cmt', $second),
+        ])->assertOk()->assertSee('2 products');
+        $this->assertNotSame($firstPreviewId, $secondPreview->viewData('previewId'));
+
+        $this->post(route('admin.manage.backups.restore'), [
+            'preview_id' => $firstPreviewId, 'current_password' => 'OwnerPassword123!', 'confirm_restore' => 1,
+        ])->assertRedirect(route('admin.manage.backups'))->assertSessionHasErrors('backup');
+        $this->assertDatabaseHas('products', ['name' => 'Current only']);
+        $this->assertDatabaseMissing('admin_audit_logs', ['action' => 'backup_safety_copy']);
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_restoring_a_backup_invalidates_temporary_passwords_but_keeps_regular_ones(): void
+    {
+        $this->admin();
+        $temporary = 'Expired-Temporary-123!';
+        $employee = User::factory()->create([
+            'role' => 'employee', 'status' => 'active', 'password' => $temporary, 'must_change_password' => true,
+        ]);
+        $regularEmployee = User::factory()->create(['role' => 'employee', 'status' => 'active', 'password' => 'Regular123!']);
+        PasswordRecoveryRequest::create(['user_id' => $employee->id, 'status' => 'approved', 'expires_at' => now()->subHour()]);
+        $backup = app(ShopBackup::class);
+        $saved = $backup->inspect($backup->export());
+        $backup->restore($saved);
+
+        $this->post('/login', ['email' => $employee->email, 'password' => $temporary])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHas('success');
+        $this->assertDatabaseHas('password_recovery_requests', ['user_id' => $employee->id, 'status' => 'pending']);
+        $this->post('/login', ['email' => $regularEmployee->email, 'password' => 'Regular123!'])->assertRedirect(route('employee.dashboard'));
     }
 }

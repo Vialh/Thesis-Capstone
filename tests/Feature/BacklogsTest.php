@@ -50,9 +50,9 @@ class BacklogsTest extends TestCase
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'user_id' => $other->id, 'items' => [
             ['product_id' => $first->id, 'quantity' => 1], ['product_id' => $second->id, 'quantity' => 1],
         ]])->assertSessionHasNoErrors();
-        $this->post(route('sales.complete'), ['amount_received' => 1])->assertSessionHasErrors('amount_received');
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 1])->assertSessionHasErrors('amount_received');
         $this->assertDatabaseCount('sales', 0);
-        $this->post(route('sales.complete'), ['amount_received' => 30, 'user_id' => $other->id, 'cashier_name' => 'Forged cashier'])->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 30, 'user_id' => $other->id, 'cashier_name' => 'Forged cashier'])->assertSessionHasNoErrors();
         $sales = Sale::orderBy('id')->get();
         $this->assertCount(2, $sales);
         foreach ($sales as $sale) {

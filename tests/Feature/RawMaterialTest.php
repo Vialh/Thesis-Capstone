@@ -36,6 +36,26 @@ class RawMaterialTest extends TestCase
         $this->get('/reports?inventory=materials')->assertOk()->assertSee('Premium Paper')->assertDontSee('Inventory Alerts');
     }
 
+    public function test_material_units_can_only_change_before_stock_and_movements_exist(): void
+    {
+        $this->login();
+        $data = ['name' => 'Solution', 'unit' => 'liter', 'minimum_stock' => 0, 'unit_cost' => 10];
+        $stocked = RawMaterial::create($data + ['quantity' => 2]);
+        $used = RawMaterial::create($data + ['quantity' => 0]);
+        $used->movements()->create(['type' => 'adjustment_out', 'quantity' => 2, 'quantity_before' => 2, 'quantity_after' => 0]);
+        $unused = RawMaterial::create($data + ['quantity' => 0]);
+        $update = array_replace($data, ['unit' => 'ml']);
+
+        foreach ([$stocked, $used] as $material) {
+            $this->get(route('raw-materials.edit', $material))->assertOk()->assertViewHas('unitLocked', true);
+            $this->put(route('raw-materials.update', $material), $update)->assertSessionHasErrors('unit');
+            $this->assertSame('liter', $material->fresh()->unit);
+        }
+        $this->assertSame('2.000', $stocked->fresh()->quantity);
+        $this->put(route('raw-materials.update', $unused), $update)->assertSessionHasNoErrors();
+        $this->assertSame('ml', $unused->fresh()->unit);
+    }
+
     public function test_stock_updates_dashboard_and_cannot_go_negative(): void
     {
         $this->login();

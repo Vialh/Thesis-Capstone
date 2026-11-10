@@ -72,7 +72,7 @@ class WorkflowReliabilityTest extends TestCase
         $product = Product::create(['name' => 'Print', 'price' => 10, 'stock' => 5]);
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 2]]])->assertSessionHasNoErrors();
         $product->update(['price' => 12]);
-        $this->from(route('sales.payment'))->post(route('sales.complete'), ['amount_received' => 30])->assertSessionHasErrors('items');
+        $this->from(route('sales.payment'))->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 30])->assertSessionHasErrors('items');
         $this->assertDatabaseCount('sales', 0);
         $this->assertSame(5, $product->fresh()->stock);
         $this->get(route('sales.payment'))->assertRedirect(route('sales.index'))->assertSessionHas('error')->assertSessionMissing('sales_order');
@@ -83,7 +83,7 @@ class WorkflowReliabilityTest extends TestCase
         $this->employee();
         $product = Product::create(['name' => 'Complimentary print', 'price' => 0, 'stock' => 5]);
         $this->post(route('sales.checkout'), ['customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 1]]])->assertSessionHasNoErrors();
-        $this->post(route('sales.complete'), ['amount_received' => 0])->assertSessionHasNoErrors()->assertRedirect(route('sales.index'));
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 0])->assertSessionHasNoErrors()->assertRedirect(route('sales.index'));
         $this->assertDatabaseHas('sales', ['product_id' => $product->id, 'total_price' => 0]);
         $this->assertSame(4, $product->fresh()->stock);
     }

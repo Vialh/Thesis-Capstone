@@ -114,7 +114,7 @@ class BulkRestockTest extends TestCase
         $p = Product::create(['name' => 'Flyer', 'price' => 10, 'stock' => 0]);
         $p->rawMaterials()->attach($m, ['quantity_per_unit' => 1.5]);
         $this->post(route('sales.checkout'), ['customer_type' => 'reseller', 'items' => [['product_id' => $p->id, 'quantity' => 2]]])->assertRedirect(route('sales.payment'));
-        $this->post(route('sales.complete'), ['amount_received' => 20])->assertRedirect(route('sales.index'));
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id'), 'amount_received' => 20])->assertRedirect(route('sales.index'));
         $sale = Sale::first();
         $this->assertSame('6.00', $sale->material_cost);
         $this->assertSame('17.00', $sale->total_price);
