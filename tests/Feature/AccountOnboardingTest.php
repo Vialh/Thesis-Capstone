@@ -17,6 +17,8 @@ class AccountOnboardingTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->actingAs($admin)->get(route('admin.accounts.create'))->assertOk()
             ->assertSee('A temporary password is generated for you.')
+            ->assertSee('id="role" value="Employee" readonly', false)
+            ->assertDontSee('<select id="role"', false)
             ->assertDontSee('name="password"', false);
         $this->post(route('admin.accounts.store'), [
             'first_name' => 'New', 'last_name' => 'Employee', 'email' => 'new@example.test',
@@ -36,6 +38,30 @@ class AccountOnboardingTest extends TestCase
             ->assertSee('Copy password')->assertHeader('Cache-Control', 'no-store, private');
         $this->get(route('admin.accounts.index'))->assertOk()->assertDontSee($temporary)
             ->assertDontSee('Temporary password — copy it now');
+    }
+
+    public function test_super_admin_can_choose_admin_or_employee_when_creating_an_account(): void
+    {
+        $superAdmin = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $this->actingAs($superAdmin)->get(route('admin.accounts.create'))->assertOk()
+            ->assertSee('<select id="role" name="role"', false)
+            ->assertSee('<option value="employee"', false)
+            ->assertSee('<option value="admin"', false)
+            ->assertDontSee('<option value="super_admin"', false);
+
+        foreach (['admin', 'employee'] as $role) {
+            $email = "{$role}@example.test";
+            $this->post(route('admin.accounts.store'), [
+                'first_name' => 'New', 'last_name' => 'Account', 'email' => $email, 'role' => $role,
+            ])->assertRedirect(route('admin.accounts.index'))
+                ->assertSessionHas('success', ucfirst($role).' account created successfully.');
+            $this->assertDatabaseHas('users', ['email' => $email, 'role' => $role, 'must_change_password' => true]);
+        }
+
+        $this->post(route('admin.accounts.store'), [
+            'first_name' => 'New', 'last_name' => 'Account', 'email' => 'owner@example.test', 'role' => 'super_admin',
+        ])->assertSessionHasErrors('role');
+        $this->assertDatabaseMissing('users', ['email' => 'owner@example.test']);
     }
 
     public function test_first_login_requires_change_before_any_workspace_access(): void

@@ -66,6 +66,7 @@ class AccountController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateAccount($request);
+        $role = $validated['role'] ?? 'employee';
         $name = trim($validated['first_name'].' '.$validated['last_name']);
         $temporaryPassword = Str::password(20);
 
@@ -75,15 +76,15 @@ class AccountController extends Controller
             'email' => $validated['email'],
             'password' => $temporaryPassword,
             'must_change_password' => true,
-            'role' => 'employee',
+            'role' => $role,
             'status' => 'active',
             'archived_at' => null,
         ]);
 
-        \App\Models\AdminAuditLog::record('employee_created', $validated['email'], 'Created an employee account for '.$name.'.');
+        \App\Models\AdminAuditLog::record($role.'_created', $validated['email'], "Created an {$role} account for {$name}.");
 
         return redirect()->route('admin.accounts.index')->with([
-            'success' => 'Employee account created successfully.',
+            'success' => ucfirst($role).' account created successfully.',
             'temporary_password' => Crypt::encryptString($temporaryPassword),
             'temporary_password_email' => $validated['email'],
         ]);
@@ -157,6 +158,9 @@ class AccountController extends Controller
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+            'role' => ! $user && $request->user()->isSuperAdmin()
+                ? ['sometimes', 'required', 'string', Rule::in(['admin', 'employee'])]
+                : ['exclude'],
             'password' => $user ? $passwordRules : ['exclude'],
             'status' => $user ? ['sometimes', Rule::in(['active', 'inactive'])] : ['exclude'],
         ]);
