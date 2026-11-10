@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [EnsureActiveAccount::class, \App\Http\Middleware\ShopDataProtection::class]);
+        $middleware->web(append: [EnsureActiveAccount::class, \App\Http\Middleware\ExpireIdleSession::class, \App\Http\Middleware\ShopDataProtection::class]);
         $middleware->alias([
             'admin' => AdminMiddleware::class,
             'password.changed' => RequirePasswordChange::class,
