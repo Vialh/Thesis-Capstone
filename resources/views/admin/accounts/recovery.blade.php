@@ -2,9 +2,9 @@
 @section('title', 'Password recovery requests')
 @section('heading', 'Password recovery requests')
 @section('content')
-<p>Verify the employee’s identity in person before approving a request. Temporary passwords expire after 24 hours and can be used for one sign-in.</p>
+<p>Verify the employeeâ€™s identity in person before approving a request. Temporary passwords expire after 24 hours and can be used for one sign-in.</p>
 @if($temporaryPassword)
-<section class="credential-note"><h2>Temporary password — copy it now</h2><p>Give this password privately to {{ $temporaryEmail }}. It will not be shown again.</p>
+<section class="credential-note"><h2>Temporary password â€” copy it now</h2><p>Give this password privately to {{ $temporaryEmail }}. It will not be shown again.</p>
 <div class="credential-copy"><input id="recoveryPassword" value="{{ $temporaryPassword }}" readonly aria-label="Temporary recovery password" autocomplete="off"><button type="button" data-copy-password="recoveryPassword">Copy password</button></div><p class="copy-status" role="status"></p></section>
 <script src="{{ asset('js/account-onboarding.js') }}" defer></script>
 @endif

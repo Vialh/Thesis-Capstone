@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminAuditLog;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductActivity;
@@ -252,7 +253,7 @@ class ProductController extends Controller
 
     public function archive(Product $product)
     {
-        $product->update(['archived_at' => now()]);
+        $this->setArchived($product, true);
 
         return redirect()
             ->route('products.index')
@@ -261,10 +262,26 @@ class ProductController extends Controller
 
     public function restore(Product $product)
     {
-        $product->update(['archived_at' => null]);
+        $this->setArchived($product, false);
 
         return redirect()
             ->route('products.archived')
             ->with('success', 'Product restored successfully.');
+    }
+
+    private function setArchived(Product $product, bool $archived): void
+    {
+        DB::transaction(function () use ($product, $archived) {
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+            if (($product->archived_at !== null) === $archived) {
+                return;
+            }
+
+            $product->update(['archived_at' => $archived ? now() : null]);
+            $action = $archived ? 'archived' : 'restored';
+            AdminAuditLog::record('product_'.$action, $product->name, ucfirst($action).' product '.$product->name.'.', [
+                'product_id' => $product->id,
+            ]);
+        });
     }
 }

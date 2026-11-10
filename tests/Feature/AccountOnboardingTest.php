@@ -73,7 +73,9 @@ class AccountOnboardingTest extends TestCase
         }
         $this->post('/products', [])->assertRedirect(route('password.change'));
         $this->get('/login')->assertRedirect(route('password.change'));
-        $this->get(route('password.change'))->assertOk()->assertSee('Choose your password.');
+        $this->get(route('password.change'))->assertOk()->assertSee('Choose your password.')
+            ->assertSee('At least one uppercase letter (A–Z)')
+            ->assertSee('At least one number (0–9)');
         $this->post(route('password.change.store'), [
             'current_password' => 'Temporary-Password-1', 'password' => 'My-new-password-2', 'password_confirmation' => 'My-new-password-2',
         ])->assertRedirect(route('employee.dashboard'))->assertSessionHasNoErrors();

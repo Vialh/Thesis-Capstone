@@ -26,9 +26,9 @@ class RawMaterialController extends Controller
             $query->where('category', $category);
         }
         match ($filters['status'] ?? 'all') {
-            'low_stock' => $query->whereColumn('quantity', '<=', 'minimum_stock'),
+            'low_stock' => $query->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'minimum_stock'),
             'out_of_stock' => $query->where('quantity', '<=', 0),
-            'in_stock' => $query->whereColumn('quantity', '>', 'minimum_stock'),
+            'in_stock' => $query->where('quantity', '>', 0)->whereColumn('quantity', '>', 'minimum_stock'),
             default => null,
         };
         $materials = $query->orderBy('name')->orderBy('id')->paginate(5)->withQueryString();

@@ -36,6 +36,22 @@ class RawMaterialTest extends TestCase
         $this->get('/reports?inventory=materials')->assertOk()->assertSee('Premium Paper')->assertDontSee('Inventory Alerts');
     }
 
+    public function test_stock_filters_match_reports_and_keep_empty_materials_out_of_low_stock(): void
+    {
+        $this->login();
+        $stockByStatus = ['out_of_stock' => 0, 'low_stock' => 5, 'in_stock' => 6];
+        foreach ($stockByStatus as $status => $quantity) {
+            RawMaterial::create(['name' => $status, 'unit' => 'ml', 'quantity' => $quantity, 'minimum_stock' => 5]);
+        }
+
+        foreach (array_keys($stockByStatus) as $status) {
+            $this->get(route('raw-materials.index', ['status' => $status]))->assertOk()
+                ->assertViewHas('materials', fn ($materials) => $materials->pluck('name')->all() === [$status]);
+            $this->get(route('reports.index', ['inventory' => 'materials', 'status' => $status]))->assertOk()
+                ->assertViewHas('rows', fn ($rows) => $rows->pluck('name')->all() === [$status]);
+        }
+    }
+
     public function test_material_units_can_only_change_before_stock_and_movements_exist(): void
     {
         $this->login();
