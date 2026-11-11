@@ -5,7 +5,7 @@
 <div>
         <section class="panel">
 
-            <p class="muted">Review the order and record the sale.</p>
+
 
             <div>
                 @foreach ($items as $item)

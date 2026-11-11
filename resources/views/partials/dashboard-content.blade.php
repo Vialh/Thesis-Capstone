@@ -9,7 +9,7 @@
         <div>
             <p class="dashboard-kicker">PRINTING SERVICES OVERVIEW</p>
             <h1>Welcome Back, {{ auth()->user()->name }}!</h1>
-            <p>Here’s what’s happening in your print shop today.</p>
+
         </div>
     </div>
 
@@ -18,7 +18,7 @@
             <span class="metric-icon"><x-icon name="package" /></span>
             <span class="metric-label">Total Products</span>
             <strong>{{ number_format($productCount) }}</strong>
-            <small>Active products</small>
+
         </a>
         <a class="dashboard-metric metric-materials" href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}">
             <span class="metric-icon"><x-icon name="layers" /></span>
@@ -30,13 +30,13 @@
             <span class="metric-icon"><x-icon name="file" /></span>
             <span class="metric-label">Sales This Month</span>
             <strong>₱ {{ number_format((float) $totalSalesThisMonth, 2) }}</strong>
-            <small>Paid sales</small>
+
         </a>
         <a class="dashboard-metric metric-orders" href="{{ route('reports.index', ['tab' => 'sales']) }}#sales-history">
             <span class="metric-icon"><x-icon name="cart" /></span>
             <span class="metric-label">Sale Entries (This Month)</span>
             <strong>{{ number_format($totalOrdersThisMonth) }}</strong>
-            <small>One entry per product line</small>
+
         </a>
     </div>
 </section>

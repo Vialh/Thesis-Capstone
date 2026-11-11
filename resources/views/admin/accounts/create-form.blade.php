@@ -18,6 +18,6 @@
             </div>
         </div>
         @error('role')<p class="field-error" role="alert">{{ $message }}</p>@enderror
-        <div class="account-note"><strong>A temporary password is generated for you.</strong><p>It will appear once after you create the account. Give it to the account holder, who will choose their own password when they first sign in.</p></div>
+
         <div class="form-actions"><button type="submit">Create Account</button></div>
     </form>

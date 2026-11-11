@@ -1,6 +1,6 @@
 <section class="panel report-section">
     <h2>Recent Stock Movements</h2>
-    <p class="report-note">{{ $filters['inventory'] === 'products' ? 'Includes raw-material usage from paid sales and existing product stock movements.' : 'Includes stock additions, adjustments, and raw materials consumed by paid sales.' }} Date and movement filters apply to this history.</p>
+
     <table class="mobile-records">
         <thead><tr><th>Item</th><th>Source</th><th>Movement type</th><th>Quantity</th><th>Remarks</th><th>Date and time</th></tr></thead>
         <tbody>

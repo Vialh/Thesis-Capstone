@@ -1,6 +1,6 @@
 <section class="panel report-section">
     <h2>Restocking History</h2>
-    <p class="report-note">Supplier and purchase prices are saved per delivery. Only deliveries recorded through Bulk Restock are included in purchase totals.</p>
+
     <table class="mobile-records">
         <thead><tr><th>Batch / Date</th><th>Supplier / Reference</th><th>Materials &amp; Purchase Costs</th><th>Total Cost</th><th>Recorded By</th></tr></thead>
         <tbody>

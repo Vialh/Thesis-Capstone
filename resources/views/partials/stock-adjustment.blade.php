@@ -2,7 +2,7 @@
     <div class="stock-adjust-header"><h2 id="stockAdjustTitle">Adjust Stock</h2><button type="button" class="popup-close" data-stock-close aria-label="Close stock adjustment">&times;</button></div>
     <div class="stock-adjust-body">
         <h3 data-stock-name></h3><p>Current stock: <strong data-stock-current></strong></p>
-        <p data-stock-ink-help hidden>Ink is counted in liters. Remove stock only when a bottle is empty; enter that bottle's volume (for example, 1 for a 1-liter bottle). No ink is deducted per sale.</p>
+
         <form method="POST" data-stock-form class="material-stock-form">@csrf
             <input type="hidden" name="request_key">
             <fieldset class="stock-movement-choice"><legend>What would you like to do?</legend><label><input type="radio" name="type" value="stock_in" checked> Add Stock</label><label><input type="radio" name="type" value="adjustment_out"> <span data-stock-remove-label>Remove Stock</span></label></fieldset>

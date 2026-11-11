@@ -16,7 +16,7 @@ class AccountOnboardingTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->actingAs($admin)->get(route('admin.accounts.create'))->assertOk()
-            ->assertSee('A temporary password is generated for you.')
+            ->assertDontSee('A temporary password is generated for you.')
             ->assertSee('id="role" value="Employee" readonly', false)
             ->assertDontSee('<select id="role"', false)
             ->assertDontSee('name="password"', false);

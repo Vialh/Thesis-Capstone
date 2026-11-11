@@ -107,7 +107,7 @@
 
     <main class="content">
         <header class="topbar">
-            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Product Inventory</h1><p class="page-description">Manage your print products and prices.</p></div>
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Product Inventory</h1></div>
             @include('partials.account-header')
         </header>
 
@@ -304,7 +304,7 @@
                             <label for="modal_image">Product Image</label>
                             <input type="file" id="modal_image" name="image" accept="image/jpeg,image/png,image/webp">
                             @if(old('_product_form', 'create') === 'create') @error('image')<p class="field-error" id="modal_image_error" role="alert">{{ $message }}</p>@enderror @endif
-                            <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB, 16 megapixels and 8,192 pixels on either side.</small>
+
                             <div class="image-upload-preview" id="addImagePreview" aria-live="polite">
                                 <img id="addImagePreviewImg" alt="Selected product preview" data-product-image="{{ asset('images/product-placeholder.svg') }}" />
                                 <div class="placeholder">No image selected</div>
@@ -369,7 +369,7 @@
                             <label for="edit_image">Product Image</label>
                             <input type="file" id="edit_image" name="image" accept="image/jpeg,image/png,image/webp">
                             @if(old('_product_form', 'create') === 'edit') @error('image')<p class="field-error" id="edit_image_error" role="alert">{{ $message }}</p>@enderror @endif
-                            <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB, 16 megapixels and 8,192 pixels on either side.</small>
+
                             <div class="image-upload-preview" id="editImagePreview" aria-live="polite">
                                 <img id="editImagePreviewImg" alt="Selected product preview" data-product-image="{{ asset('images/product-placeholder.svg') }}" />
                                 <div class="placeholder">No image selected</div>

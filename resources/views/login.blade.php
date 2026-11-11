@@ -52,7 +52,7 @@
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="login-box">
                 <h1>{{ $loginRole === 'admin' ? 'Admin sign in' : 'Employee sign in' }}</h1>
-                <p class="login-intro">Manage your products, materials, and sales in one place.</p>
+
                 @if(session('success'))<p class="login-intro" role="status">{{ session('success') }}</p>@endif
                 @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route($loginRole === 'admin' ? 'login.admin.submit' : 'login.submit') }}">

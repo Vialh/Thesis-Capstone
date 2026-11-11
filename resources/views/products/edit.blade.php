@@ -22,15 +22,15 @@
             @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->all())])
             <div class="form-group full">
                 <label for="image">Product Image</label>
-                <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image_help{{ $errors->has('image') ? ' image_error' : '' }}" @if($errors->has('image')) aria-invalid="true" @endif>
-                <small id="image_help">JPG, PNG or WebP only. Maximum 2 MB, 16 megapixels and 8,192 pixels on either side. Leave blank to keep the saved photo. A replacement takes priority over removing the saved photo.</small>
+                <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" @if($errors->has('image')) aria-describedby="image_error" @endif @if($errors->has('image')) aria-invalid="true" @endif>
+
                 @error('image')<p class="field-error" id="image_error" role="alert">{{ $message }}</p>@enderror
             </div>
             @if($product->image)
             <div class="form-group full">
                 <img src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" width="100" height="100" style="object-fit:cover;border-radius:10px" data-product-image="{{ asset('images/product-placeholder.svg') }}">
                 <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" name="remove_image" value="1" style="width:auto" @checked(old('remove_image'))>Remove saved photo</label>
-                <small>The photo will be removed when you save changes.</small>
+
             </div>
             @endif
         </div>

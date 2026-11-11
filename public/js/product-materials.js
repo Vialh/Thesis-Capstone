@@ -87,7 +87,7 @@
             state.next = null;
             button.hidden = true;
             button.disabled = false;
-            status.textContent = 'Choose a product category to load materials.';
+            status.textContent = '';
             return;
         }
         if (!search) url.searchParams.set('product_category', category.value);
@@ -108,7 +108,7 @@
             button.hidden = !result.next;
             button.textContent = 'Load more materials';
             status.textContent = result.count
-                ? 'Select the materials you use and enter the quantity per print.'
+                ? ''
                 : 'No matching materials. Your selections are kept below.';
         } catch (error) {
             if (error.name !== 'AbortError') {
@@ -148,7 +148,7 @@
         if (state.selectionVersion !== version) return;
         applySelection(prefix, selected);
         if (submit) submit.disabled = false;
-        picker.querySelector('[data-material-status]').textContent = 'Search or browse to add more materials.';
+        picker.querySelector('[data-material-status]').textContent = '';
     };
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-material-picker]').forEach(picker => {

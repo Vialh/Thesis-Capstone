@@ -15,7 +15,7 @@
     $filterInput = fn ($key) => is_string(old($key)) ? old($key) : $filters[$key];
 @endphp
 <link rel="stylesheet" href="{{ asset('css/reports.css') }}?v={{ filemtime(public_path('css/reports.css')) }}">
-<div class="toolbar"><div><h2>Stock Movement &amp; Sales Reports</h2><p class="report-note">Stock movement history, sales, and restocking purchases for your print shop.</p></div></div>
+<div class="toolbar"><div><h2>Stock Movement &amp; Sales Reports</h2></div></div>
 <section class="panel report-section">
     <h2>Filter Reports</h2>
     <form method="GET" action="{{ route('reports.index') }}" class="report-filters filter-form">

@@ -59,7 +59,7 @@
 
     <main class="content">
         <header class="topbar">
-            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Orders</h1><p class="page-description">Build an order and record a payment.</p></div>
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Orders</h1></div>
             @include('partials.account-header')
         </header>
 

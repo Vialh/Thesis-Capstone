@@ -25,13 +25,20 @@ class ShopManagementController extends Controller
     }
     public function updateSettings(Request $request)
     {
-        $values = $request->validate(['reseller_discount' => 'required|numeric|min:0|max:100|decimal:0,2']);
+        $values = $request->validate([
+            'reseller_discount' => ['bail', 'required', 'regex:/\A[0-9]+(?:\.[0-9]{1,2})?\z/', 'numeric', 'gt:1', 'max:100', 'decimal:0,2'],
+        ], [
+            'reseller_discount.required' => 'Enter a reseller discount greater than 1% and no more than 100%.',
+            'reseller_discount.regex' => 'Enter numbers only, with up to two decimal places.',
+            'reseller_discount.gt' => 'The reseller discount must be greater than 1%.',
+            'reseller_discount.max' => 'The reseller discount must not exceed 100%.',
+        ]);
         DB::transaction(function () use ($values) {
             $before = ShopSettings::get();
             ShopSettings::save(array_replace($before, $values));
             AdminAuditLog::record('settings_updated', 'Reseller discount', 'Updated the reseller discount from '.$before['reseller_discount'].'% to '.$values['reseller_discount'].'%.', ['before' => $before['reseller_discount'], 'after' => $values['reseller_discount']]);
         });
-        return back()->with('success', 'Sales discount saved. The discount applies to new checkouts. Orders already at payment keep their original discount.');
+        return back()->with('success', 'Sales discount saved.');
     }
     public function access(Request $request)
     {

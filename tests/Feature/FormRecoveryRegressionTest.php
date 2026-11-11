@@ -39,11 +39,11 @@ class FormRecoveryRegressionTest extends TestCase
             ->assertViewHas('filters', fn ($filters) => $filters['from'] === null && $filters['to'] === null);
     }
 
-    public function test_ink_guidance_matches_enforced_liter_requirement(): void
+    public function test_ink_unit_validation_remains_enforced_without_explanatory_text(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
         $this->get('/raw-materials')->assertOk()->assertSee('e.g. sheet, meter, liter')
-            ->assertSee('For ink, use liter. Enter ink quantities and prices per liter.')
+            ->assertDontSee('For ink, use liter. Enter ink quantities and prices per liter.')
             ->assertDontSee('e.g. sheet, meter, ml');
         $data = ['name' => 'Ink for validation', 'category' => 'Inks', 'unit' => 'ml', 'quantity' => 0, 'minimum_stock' => 0, 'unit_cost' => 1];
         $this->postJson('/raw-materials', $data)->assertUnprocessable()->assertJsonValidationErrors('unit');

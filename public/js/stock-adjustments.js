@@ -25,12 +25,12 @@
         quantity.setCustomValidity(quantity.value && invalid ? 'The resulting stock must stay between 0 and 999,999,999.999.' : '');
         dialog.querySelector('[data-stock-preview]').textContent = quantity.value
             ? (invalid ? 'This quantity would put stock outside the allowed range.' : 'Stock after saving: ' + format(after / 1000) + ' ' + material.unit)
-            : 'Enter a quantity to preview the updated stock.';
+            : '';
         save.disabled = !ready || saving;
     };
     const fill = value => {
         material = value;
-        dialog.querySelector('[data-stock-ink-help]').hidden = !value.is_ink;
+
         dialog.querySelector('[data-stock-remove-label]').textContent = value.is_ink ? 'Record Empty Bottle' : 'Remove Stock';
         const whole = window.materialUsesWholeQuantities(value.unit);
         quantity.min = whole ? '1' : '0.001';

@@ -6,9 +6,9 @@
     <form method="POST" action="{{ $material->exists ? route('raw-materials.update', $material) : route('raw-materials.store') }}">
         @csrf
         @if($material->exists) @method('PUT') @endif
-        <p>What material are you adding? Choose a type and enter how much you have.</p>
+
         <div class="form-grid">
-            <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type" @disabled($unitLocked)><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (liters)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select><p id="material_type_help" class="material-help"></p></div>
+            <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type" @disabled($unitLocked)><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (liters)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select></div>
             <div><label for="name">Material Name</label><input id="name" name="name" maxlength="255" value="{{ old('name', $material->name) }}" required></div>
             <div>
                 <label for="category">Category</label>
@@ -30,8 +30,8 @@
             <div><label for="unit_cost" id="cost_label">Cost per unit (PHP)</label><input id="unit_cost" type="number" name="unit_cost" min="0" max="9999999999.99" step="0.01" value="{{ old('unit_cost', $material->unit_cost ?? 0) }}" required></div>
             <div><label for="description">Description</label><input id="description" name="description" maxlength="5000" value="{{ old('description', $material->description) }}"></div>
         </div>
-        @if($material->exists)<p>Current stock: {{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $material->unit }}. Use Adjust Stock in the materials list to record stock movements.</p>@endif
-        @if($unitLocked)<p>This material has stock or movement history. Add a separate material to use a different unit.</p>@endif
+        @if($material->exists)<p>Current stock: {{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $material->unit }}</p>@endif
+
 
         <div class="form-actions"><a class="button secondary" href="{{ route('raw-materials.index') }}">Cancel</a><button type="submit">{{ $material->exists ? 'Save Material' : 'Add Material' }}</button></div>
     </form>
@@ -65,12 +65,6 @@
         if (quantityLabel) quantityLabel.textContent = type === 'paper' ? 'How many sheets do you have?' : (type === 'roll' ? 'Length remaining (meters)' : (type === 'ink' ? 'Ink available (liters)' : (type === 'toner' ? 'Toner available (grams)' : 'How much do you have?')));
         document.getElementById('minimum_label').textContent = `Remind me to restock below (${unit + 's'})`;
         document.getElementById('cost_label').textContent = `Cost per ${unit} (PHP)`;
-        document.getElementById('material_type_help').textContent = type === 'paper'
-            ? 'Count individual sheets. Example: 5 reams with 500 sheets each = 2,500 sheets.'
-            : type === 'roll' ? 'Add the roll once. Different print sizes will use this same stock. Example: a 6-foot-wide roll with 50 meters left.'
-            : type === 'ink' ? 'Enter ink stock in liters. Deduct the bottle volume only when the bottle is empty, using Adjust Stock. Ink is not deducted per sale. Keep colors and machine inks separate.'
-            : type === 'toner' ? 'Enter toner weight in grams. Set estimated grams used per copy in the product materials.'
-            : 'Enter the unit you normally use, such as liter or piece.';
     }
     materialType.addEventListener('change', () => {
         if (materialType.value === 'other') stockUnit.value = originalUnit || '';

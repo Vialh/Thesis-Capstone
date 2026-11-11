@@ -4,7 +4,7 @@
 @section('content')
 <section class="panel" style="max-width:480px">
     <h2>{{ $settingUp ? 'Create your six-digit PIN' : 'Enter your six-digit PIN' }}</h2>
-    <p>{{ $settingUp ? 'Confirm your current password to create a PIN for your account settings.' : 'Enter your PIN to open your account settings.' }}</p>
+
     <form method="POST" action="{{ route('super-admin.settings.unlock') }}">
         @csrf
         @if($settingUp)

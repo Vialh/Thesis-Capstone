@@ -1,6 +1,6 @@
 @if($summary['out'] > 0 || $summary['low'] > 0)
 <aside class="report-stock-warning" aria-labelledby="reportStockWarningTitle">
-    <div class="report-warning-heading"><x-icon name="alert" /><div><h2 id="reportStockWarningTitle">Stock needs attention</h2><p>These counts cover all active {{ $filters['inventory'] === 'products' ? 'products' : 'raw materials' }}. Review stock on the Products or Raw Materials page.</p></div></div>
+    <div class="report-warning-heading"><x-icon name="alert" /><div><h2 id="reportStockWarningTitle">Stock needs attention</h2></div></div>
     <div class="report-warning-links">
         <a class="report-warning-item report-warning-unavailable" href="{{ $filters['inventory'] === 'products' ? route('products.index') : route('raw-materials.index', ['status' => 'out_of_stock']) }}">
             <strong>{{ number_format($summary['out']) }} {{ $filters['inventory'] === 'products' ? ($summary['out'] === 1 ? 'product unavailable' : 'products unavailable') : ($summary['out'] === 1 ? 'material out of stock' : 'materials out of stock') }}</strong>

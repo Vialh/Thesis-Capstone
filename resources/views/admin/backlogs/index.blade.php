@@ -3,7 +3,6 @@
 @section('heading', 'Activity History')
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/backlogs.css') }}?v={{ filemtime(public_path('css/backlogs.css')) }}">
-<p class="backlog-intro">Trace completed sales to the person who recorded them and review account sign-ins. Times are shown in Philippine time.</p>
 <nav class="backlog-tabs" aria-label="Backlog history">
     <a class="button {{ $isSales ? '' : 'secondary' }}" href="{{ route('admin.backlogs.index', ['tab' => 'sales']) }}" @if($isSales) aria-current="page" @endif>Sales History</a>
     <a class="button {{ !$isSales && !$isChanges ? '' : 'secondary' }}" href="{{ route('admin.backlogs.index', ['tab' => 'logins']) }}" @if(!$isSales && !$isChanges) aria-current="page" @endif>Login History</a>
@@ -24,8 +23,7 @@
         </div>
     </form>
     @if($isSales)
-        <p class="backlog-note">Each row is a sold item. Older sales without account owner details are marked Not recorded.</p>
-        @if($filters['login'])<p class="backlog-note">Showing sales linked to login #{{ $filters['login'] }}. <a href="{{ route('admin.backlogs.index') }}">Show all sales</a></p>@endif
+        @if($filters['login'])<a class="button secondary" href="{{ route('admin.backlogs.index') }}">Show all sales</a>@endif
         <table class="backlog-table">
             <thead><tr><th>Sale</th><th>Recorded By</th><th>Product</th><th>Quantity</th><th>Amount</th><th>Date and Time</th></tr></thead>
             <tbody>
@@ -54,7 +52,6 @@
         @empty<tr><td colspan="4" class="empty">No shop changes match these filters.</td></tr>@endforelse
         </tbody></table>
     @else
-        <p class="backlog-note">Successful sign-ins are recorded from the time this module was added. No sign-out recorded may mean the browser was closed or the session expired.</p>
         <table class="backlog-table">
             <thead><tr><th>Account</th><th>Role</th><th>Signed In</th><th>Signed Out</th><th>Sales</th></tr></thead>
             <tbody>

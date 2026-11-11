@@ -1,6 +1,6 @@
 @if($productStats['unavailable'] > 0 || $productStats['limited'] > 0)
 <aside class="report-stock-warning" aria-labelledby="reportStockWarningTitle">
-    <div class="report-warning-heading"><x-icon name="alert" /><div><h2 id="reportStockWarningTitle">Stock needs attention</h2><p>These counts cover all active products. Select a warning to view the affected products.</p></div></div>
+    <div class="report-warning-heading"><x-icon name="alert" /><div><h2 id="reportStockWarningTitle">Stock needs attention</h2></div></div>
     <div class="report-warning-links">
         <a class="report-warning-item report-warning-unavailable" href="{{ route('products.index', ['status' => 'out_of_stock']) }}">
             <strong>{{ number_format($productStats['unavailable']) }} {{ $productStats['unavailable'] === 1 ? 'product unavailable' : 'products unavailable' }}</strong>

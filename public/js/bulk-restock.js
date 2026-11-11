@@ -59,7 +59,7 @@
         find('[data-bulk-picker]').hidden = locked;
         find('[data-bulk-back]').hidden = stage !== 'review';
         find('[data-bulk-next]').textContent = stage === 'edit' ? 'Review Restock' : stage === 'review' ? 'Confirm Restock' : 'Done';
-        find('[data-bulk-step]').textContent = stage === 'edit' ? `${rows.size} materials selected` : stage === 'review' ? 'Review quantities, supplier, and costs before confirming.' : 'Restocking saved.';
+        find('[data-bulk-step]').textContent = stage === 'edit' ? `${rows.size} materials selected` : stage === 'review' ? '' : 'Restocking saved.';
         renderChoices(); totals();
     }
     async function review() {

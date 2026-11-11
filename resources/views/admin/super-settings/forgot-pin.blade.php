@@ -4,7 +4,7 @@
 @section('content')
 <section class="panel" style="max-width:480px">
     <h2>Forgot your PIN?</h2>
-    <p>Confirm your current password and choose a new six-digit PIN.</p>
+
     <form method="POST" action="{{ route('super-admin.settings.pin.reset') }}">
         @csrf
         <label for="reset_pin_password">Current password</label><input id="reset_pin_password" name="current_password" type="password" autocomplete="current-password" required>

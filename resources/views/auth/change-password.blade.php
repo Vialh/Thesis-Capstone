@@ -14,7 +14,7 @@
             <span class="setup-account-icon" aria-hidden="true"><x-icon name="user" /></span>
             <p class="eyebrow">YOUR FIRST SIGN-IN</p>
             <h1>Choose your password.</h1>
-            <p class="setup-intro">Welcome, {{ auth()->user()->name }}. Set a password of your own before opening your workspace.</p>
+
             @if($errors->any())<div class="errors" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
             <form method="POST" action="{{ route('password.change.store') }}" id="passwordSetupForm">
                 @csrf
