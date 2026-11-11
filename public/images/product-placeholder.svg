@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" role="img" aria-label="No image available">
+  <rect width="160" height="120" rx="12" fill="#f1f5f9"/>
+  <g fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="53" y="24" width="54" height="43" rx="5"/>
+    <circle cx="91" cy="36" r="4"/>
+    <path d="m54 58 15-15 15 15 9-9 13 13"/>
+  </g>
+  <text x="80" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#475569">No image available</text>
+</svg>

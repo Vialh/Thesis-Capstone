@@ -1,4 +1,5 @@
 <script src="{{ asset('js/request-errors.js') }}?v={{ filemtime(public_path('js/request-errors.js')) }}" defer></script>
+<script src="{{ asset('js/product-images.js') }}?v={{ filemtime(public_path('js/product-images.js')) }}" defer></script>
 @if(session('request_retry'))<meta name="request-retry" content="{{ json_encode(session('request_retry')) }}">@endif
 <link rel="stylesheet" href="{{ asset('css/print-studio.css') }}?v={{ filemtime(public_path('css/print-studio.css')) }}">
 <script src="{{ asset('js/workspace.js') }}?v={{ filemtime(public_path('js/workspace.js')) }}" defer></script>

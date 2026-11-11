@@ -31,7 +31,7 @@
                             @forelse($privateNotifications as $notification)
                                 <div class="notification-item {{ $notification->read_at ? '' : 'unread' }}">
                                     <div class="notification-message">{{ $notification->data['message'] }}</div>
-                                    @if(auth()->user()->isSuperAdmin() && !empty($notification->data['url']))<a href="{{ route('admin.password-recovery.index') }}">Review recovery requests</a>@endif
+                                    @if(auth()->user()->isAdmin() && !empty($notification->data['url']))<a href="{{ route('admin.password-recovery.index') }}">Review recovery requests</a>@endif
                                     <div class="notification-meta">{{ $notification->created_at->format('M d, Y g:i A') }}</div>
                                 </div>
                             @empty

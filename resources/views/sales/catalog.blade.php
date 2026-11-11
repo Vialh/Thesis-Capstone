@@ -8,7 +8,7 @@
                                 <div class="stock">{{ $product->availableQuantity() > 0 ? 'In stock: ' . $product->availableQuantity() : 'Out of stock' }}</div>
                             </div>
                             @if ($product->image)
-                                <img loading="lazy" decoding="async" class="product-image" src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}">
+                                <img loading="lazy" decoding="async" class="product-image" src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" data-product-image="{{ asset('images/product-placeholder.svg') }}">
                             @else
                                 <div class="product-image placeholder" role="img" aria-label="No image for {{ $product->name }}">Image</div>
                             @endif

@@ -188,7 +188,7 @@
                     <td>
                         <div style="display:flex; align-items:center; gap:12px;">
                             @if($product->image)
-                                <img loading="lazy" decoding="async" src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" class="product-image-preview">
+                                <img loading="lazy" decoding="async" src="{{ route('products.image', $product, false) }}" alt="{{ $product->name }}" class="product-image-preview" data-product-image="{{ asset('images/product-placeholder.svg') }}">
                             @else
                                 <div class="product-image-preview" style="display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:0.8125rem;">No image</div>
                             @endif
@@ -306,7 +306,7 @@
                             @if(old('_product_form', 'create') === 'create') @error('image')<p class="field-error" id="modal_image_error" role="alert">{{ $message }}</p>@enderror @endif
                             <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="addImagePreview" aria-live="polite">
-                                <img id="addImagePreviewImg" alt="Selected product preview" />
+                                <img id="addImagePreviewImg" alt="Selected product preview" data-product-image="{{ asset('images/product-placeholder.svg') }}" />
                                 <div class="placeholder">No image selected</div>
                             </div>
                             <button type="button" class="button secondary" data-clear-product-image="modal_image" hidden>Remove selected photo</button>
@@ -371,7 +371,7 @@
                             @if(old('_product_form', 'create') === 'edit') @error('image')<p class="field-error" id="edit_image_error" role="alert">{{ $message }}</p>@enderror @endif
                             <small class="image-upload-help">JPG, PNG or WebP only. Maximum 2 MB.</small>
                             <div class="image-upload-preview" id="editImagePreview" aria-live="polite">
-                                <img id="editImagePreviewImg" alt="Selected product preview" />
+                                <img id="editImagePreviewImg" alt="Selected product preview" data-product-image="{{ asset('images/product-placeholder.svg') }}" />
                                 <div class="placeholder">No image selected</div>
                             </div>
                             <button type="button" class="button secondary" data-clear-product-image="edit_image" hidden>Remove selected photo</button>

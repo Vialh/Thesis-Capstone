@@ -21,6 +21,11 @@ class ErrorResponse
         ];
         if (!isset($messages[$status])) return $response;
         [$title, $message] = $messages[$status];
+        $backupUnavailable = $status === 404 && $request->routeIs('admin.manage.backups.safety', 'admin.manage.backups.weekly');
+        if ($backupUnavailable) {
+            $title = 'Backup unavailable';
+            $message = 'This backup is no longer available. Return to Back Up & Recover and choose another backup.';
+        }
         $retry = $status === 429 ? max(1, (int) $response->headers->get('Retry-After', 60)) : null;
         if ($retry) $message = "Too many attempts. Please try again in {$retry} seconds.";
         $headers = ['Cache-Control' => 'no-store, private'];
@@ -53,6 +58,7 @@ class ErrorResponse
                 break;
             }
         }
+        if ($backupUnavailable) $list = ['url' => route('admin.manage.backups'), 'label' => 'Back to Back Up & Recover'];
         return response()->view('errors.friendly', compact('status', 'title', 'message', 'retry', 'list'), $status, $headers);
     }
 }
