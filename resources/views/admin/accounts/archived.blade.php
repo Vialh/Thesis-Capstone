@@ -20,7 +20,7 @@
         @forelse ($accounts as $account)
             <tr>
                 <td><strong>{{ $account->name }}</strong></td><td>{{ $account->email }}</td><td>{{ ucfirst($account->role) }}</td>
-                <td><span class="status inactive-status">Archived</span></td><td>{{ optional($account->archived_at)->format('M d, Y') ?? $account->updated_at->format('M d, Y') }}</td>
+                <td><span class="status inactive-status">Archived</span></td><td>{{ $account->archived_at?->timezone('Asia/Manila')->format('M d, Y') ?? $account->updated_at->timezone('Asia/Manila')->format('M d, Y') }}</td>
                 <td><form method="POST" action="{{ route('admin.accounts.restore', $account) }}" data-confirm="Restore this account?">@csrf @method('PATCH')<button class="button restore" type="submit">Restore</button></form></td>
             </tr>
         @empty

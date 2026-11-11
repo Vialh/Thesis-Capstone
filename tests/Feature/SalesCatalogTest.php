@@ -32,7 +32,7 @@ class SalesCatalogTest extends TestCase
             'low_stock_threshold' => 2,
         ]);
 
-        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=');
+        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC');
         $this->actingAs($user)->put(route('products.update', $flyer), [
             'name' => $flyer->name,
             'price' => $flyer->price,

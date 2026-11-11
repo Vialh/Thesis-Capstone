@@ -145,7 +145,7 @@
             const data = await json(dialog.dataset.saveUrl, {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRF-TOKEN':form.elements._token.value}, body:retryBody});
             stage = 'saved'; render();
             form.elements.reference.value = data.batch.reference;
-            find('.bulk-success').innerHTML = `<strong>${esc(data.batch.reference)} saved · ${money(data.batch.total_cost)}</strong><ul>${data.changes.map(m => `<li>${esc(m.name)}: ${esc(Number(m.before))} → ${esc(Number(m.after))} ${esc(m.unit)}</li>`).join('')}</ul><a href="/reports?inventory=materials">View restocking report</a>`;
+            find('.bulk-success').innerHTML = `<strong>${esc(data.batch.reference)} saved · ${money(data.batch.total_cost)}</strong><ul>${data.changes.map(m => `<li>${esc(m.name)}: ${esc(Number(m.before))} → ${esc(Number(m.after))} ${esc(m.unit)}</li>`).join('')}</ul><a href="/reports?inventory=materials&tab=restocking">View restocking report</a>`;
             find('.bulk-success').hidden = false;
             dialog.scrollTop = 0;
             // Update the visible filtered page without losing its filters or pagination.

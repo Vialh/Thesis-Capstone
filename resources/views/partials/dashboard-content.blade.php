@@ -84,7 +84,7 @@
             @forelse($recentSales->take(3) as $sale)
                 <div class="dashboard-list-item">
                     <span class="list-symbol"><x-icon name="package" /></span>
-                    <div class="list-copy"><strong>{{ $sale->product->name ?? 'Deleted product' }}</strong><small>{{ number_format($sale->quantity) }} {{ $sale->quantity === 1 ? 'item' : 'items' }} · {{ $sale->sold_at->format('M d, Y') }}</small></div>
+                    <div class="list-copy"><strong>{{ $sale->product->name ?? 'Deleted product' }}</strong><small>{{ number_format($sale->quantity) }} {{ $sale->quantity === 1 ? 'item' : 'items' }} · {{ $sale->sold_at->timezone('Asia/Manila')->format('M d, Y') }}</small></div>
                     <div class="list-value"><strong>₱ {{ number_format((float) $sale->total_price, 2) }}</strong><small>Paid</small></div>
                 </div>
             @empty

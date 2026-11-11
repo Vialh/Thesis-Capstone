@@ -70,12 +70,7 @@ class ProductController extends Controller
             'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
             'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', function ($attribute, $value, $fail) {
-                if ($value instanceof \Illuminate\Http\UploadedFile && $value->isValid()
-                    && ! in_array(@getimagesize($value->getPathname())['mime'] ?? null, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                    $fail('The product image must be a valid image file.');
-                }
-            }],
+            'image' => ['bail', 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', new \App\Rules\DecodableProductImage],
         ], [
             'image.image' => 'The product image must be a valid image file.',
             'image.mimes' => 'Choose a JPG, PNG or WebP image.',
@@ -166,12 +161,7 @@ class ProductController extends Controller
             'materials.*.print_height_ft' => ['nullable', 'numeric', 'min:0.001', 'max:999.999', 'decimal:0,3'],
             'materials.*.allowance_cm' => ['nullable', 'numeric', 'min:0', 'max:1000', 'decimal:0,2'],
             'category_id' => 'nullable|exists:categories,id',
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', function ($attribute, $value, $fail) {
-                if ($value instanceof \Illuminate\Http\UploadedFile && $value->isValid()
-                    && ! in_array(@getimagesize($value->getPathname())['mime'] ?? null, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-                    $fail('The product image must be a valid image file.');
-                }
-            }],
+            'image' => ['bail', 'nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048', new \App\Rules\DecodableProductImage],
         ], [
             'image.image' => 'The product image must be a valid image file.',
             'image.mimes' => 'Choose a JPG, PNG or WebP image.',

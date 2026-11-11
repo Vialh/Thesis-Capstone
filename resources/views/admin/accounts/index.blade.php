@@ -36,7 +36,7 @@
                 <td>{{ $account->email }}</td>
                 <td>{{ ucwords(str_replace('_', ' ', $account->role)) }}</td>
                 <td><span class="status active-status">Active</span></td>
-                <td>{{ $account->created_at->format('M d, Y') }}</td>
+                <td>{{ $account->created_at->timezone('Asia/Manila')->format('M d, Y') }}</td>
                 <td><div class="actions">
                     @if(! $account->isSuperAdmin() || auth()->user()->isSuperAdmin())
                     <a class="button secondary" href="{{ route('admin.accounts.edit', $account) }}">Edit details</a>

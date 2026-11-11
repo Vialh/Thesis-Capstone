@@ -160,7 +160,7 @@ class ProductMaterialsTest extends TestCase
     public function test_product_image_accepts_a_real_image(): void
     {
         $paper = $this->material();
-        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=');
+        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC');
         $image = \Illuminate\Http\UploadedFile::fake()->createWithContent('product.png', $bytes);
         $this->post('/products', ['name' => 'Image test', 'price' => 10, 'materials' => [
             ['raw_material_id' => $paper->id, 'quantity' => 1],

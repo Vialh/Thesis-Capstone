@@ -17,7 +17,7 @@
             <tr>
                 <td><strong>{{ $product->name }}</strong></td>
                 <td>₱ {{ number_format((float) $product->price, 2) }}</td>
-                <td>{{ $product->archived_at->format('M d, Y') }}</td>
+                <td>{{ $product->archived_at->timezone('Asia/Manila')->format('M d, Y') }}</td>
                 <td>
                     <form method="POST" action="{{ route('products.restore', $product) }}" data-confirm="Restore this product to active inventory and Sales?">
                         @csrf

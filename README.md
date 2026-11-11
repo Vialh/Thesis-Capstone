@@ -7,6 +7,10 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Product image uploads
+
+PHP's GD extension with JPEG, PNG and WebP support must be enabled on each installation. Composer checks the `ext-gd` requirement. On Windows, enable the installed GD extension in the PHP configuration used by the web server, then restart that server. Product uploads retain the 2 MB limit and JPG/PNG/WebP allowlist, decode images before saving, and limit decoded dimensions to 16 megapixels and 8,192 pixels per side. If the decoder is unavailable, uploads are rejected with a friendly message rather than accepting unverified images. Existing product photos and backups remain readable.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

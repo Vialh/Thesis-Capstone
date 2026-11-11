@@ -88,7 +88,7 @@ class ProductImageUploadTest extends TestCase
             'stock' => 10,
             'low_stock_threshold' => 5,
             'category_id' => null,
-            'image' => UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=')),
+            'image' => UploadedFile::fake()->createWithContent('product.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC')),
         ]);
 
         $response->assertRedirect('/products');
