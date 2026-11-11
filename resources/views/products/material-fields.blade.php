@@ -1,7 +1,7 @@
 <fieldset class="form-group full product-materials" id="{{ $prefix }}_materials" data-material-picker data-prefix="{{ $prefix }}" data-options-url="{{ route('raw-materials.options') }}">
     <legend>Raw materials</legend>
     <input type="hidden" name="material_editor" value="1">
-    <p class="material-help">Select the materials this product uses and enter the amount needed per print. Enter ink in ml; for tarpaulin, enter the print size.</p>
+    <p class="material-help">Select paper, tarpaulin, film, or other materials used for this item and enter the amount needed per print. For tarpaulin, enter the print size.</p>
     @php($selectedMaterials = collect($selectedMaterials ?? [])->keyBy('raw_material_id'))
     @if($prefix !== 'modal')
     <div class="material-picker-search search-control">

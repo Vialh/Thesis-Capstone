@@ -48,7 +48,7 @@ class ShopManagementTest extends TestCase
         $otherAdmin = $this->admin();
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
         $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertSee('Manage Accounts')->assertSee($otherAdmin->email)->assertSee($employee->email)->assertSee('Edit details')->assertSee('Archived Accounts')
-            ->assertSee('data-access-url="'.route('admin.manage.access.update', $otherAdmin).'"', false)
+            ->assertDontSee('data-access-url="'.route('admin.manage.access.update', $otherAdmin).'"', false)
             ->assertDontSee('data-access-url="'.route('admin.manage.access.update', $employee).'"', false)
             ->assertDontSee('<option value="admin">', false);
         $this->get('/admin/manage/access?search=Example')->assertRedirect(route('admin.accounts.index', ['search' => 'Example']));
@@ -64,17 +64,18 @@ class ShopManagementTest extends TestCase
         $this->get('/admin/manage')->assertOk()->assertSee('Manage Accounts')->assertDontSee('Manage account access')->assertDontSee('Manage employees');
     }
 
-    public function test_admin_can_remove_admin_access_but_cannot_grant_it(): void
+    public function test_admin_cannot_change_account_access_or_see_the_button(): void
     {
         $admin = $this->admin();
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
-        $this->actingAs($admin)->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'OwnerPassword123!'])->assertSessionHasErrors('role');
+        $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertDontSee('data-change-access', false);
+        $this->patch('/admin/manage/access/'.$employee->id, ['role' => 'admin', 'current_password' => 'OwnerPassword123!'])->assertForbidden();
         $this->assertSame('employee', $employee->fresh()->role);
         $this->assertDatabaseMissing('admin_audit_logs', ['action' => 'access_changed', 'subject' => $employee->email]);
-        $this->patch('/admin/manage/access/'.$admin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertSessionHasErrors('role');
+        $this->patch('/admin/manage/access/'.$admin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertForbidden();
         $otherAdmin = $this->admin();
-        $this->patch('/admin/manage/access/'.$otherAdmin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertSessionHasNoErrors();
-        $this->assertSame('employee', $otherAdmin->fresh()->role);
+        $this->patch('/admin/manage/access/'.$otherAdmin->id, ['role' => 'employee', 'current_password' => 'OwnerPassword123!'])->assertForbidden();
+        $this->assertSame('admin', $otherAdmin->fresh()->role);
     }
 
     public function test_super_admin_can_grant_admin_access_after_confirming_password(): void

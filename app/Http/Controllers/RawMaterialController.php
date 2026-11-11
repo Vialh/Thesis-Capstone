@@ -47,7 +47,7 @@ class RawMaterialController extends Controller
             'prefix' => ['required', 'string', 'max:40', 'regex:/^[a-zA-Z][a-zA-Z0-9_]*$/'],
             'ids' => 'nullable|array|max:100', 'ids.*' => 'integer|min:1',
         ]);
-        $query = RawMaterial::whereNull('archived_at')->orderBy('name')->orderBy('id');
+        $query = RawMaterial::automaticConsumption()->whereNull('archived_at')->orderBy('name')->orderBy('id');
         if (! empty($data['ids'])) {
             $rawMaterials = $query->whereIn('id', $data['ids'])->limit(100)->get();
             $next = null;
@@ -61,7 +61,7 @@ class RawMaterialController extends Controller
                 'lamination' => 'Laminating Films',
                 default => $category?->name,
             };
-            $page = $query->whereIn('category', array_filter([$media, 'Inks']))
+            $page = $query->whereIn('category', array_filter([$media]))
                 ->simplePaginate(20)->withQueryString();
             $rawMaterials = $page->getCollection();
             $next = $page->nextPageUrl();
@@ -96,6 +96,7 @@ class RawMaterialController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules() + ['quantity' => 'required|numeric|min:0|max:999999999.999|decimal:0,3']);
+        $this->validateInkUnit($data);
         $this->validateRoll($data);
         \App\Services\MaterialQuantity::validate($data['unit'], $data['quantity']);
         \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
@@ -131,6 +132,7 @@ class RawMaterialController extends Controller
         DB::transaction(function () use ($rawMaterial, $request) {
             $material = RawMaterial::whereKey($rawMaterial->id)->whereNull('archived_at')->lockForUpdate()->firstOrFail();
             $data = $request->validate($this->rules());
+            $this->validateInkUnit(array_replace($material->only(['name', 'category', 'unit']), $data));
             $this->validateRoll(array_replace($material->only(['unit', 'roll_width_ft']), $data));
             \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
             $material->fill($data);
@@ -158,7 +160,7 @@ class RawMaterialController extends Controller
     private function stockData(RawMaterial $material): array
     {
         return ['id' => $material->id, 'name' => $material->name, 'quantity' => $material->quantity,
-            'unit' => $material->unit, 'minimum_stock' => $material->minimum_stock,
+            'unit' => $material->unit, 'is_ink' => $material->isInk(), 'minimum_stock' => $material->minimum_stock,
             'status' => $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock'),
             'stock_url' => route('raw-materials.stock', $material), 'history_url' => route('raw-materials.history', $material)];
     }
@@ -200,6 +202,14 @@ class RawMaterialController extends Controller
             ])->header('Cache-Control', 'no-store, private');
         }
         return redirect()->route('raw-materials.index')->with('success', 'Material stock updated successfully.');
+    }
+
+    private function validateInkUnit(array $data): void
+    {
+        $material = new RawMaterial($data);
+        if ($material->isInk() && $data['unit'] !== 'liter') {
+            throw ValidationException::withMessages(['unit' => 'Ink stock and cost must be entered per liter.']);
+        }
     }
 
     private function validateRoll(array $data): void

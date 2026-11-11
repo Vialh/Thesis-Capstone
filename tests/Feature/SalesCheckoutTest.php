@@ -12,6 +12,49 @@ class SalesCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_photocopy_override_is_used_for_payment_and_sale_without_changing_default(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Photocopy - Black & White - A4', 'price' => 5, 'stock' => 20]);
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'reseller',
+            'items' => [['product_id' => $product->id, 'quantity' => 3, 'unit_price' => '2.50']],
+        ])->assertRedirect(route('sales.payment'))->assertSessionHasNoErrors();
+        $orderId = session('sales_order.order_id');
+        $this->get(route('sales.payment'))->assertOk()
+            ->assertViewHas('subtotal', '7.50')->assertViewHas('total', '6.37');
+        $this->post(route('sales.complete'), ['order_id' => $orderId])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('sales', ['product_id' => $product->id, 'quantity' => 3, 'total_price' => '6.37']);
+        $this->assertSame('5.00', $product->fresh()->price);
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertSessionHasNoErrors();
+        $this->get(route('sales.payment'))->assertViewHas('total', '5.00');
+    }
+
+    public function test_sale_price_override_is_rejected_for_other_products(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Mug', 'price' => 100, 'stock' => 10]);
+        $this->post(route('sales.checkout'), [
+            'customer_type' => 'regular',
+            'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => '1.00']],
+        ])->assertSessionHasErrors('items.0.unit_price');
+        $this->assertDatabaseCount('sales', 0);
+    }
+
+    public function test_invalid_photocopy_prices_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Photocopy - A4', 'price' => 5, 'stock' => 10]);
+        foreach (['-1', '1.234', '1000000', 'invalid', ''] as $price) {
+            $this->post(route('sales.checkout'), [
+                'customer_type' => 'regular',
+                'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => $price]],
+            ])->assertSessionHasErrors('items.0.unit_price');
+        }
+    }
+
     public function test_cash_checkout_records_sale_without_cash_received(): void
     {
         $user = User::factory()->create([

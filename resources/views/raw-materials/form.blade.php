@@ -8,7 +8,7 @@
         @if($material->exists) @method('PUT') @endif
         <p>What material are you adding? Choose a type and enter how much you have.</p>
         <div class="form-grid">
-            <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type" @disabled($unitLocked)><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (milliliters / ml)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select><p id="material_type_help" class="material-help"></p></div>
+            <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type" @disabled($unitLocked)><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (liters)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select><p id="material_type_help" class="material-help"></p></div>
             <div><label for="name">Material Name</label><input id="name" name="name" maxlength="255" value="{{ old('name', $material->name) }}" required></div>
             <div>
                 <label for="category">Category</label>
@@ -41,14 +41,14 @@
     const rollWidth = document.getElementById('roll_width_ft');
     const stockUnit = document.getElementById('unit');
     const originalUnit = stockUnit.value;
-    materialType.value = Number(rollWidth.value) > 0 ? 'roll' : (stockUnit.value === 'ml' ? 'ink' : (stockUnit.value === 'gram' ? 'toner' : (stockUnit.value === 'sheet' || !stockUnit.value ? 'paper' : 'other')));
+    materialType.value = Number(rollWidth.value) > 0 ? 'roll' : (stockUnit.value === 'liter' ? 'ink' : (stockUnit.value === 'gram' ? 'toner' : (stockUnit.value === 'sheet' || !stockUnit.value ? 'paper' : 'other')));
     function showMaterialFields() {
         const type = materialType.value;
         document.getElementById('material_unit_field').hidden = type !== 'other';
         document.getElementById('material_roll_field').hidden = type !== 'roll';
         rollWidth.required = type === 'roll';
         if (!stockUnit.readOnly) {
-            const unitsByType = {roll: 'meter', paper: 'sheet', ink: 'ml', toner: 'gram'};
+            const unitsByType = {roll: 'meter', paper: 'sheet', ink: 'liter', toner: 'gram'};
             stockUnit.value = unitsByType[type] ?? stockUnit.value;
         }
         if (type !== 'roll') rollWidth.value = '';
@@ -62,13 +62,13 @@
             if (input.value && Number.isInteger(Number(input.value))) input.value = Number(input.value);
         });
         const quantityLabel = document.getElementById('quantity_label');
-        if (quantityLabel) quantityLabel.textContent = type === 'paper' ? 'How many sheets do you have?' : (type === 'roll' ? 'Length remaining (meters)' : (type === 'ink' ? 'Ink available (ml)' : (type === 'toner' ? 'Toner available (grams)' : 'How much do you have?')));
-        document.getElementById('minimum_label').textContent = `Remind me to restock below (${unit === 'ml' ? 'ml' : unit + 's'})`;
+        if (quantityLabel) quantityLabel.textContent = type === 'paper' ? 'How many sheets do you have?' : (type === 'roll' ? 'Length remaining (meters)' : (type === 'ink' ? 'Ink available (liters)' : (type === 'toner' ? 'Toner available (grams)' : 'How much do you have?')));
+        document.getElementById('minimum_label').textContent = `Remind me to restock below (${unit + 's'})`;
         document.getElementById('cost_label').textContent = `Cost per ${unit} (PHP)`;
         document.getElementById('material_type_help').textContent = type === 'paper'
             ? 'Count individual sheets. Example: 5 reams with 500 sheets each = 2,500 sheets.'
             : type === 'roll' ? 'Add the roll once. Different print sizes will use this same stock. Example: a 6-foot-wide roll with 50 meters left.'
-            : type === 'ink' ? 'Enter the actual ink available in ml. For example, 1 liter = 1,000 ml. Keep different colors and machine inks separate.'
+            : type === 'ink' ? 'Enter ink stock in liters. Deduct the bottle volume only when the bottle is empty, using Adjust Stock. Ink is not deducted per sale. Keep colors and machine inks separate.'
             : type === 'toner' ? 'Enter toner weight in grams. Set estimated grams used per copy in the product materials.'
             : 'Enter the unit you normally use, such as liter or piece.';
     }

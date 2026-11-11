@@ -16,9 +16,9 @@ class RawMaterialCatalogSeeder extends Seeder
                 'names' => ['Panaflex', 'Blackout tarpaulin', '10 oz tarpaulin'],
             ],
             'Inks' => [
-                'unit' => 'ml',
+                'unit' => 'liter',
                 'names' => ['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)', 'Konika ink', 'Solvent ink'],
-                'description' => 'Stock and unit cost are recorded per ml. 1 liter = 1,000 ml.',
+                'description' => 'Stock and unit cost are recorded per liter. Deduct manually only when a bottle is empty.',
             ],
             'Paper' => [
                 'unit' => 'sheet',

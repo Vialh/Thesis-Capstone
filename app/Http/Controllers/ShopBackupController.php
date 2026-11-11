@@ -14,7 +14,11 @@ class ShopBackupController extends Controller
     public function index()
     {
         $copies = AdminAuditLog::where('action', 'backup_safety_copy')->latest('id')->limit(10)->get();
-        return view('admin.manage.backups', compact('copies'));
+        $weeklyBackups = collect(Storage::disk('local')->files('shop-backups/weekly'))
+            ->filter(fn ($path) => preg_match('/^camayo-weekly-\d{4}-\d{2}-\d{2}\.cmt$/', basename($path)))
+            ->map(fn ($path) => ['name' => basename($path), 'created_at' => \Illuminate\Support\Carbon::createFromTimestamp(Storage::disk('local')->lastModified($path), 'Asia/Manila')])
+            ->sortByDesc('name')->values();
+        return view('admin.manage.backups', compact('copies', 'weeklyBackups'));
     }
     public function download(ShopBackup $backup)
     {
@@ -77,5 +81,13 @@ class ShopBackupController extends Controller
         $path = 'shop-backups/safety-'.$token.'.cmt';
         abort_unless(Storage::disk('local')->exists($path), 404);
         return Storage::disk('local')->download($path, 'camayo-safety-backup.cmt', ['Cache-Control' => 'no-store, private']);
+    }
+
+    public function weekly(string $filename)
+    {
+        abort_unless(preg_match('/^camayo-weekly-\d{4}-\d{2}-\d{2}\.cmt$/', $filename), 404);
+        $path = 'shop-backups/weekly/'.$filename;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+        return Storage::disk('local')->download($path, $filename, ['Cache-Control' => 'no-store, private']);
     }
 }

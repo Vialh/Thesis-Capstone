@@ -1,6 +1,6 @@
                 <div class="catalog">
                     @forelse ($products as $product)
-                        <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-stock="{{ $product->availableQuantity() }}">
+                        <article class="item" data-product-id="{{ $product->id }}" data-product-name="{{ $product->name }}" data-price="{{ $product->price }}" data-editable-price="{{ $product->hasEditableSalePrice() ? 'true' : 'false' }}" data-stock="{{ $product->availableQuantity() }}">
                             <div class="product-details">
                                 <div class="product-name">{{ $product->name }}</div>
                                 @include('partials.floating-description', ['descriptionItem' => $product, 'recipeMaterials' => $product->rawMaterials, 'descriptionContext' => 'sales'])

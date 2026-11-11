@@ -103,3 +103,6 @@ body.workspace-page .content .current-order-panel .order-item button.remove-item
 .sales-page .current-order-panel .line label { font-size:0.875rem; }
 .sales-page .current-order-panel .discount-select { min-height:38px; font-size:0.875rem; }
 .sales-page .current-order-panel .grand { font-size:1.3125rem; }
+
+.sales-page .sale-price-label { display:block; margin-top:8px; font-size:0.8125rem; }
+.sales-page .sale-unit-price { display:block; width:130px; max-width:100%; margin-top:4px; padding:7px 9px; font-size:0.9375rem; }

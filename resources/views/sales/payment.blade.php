@@ -10,7 +10,7 @@
             <div>
                 @foreach ($items as $item)
                     <div class="item">
-                        <span>{{ $item['product']->name }} × {{ $item['quantity'] }}</span>
+                        <span>{{ $item['product']->name }} × {{ $item['quantity'] }}<small style="display:block">&#8369; {{ number_format((float) $item['unit_price'], 2) }} each</small></span>
                         <strong>₱ {{ number_format((float) $item['line_total'], 2) }}</strong>
                     </div>
                 @endforeach

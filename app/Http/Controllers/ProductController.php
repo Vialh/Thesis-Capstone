@@ -35,7 +35,7 @@ class ProductController extends Controller
             ->when($statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter)))
             ->latest()->orderByDesc('id')->paginate(5)->withQueryString();
         $categories = Category::orderBy('name')->get();
-        $rawMaterials = RawMaterial::whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
+        $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
         $productStats = app(\App\Services\ProductInventorySummary::class)->counts();
 
@@ -142,7 +142,7 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::orderBy('name')->get();
-        $rawMaterials = RawMaterial::whereNull('archived_at')->orderBy('name')->get();
+        $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->orderBy('name')->get();
 
         return view('products.edit', compact('product', 'categories', 'rawMaterials'));
     }

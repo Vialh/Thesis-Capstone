@@ -20,12 +20,13 @@ class ImportShopProducts extends Command
         DB::transaction(function () use ($materials, &$created) {
             $add = function ($name, $price, $category, $description, $recipe) use ($materials, &$created) {
                 if (Product::where('name', $name)->exists()) return;
+                $recipe = array_filter($recipe, fn ($name) => !str_contains(strtolower($name), 'ink'), ARRAY_FILTER_USE_KEY);
                 foreach ($recipe as $materialName => $amount) {
                     if (!isset($materials[$materialName])) {
                         $this->warn("Skipped $name: missing $materialName.");
                         return;
                     }
-                    $expectedUnit = str_contains($materialName, 'Ink') ? 'ml' : 'sheet';
+                    $expectedUnit = 'sheet';
                     if ($materials[$materialName]->unit !== $expectedUnit) {
                         $this->warn("Skipped $name: $materialName must be recorded in $expectedUnit.");
                         return;
@@ -48,11 +49,8 @@ class ImportShopProducts extends Command
             foreach ($sizes as $size => [$paper, $factor, $dimensions]) {
                 foreach (['Black-and-white' => [3, false, 1], 'Colored' => [5, true, 1], 'Back-to-back' => [5, false, 2]] as $service => [$price, $color, $sides]) {
                     $recipe = [$paper => 1];
-                    foreach ($color ? ['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)'] : ['Black Ink (K)'] as $ink) {
-                        $recipe[$ink] = round(($color ? .010 : .012) * $factor * $sides, 3);
-                    }
                     $add("Photocopy - $service - $size", $price, 'Photocopying',
-                        "$size ($dimensions). Price per sheet; ".($sides === 2 ? 'two black-and-white sides' : 'one printed side').'. Ink usage is a provisional estimate; calibrate to your printer and coverage.', $recipe);
+                        "$size ($dimensions). Price per sheet; ".($sides === 2 ? 'two black-and-white sides' : 'one printed side').'. Ink is tracked manually in liters when bottles are emptied.', $recipe);
                 }
             }
             $add('Lamination - ID', 20, 'Lamination', 'One ID-size laminating pouch per item. No ink consumed.', ['Laminating Film (ID size)' => 1]);
@@ -61,12 +59,8 @@ class ImportShopProducts extends Command
             // Sell minimum photo quantities as explicit packs so checkout cannot bypass them.
             $photo = function ($name, $price, $description, $sheets, $area) use ($add) {
                 $recipe = ['Photo Paper (Glossy)' => $sheets];
-                $perChannel = round(.100 * $area / 96.673, 3);
-                foreach (['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)'] as $ink) {
-                    $recipe[$ink] = $perChannel;
-                }
                 $add($name, $price, str_starts_with($name, 'Rush ID') ? 'Rush ID Pictures' : 'Photo Printing',
-                    $description." Uses $sheets whole A4 glossy sheet(s) per sale; unused offcuts are not tracked. Ink is a provisional coverage estimate; calibrate to your printer.", $recipe);
+                    $description." Uses $sheets whole A4 glossy sheet(s) per sale; unused offcuts are not tracked. Ink is deducted manually in liters only when bottles are empty.", $recipe);
             };
             $photo('Photo Print - 8R', 80, 'One 8 x 10 inch photo.', 1, 80);
             $photo('Photo Print - A4', 80, 'One A4 photo.', 1, 96.673);
@@ -85,7 +79,7 @@ class ImportShopProducts extends Command
                 8 => [70, '2 pcs 3R whole-body photos + 4 pcs 2 x 2 + 8 pcs 1 x 1', 59],
             ];
             foreach ($packages as $number => [$price, $contents, $area]) {
-                $photo("Rush ID - Package $number", $price, $contents.'. Price and material use are per complete package. Passport ink allowance assumes 35 x 45 mm; 3R assumes 3.5 x 5 inches.', 1, $area);
+                $photo("Rush ID - Package $number", $price, $contents.'. Price and material use are per complete package. Passport photos assume 35 x 45 mm; 3R assumes 3.5 x 5 inches.', 1, $area);
             }
         });
         $this->info("Added $created products. Existing products and material stock were preserved.");

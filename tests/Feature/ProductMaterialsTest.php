@@ -34,17 +34,17 @@ class ProductMaterialsTest extends TestCase
     public function test_add_product_requires_materials_and_saves_quantities_without_product_stock(): void
     {
         $paper = $this->material();
-        $ink = $this->material('Ink', 1);
+        $adhesive = $this->material('Adhesive', 1);
         $this->post('/products', ['name' => 'Print', 'price' => 10])->assertSessionHasErrors('materials');
         $this->post('/products', ['name' => 'Print', 'price' => 10, 'stock' => 999, 'materials' => [
             ['raw_material_id' => $paper->id, 'quantity' => 2],
-            ['raw_material_id' => $ink->id, 'quantity' => 0.125],
+            ['raw_material_id' => $adhesive->id, 'quantity' => 0.125],
         ]])->assertSessionHasNoErrors()->assertRedirect('/products');
         $product = Product::firstOrFail();
         $this->assertSame(0, $product->stock);
         $this->assertSame(5, $product->availableQuantity());
         $this->assertCount(2, $product->rawMaterials);
-        $this->assertDatabaseHas('product_raw_material', ['product_id' => $product->id, 'raw_material_id' => $ink->id, 'quantity_per_unit' => 0.125]);
+        $this->assertDatabaseHas('product_raw_material', ['product_id' => $product->id, 'raw_material_id' => $adhesive->id, 'quantity_per_unit' => 0.125]);
         $this->get('/products')->assertOk()->assertSee('Raw materials')->assertDontSee('id="modal_stock"', false)->assertDontSee('id="modal_low_stock_threshold"', false);
         $this->get('/sales')->assertOk()->assertSee('data-stock="5"', false);
         $this->get('/admin/dashboard')->assertViewHas('inStockCount', 1)->assertViewHas('lowStockCount', 1)->assertViewHas('outOfStockCount', 0);
@@ -70,13 +70,13 @@ class ProductMaterialsTest extends TestCase
     public function test_edit_can_replace_materials_and_cannot_clear_a_recipe(): void
     {
         $paper = $this->material();
-        $ink = $this->material('Ink');
+        $adhesive = $this->material('Adhesive');
         $product = $this->product($paper);
         $this->put(route('products.update', $product), ['name' => 'Print', 'price' => 12, 'material_editor' => 1])
             ->assertSessionHasErrors('materials');
         $this->assertDatabaseHas('product_raw_material', ['product_id' => $product->id, 'raw_material_id' => $paper->id]);
         $this->put(route('products.update', $product), ['name' => 'Print', 'price' => 12, 'materials' => [
-            ['raw_material_id' => $ink->id, 'quantity' => 0.25],
+            ['raw_material_id' => $adhesive->id, 'quantity' => 0.25],
         ]])->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('product_raw_material', ['product_id' => $product->id, 'raw_material_id' => $paper->id]);
         $this->assertSame(40, $product->fresh()->availableQuantity());

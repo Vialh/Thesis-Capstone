@@ -17,7 +17,7 @@
     const preview = () => {
         if (!material) return;
         const adding = form.elements.type.value === 'stock_in';
-        dialog.querySelector('[data-stock-quantity-label]').textContent = 'Quantity to ' + (adding ? 'add' : 'remove') + ' (' + material.unit + ')';
+        dialog.querySelector('[data-stock-quantity-label]').textContent = (material.is_ink && !adding ? 'Empty bottle volume' : 'Quantity to ' + (adding ? 'add' : 'remove')) + ' (' + material.unit + ')';
         const current = Math.round(Number(material.quantity) * 1000);
         const amount = Math.round(Number(quantity.value) * 1000);
         const after = current + (adding ? amount : -amount);
@@ -30,6 +30,8 @@
     };
     const fill = value => {
         material = value;
+        dialog.querySelector('[data-stock-ink-help]').hidden = !value.is_ink;
+        dialog.querySelector('[data-stock-remove-label]').textContent = value.is_ink ? 'Record Empty Bottle' : 'Remove Stock';
         const whole = window.materialUsesWholeQuantities(value.unit);
         quantity.min = whole ? '1' : '0.001';
         quantity.step = whole ? '1' : '0.001';

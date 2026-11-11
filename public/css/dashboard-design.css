@@ -14,8 +14,8 @@
     --accent: #159ce9;
     --accent-hover: #087acb;
     --accent-soft: #eaf6ff;
-    --button-navy: #168ddc;
-    --button-navy-hover: #0877c4;
+    --button-navy: #205382;
+    --button-navy-hover: #163e65;
     --radius: 20px;
     background: #f2f7fb;
     color: var(--dashboard-ink);
@@ -30,7 +30,7 @@
     flex-direction: column;
     align-items: stretch;
     overflow-y: auto;
-    background: #fff;
+    background: #092442;
     border: 0;
     border-right: 1px solid var(--dashboard-line);
     box-shadow: 8px 0 28px #18345a08;
@@ -51,13 +51,13 @@
     box-shadow: 0 8px 18px #149ce62a;
 }
 .workspace-page .brand-mark > span { color: #fff; }
-.workspace-page .brand-name { color: #12254b; font-size: 1.0625rem; }
-.workspace-page .brand-name small { color: #6e91b2; font-size: 0.75rem; }
+.workspace-page .brand-name { color: #fff; font-size: 1.0625rem; }
+.workspace-page .brand-name small { color: #bdd0e4; font-size: 0.75rem; }
 .workspace-page .sidebar > .nav-label,
 .workspace-page .sidebar .nav .nav-label {
     display: block;
     padding: 10px 12px 8px;
-    color: #8292a8;
+    color: #a9c1d9;
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 1.2px;
@@ -76,15 +76,15 @@
     margin: 3px 0;
     padding: 10px 12px;
     border-radius: 13px;
-    color: #34435f;
+    color: #e6eef8;
     font-size: 1.0625rem;
     font-weight: 600;
 }
-.workspace-page .sidebar .nav a:hover { color: #0879ca; background: #f0f8ff; }
+.workspace-page .sidebar .nav a:hover { color: #fff; background: #143b5d; }
 .workspace-page .sidebar .nav a.active,
 .workspace-page .sidebar .nav a.active:hover {
-    color: #087acb;
-    background: #eaf6ff;
+    color: #fff;
+    background: #1c4d70;
     box-shadow: none;
 }
 .workspace-page .sidebar .nav-icon {
@@ -378,26 +378,26 @@ a.dashboard-list-item:hover { border-color: #c8e9fc; color: var(--dashboard-ink)
 .workspace-page:not(.dashboard-page) .content .btn,
 .workspace-page:not(.dashboard-page) .content .back {
     min-height: 38px;
-    border: 1px solid #168ddc;
+    border: 1px solid #205382;
     border-radius: 11px;
-    background: linear-gradient(135deg, #0988e5, #30bce8);
+    background: #205382;
     color: #fff;
     font-weight: 650;
-    box-shadow: 0 5px 12px #159ce820;
+    box-shadow: 0 5px 12px #173b6018;
 }
 .workspace-page:not(.dashboard-page) .content button:not(:where(.popup-close, .chip, .qty-box button, .account-menu-panel button, .admin-menu button)):hover,
 .workspace-page:not(.dashboard-page) .content .button:hover,
 .workspace-page:not(.dashboard-page) .content .btn:hover,
-.workspace-page:not(.dashboard-page) .content .back:hover { background: #087acb; border-color: #087acb; color: #fff; }
+.workspace-page:not(.dashboard-page) .content .back:hover { background: #163e65; border-color: #163e65; color: #fff; }
 .workspace-page:not(.dashboard-page) .content .button.secondary,
 .workspace-page:not(.dashboard-page) .content button.secondary,
 .workspace-page:not(.dashboard-page) .content .btn-secondary,
 .workspace-page:not(.dashboard-page) .content .back,
 .workspace-page:not(.dashboard-page) .content .material-row-action,
 .workspace-page:not(.dashboard-page) .content .product-actions .button {
-    border-color: #c9e1f3;
-    background: #edf7ff;
-    color: #256794;
+    border-color: #b8cde1;
+    background: #dce8f3;
+    color: #193e63;
     box-shadow: none;
 }
 .workspace-page:not(.dashboard-page) .content .button.secondary:hover,
@@ -405,7 +405,7 @@ a.dashboard-list-item:hover { border-color: #c8e9fc; color: var(--dashboard-ink)
 .workspace-page:not(.dashboard-page) .content .btn-secondary:hover,
 .workspace-page:not(.dashboard-page) .content .back:hover,
 .workspace-page:not(.dashboard-page) .content .material-row-action:hover,
-.workspace-page:not(.dashboard-page) .content .product-actions .button:hover { border-color: #9ad0f0; background: #dff1fd; color: #135a91; }
+.workspace-page:not(.dashboard-page) .content .product-actions .button:hover { border-color: #8caccb; background: #c8dced; color: #123251; }
 .workspace-page:not(.dashboard-page) .content .button.danger,
 .workspace-page:not(.dashboard-page) .content .btn-danger { border-color: #f5d5dd; background: #fff0f3; color: #b74b62; box-shadow: none; }
 .workspace-page:not(.dashboard-page) .content .button.danger:hover,
@@ -436,10 +436,10 @@ a.dashboard-list-item:hover { border-color: #c8e9fc; color: var(--dashboard-ink)
 .workspace-page:not(.dashboard-page) .modal { border-color: var(--dashboard-line); border-radius: 20px; box-shadow: 0 24px 70px #1b3d6630; }
 .workspace-page:not(.dashboard-page) .modal-header { border-bottom-color: var(--dashboard-line); }
 .workspace-page:not(.dashboard-page) .modal-header h2 { color: #102449; }
-.workspace-page:not(.dashboard-page) .modal-actions button:not(.secondary) { border: 1px solid #168ddc; border-radius: 11px; background: linear-gradient(135deg, #0988e5, #30bce8); color: #fff; }
-.workspace-page:not(.dashboard-page) .modal-actions button:not(.secondary):hover { background: #087acb; }
-.workspace-page:not(.dashboard-page) .modal-actions button.secondary { border: 1px solid #c9e1f3; border-radius: 11px; background: #edf7ff; color: #256794; }
-.workspace-page:not(.dashboard-page) .modal-actions button.secondary:hover { background: #dff1fd; color: #135a91; }
+.workspace-page:not(.dashboard-page) .modal-actions button:not(.secondary) { border: 1px solid #205382; border-radius: 11px; background: #205382; color: #fff; }
+.workspace-page:not(.dashboard-page) .modal-actions button:not(.secondary):hover { background: #163e65; }
+.workspace-page:not(.dashboard-page) .modal-actions button.secondary { border: 1px solid #b8cde1; border-radius: 11px; background: #dce8f3; color: #193e63; }
+.workspace-page:not(.dashboard-page) .modal-actions button.secondary:hover { background: #c8dced; color: #123251; }
 .workspace-page:not(.dashboard-page) .image-upload-preview,
 .workspace-page:not(.dashboard-page) .product-image-preview { border-color: #dce7f2; border-radius: 11px; background: #f4faff; }
 .workspace-page:not(.dashboard-page) .catalog .item { background: #f8fbfe; border-color: #e6eef7; border-radius: 16px; }

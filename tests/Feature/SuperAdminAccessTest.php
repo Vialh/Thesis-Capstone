@@ -29,7 +29,7 @@ class SuperAdminAccessTest extends TestCase
         $recovery = \App\Models\PasswordRecoveryRequest::create(['user_id'=>$employee->id]);
         $this->post('/admin/password-recovery/'.$recovery->id, ['decision'=>'approve'])->assertForbidden();
         $this->post('/admin/manage/backups/restore', [])->assertForbidden();
-        $this->patch(route('admin.manage.access.update',$employee), ['role'=>'super_admin','current_password'=>'test'])->assertSessionHasErrors('role');
+        $this->patch(route('admin.manage.access.update',$employee), ['role'=>'super_admin','current_password'=>'test'])->assertForbidden();
         $this->get(route('admin.accounts.edit',$employee))->assertOk()->assertDontSee('name="password"',false);
         $this->get('/admin/manage')->assertDontSee('Change my password');
         $this->put(route('admin.accounts.update',$employee), ['first_name'=>'Test','last_name'=>'Employee','email'=>$employee->email,'password'=>'Changed123!','password_confirmation'=>'Changed123!'])->assertForbidden();

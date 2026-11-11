@@ -172,7 +172,7 @@
             if (restoringDraft) return;
             try {
                 localStorage.setItem(draftKey, JSON.stringify({
-                    items: [...cart].map(([productId, entry]) => ({productId, quantity: entry.quantity})),
+                    items: [...cart].map(([productId, entry]) => ({productId, quantity: entry.quantity, ...(entry.editablePrice ? {unitPrice: entry.priceInCents / 100} : {})})),
                     customerType: customerType.value,
                 }));
             } catch { storageAvailable = false; }
@@ -208,7 +208,6 @@
         const renderOrder = () => {
             const previousScrollTop = orderList.scrollTop;
             orderList.replaceChildren();
-            let subtotalCents = 0;
 
             if (cart.size === 0) {
                 orderList.append(orderEmpty);
@@ -217,7 +216,6 @@
                 orderEmpty.hidden = true;
 
                 cart.forEach((entry, productId) => {
-                    subtotalCents += entry.priceInCents * entry.quantity;
 
                     const row = document.createElement('li');
                     row.className = 'order-item';
@@ -230,6 +228,30 @@
                     const price = document.createElement('small');
                     price.textContent = `${formatPrice(entry.priceInCents)} each`;
                     details.append(name, price);
+                    if (entry.editablePrice) {
+                        const label = document.createElement('label');
+                        label.className = 'sale-price-label';
+                        label.textContent = 'Unit price (this sale only)';
+                        const priceInput = document.createElement('input');
+                        priceInput.type = 'number';
+                        priceInput.className = 'sale-unit-price';
+                        priceInput.min = '0';
+                        priceInput.max = '999999.99';
+                        priceInput.step = '0.01';
+                        priceInput.required = true;
+                        priceInput.value = (entry.priceInCents / 100).toFixed(2);
+                        priceInput.setAttribute('aria-label', `Unit price for ${entry.name}, this sale only`);
+                        priceInput.addEventListener('input', () => {
+                            entry.invalidPrice = !priceInput.checkValidity();
+                            if (!entry.invalidPrice) entry.priceInCents = Math.round(Number(priceInput.value) * 100);
+                            lineTotal.textContent = formatPrice(entry.priceInCents * entry.quantity);
+                            lineTotal.setAttribute('aria-label', `Subtotal for ${entry.name}: ${lineTotal.textContent}`);
+                            price.textContent = `${formatPrice(entry.priceInCents)} each`;
+                            updateTotals();
+                        });
+                        label.append(priceInput);
+                        details.append(label);
+                    }
 
                     const quantityControls = document.createElement('div');
                     quantityControls.className = 'qty-box';
@@ -300,6 +322,11 @@
             }
 
             orderList.scrollTop = previousScrollTop;
+            updateTotals();
+        };
+
+        const updateTotals = () => {
+            const subtotalCents = [...cart.values()].reduce((sum, entry) => sum + entry.priceInCents * entry.quantity, 0);
             const isReseller = customerType.value === 'reseller';
             const discountCents = isReseller ? Math.round(subtotalCents * @js($resellerDiscount) / 100) : 0;
 
@@ -315,7 +342,8 @@
         const updateOrderAvailability = () => {
             const issues = [];
             cart.forEach(entry => {
-                if (entry.unavailable) issues.push(`${entry.name} is no longer available. Remove it from this order.`);
+                if (entry.invalidPrice) issues.push(`${entry.name}: enter a valid unit price with up to two decimal places.`);
+                else if (entry.unavailable) issues.push(`${entry.name} is no longer available. Remove it from this order.`);
                 else if (entry.priceChanged) issues.push(`${entry.name} has a new price. Remove and re-add it to accept the updated price.`);
                 else if (entry.quantity > entry.stock) issues.push(`${entry.name}: only ${entry.stock} available. Reduce the quantity or remove it.`);
             });
@@ -365,9 +393,9 @@
                 const product = products.get(id);
                 entry.unavailable = !product;
                 entry.stock = product ? Number(product.stock) : 0;
-                entry.priceChanged = !!product && Math.round(Number(product.price) * 100) !== entry.priceInCents;
+                entry.priceChanged = !!product && Math.round(Number(product.price) * 100) !== entry.defaultPriceInCents;
                 const row = [...orderList.children].find(row => row.dataset.orderProductId === id);
-                const input = row?.querySelector('input');
+                const input = row?.querySelector('.qty-box input');
                 if (input) input.max = String(entry.stock);
                 const increase = row?.querySelector('.qty-box button:last-child');
                 if (increase) increase.disabled = entry.quantity >= entry.stock || entry.unavailable;
@@ -402,7 +430,7 @@
                         const product = available.get(productId);
                         const amount = Number(saved.quantity);
                         if (!product || !Number.isFinite(amount) || product.stock < 1) return;
-                        cart.set(productId, {name: product.name, priceInCents: Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock});
+                        cart.set(productId, {name: product.name, editablePrice: !!product.editable_price, defaultPriceInCents: Math.round(Number(product.price) * 100), priceInCents: product.editable_price && typeof saved.unitPrice === 'number' && Number.isFinite(saved.unitPrice) && saved.unitPrice >= 0 && saved.unitPrice <= 999999.99 ? Math.round(saved.unitPrice * 100) : Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock});
                     });
                     customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
                 }
@@ -426,7 +454,7 @@
             const item = button.closest('.item');
             const productId = item.dataset.productId;
             const stock = Number(item.dataset.stock);
-            const entry = cart.get(productId) ?? {name: item.dataset.productName, priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: 0, stock};
+            const entry = cart.get(productId) ?? {name: item.dataset.productName, editablePrice: item.dataset.editablePrice === 'true', defaultPriceInCents: Math.round(Number(item.dataset.price) * 100), priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: 0, stock};
             if (entry.quantity >= stock) return;
             entry.quantity++;
             cart.set(productId, entry);
@@ -436,6 +464,7 @@
 
         customerType.addEventListener('change', renderOrder);
         checkoutButton.addEventListener('click', () => {
+            if (restoringDraft || !cart.size || [...cart.values()].some(entry => entry.invalidPrice)) return;
             const checkoutItems = document.getElementById('checkoutItems');
             checkoutItems.replaceChildren();
             document.getElementById('checkoutCustomerType').value = customerType.value;
@@ -453,6 +482,13 @@
                 quantityInput.value = entry.quantity;
 
                 checkoutItems.append(productInput, quantityInput);
+                if (entry.editablePrice) {
+                    const priceInput = document.createElement('input');
+                    priceInput.type = 'hidden';
+                    priceInput.name = `items[${index}][unit_price]`;
+                    priceInput.value = (entry.priceInCents / 100).toFixed(2);
+                    checkoutItems.append(priceInput);
+                }
                 index++;
             });
 

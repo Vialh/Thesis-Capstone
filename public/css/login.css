@@ -7,8 +7,8 @@
     --line: #e1eaf4;
     --accent: #168ddc;
     --accent-hover: #0877c4;
-    --button-navy: #168ddc;
-    --button-navy-hover: #0877c4;
+    --button-navy: #205382;
+    --button-navy-hover: #163e65;
     background: linear-gradient(155deg, #eaf6ff 0%, #f4f9fd 56%, #e6f3fb 100%);
     color: var(--ink);
 }
@@ -214,13 +214,13 @@
     margin-top: 4px;
     padding: 13px 18px;
     color: #fff;
-    background: #168ddc;
-    border: 1px solid #168ddc;
+    background: #205382;
+    border: 1px solid #205382;
     border-radius: 12px;
     font-size: 1.0625rem;
     font-weight: 700;
 }
-.login-page .login-submit:hover { background: #0877c4; border-color: #0877c4; }
+.login-page .login-submit:hover { background: #163e65; border-color: #163e65; }
 .login-page .login-submit .app-icon { transform: rotate(180deg); font-size: 1.25rem; }
 .login-help { margin: 27px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
 .login-page .admin-contact-trigger { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #0877c4; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

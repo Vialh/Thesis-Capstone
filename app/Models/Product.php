@@ -25,9 +25,14 @@ class Product extends Model
         'archived_at' => 'datetime',
     ];
 
+    public function hasEditableSalePrice(): bool
+    {
+        return str_starts_with(strtolower($this->name), 'photocopy');
+    }
+
     public function rawMaterials()
     {
-        return $this->belongsToMany(RawMaterial::class)->withPivot('quantity_per_unit', 'print_width_ft', 'print_height_ft', 'allowance_cm')->withTimestamps();
+        return $this->belongsToMany(RawMaterial::class)->automaticConsumption()->withPivot('quantity_per_unit', 'print_width_ft', 'print_height_ft', 'allowance_cm')->withTimestamps();
     }
 
     public function availableQuantity(): int

@@ -51,9 +51,9 @@ class CatalogLoadingTest extends TestCase
         foreach (['Photocopying' => $paper, 'Photo Printing' => $paper, 'Rush ID Pictures' => $paper, 'Lamination' => $film] as $name => $requiredMaterial) {
             $category = Category::firstOrCreate(['name' => $name]);
             $response = $this->getJson('/raw-materials/options?prefix=modal&product_category='.$category->id);
-            $response->assertOk()->assertJsonPath('count', 2)->assertJsonPath('next', null);
+            $response->assertOk()->assertJsonPath('count', 1)->assertJsonPath('next', null);
             $this->assertStringContainsString($requiredMaterial->name, $response->json('html'));
-            $this->assertStringContainsString($ink->name, $response->json('html'));
+            $this->assertStringNotContainsString($ink->name, $response->json('html'));
             $this->assertStringNotContainsString($banner->name, $response->json('html'));
             $this->assertStringNotContainsString(($requiredMaterial->is($paper) ? $film : $paper)->name, $response->json('html'));
         }
@@ -106,7 +106,7 @@ class CatalogLoadingTest extends TestCase
         $counts = app(ProductInventorySummary::class)->counts();
         $this->assertCount(1, DB::getQueryLog());
         DB::disableQueryLog();
-        $this->assertSame(['total' => 5, 'available' => 2, 'limited' => 2, 'unavailable' => 3], $counts);
+        $this->assertSame(['total' => 5, 'available' => 3, 'limited' => 3, 'unavailable' => 2], $counts);
         $paper->update(['archived_at' => now()]);
         $this->assertSame(1, app(ProductInventorySummary::class)->counts()['available']);
     }

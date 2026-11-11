@@ -16,6 +16,8 @@ class ShopBackup
         'product_raw_material', 'raw_material_usages', 'restock_batches', 'raw_material_movements', 'stock_movements',
         'sales', 'product_activities', 'product_activity_reads', 'shop_settings'];
 
+    private const ADDITIONAL_TABLES = ['notifications', 'password_recovery_requests'];
+
     private function schema(): array
     {
         $schema = [];
@@ -39,7 +41,13 @@ class ShopBackup
                 if ($stored !== null) $images[$path] = $stored;
                 elseif (Storage::disk('public')->exists($path)) $images[$path] = base64_encode(Storage::disk('public')->get($path));
             }
-            return ['format' => 'cmt-shop-v1', 'created_at' => now()->toIso8601String(), 'schema' => $this->schema(),
+            $additional = [];
+            foreach (self::ADDITIONAL_TABLES as $table) {
+                $columns = Schema::getColumnListing($table);
+                sort($columns);
+                $additional[$table] = ['columns' => $columns, 'rows' => DB::table($table)->get()->map(fn ($row) => (array) $row)->all()];
+            }
+            return ['format' => 'cmt-shop-v1', 'created_at' => now()->toIso8601String(), 'schema' => $this->schema(), 'additional_tables' => $additional,
                 'tables' => $tables, 'images' => $images, 'audit_history' => DB::table('admin_audit_logs')->get()->map(fn ($row) => (array) $row)->all()];
         });
         $json = json_encode($data, JSON_THROW_ON_ERROR);
@@ -65,6 +73,20 @@ class ShopBackup
             }
             foreach ($data['images'] ?? [] as $path => $image) {
                 if (! str_starts_with($path, 'products/') || str_contains($path, '..') || base64_decode($image, true) === false) throw new \RuntimeException();
+            }
+            if (isset($data['additional_tables'])) {
+                if (! is_array($data['additional_tables']) || array_keys($data['additional_tables']) !== self::ADDITIONAL_TABLES) throw new \RuntimeException();
+                foreach ($data['additional_tables'] as $table => $snapshot) {
+                    $columns = Schema::getColumnListing($table);
+                    sort($columns);
+                    if (($snapshot['columns'] ?? null) !== $columns || ! is_array($snapshot['rows'] ?? null)) throw new \RuntimeException();
+                    foreach ($snapshot['rows'] as $row) {
+                        if (! is_array($row)) throw new \RuntimeException();
+                        $keys = array_keys($row);
+                        sort($keys);
+                        if ($keys !== $columns) throw new \RuntimeException();
+                    }
+                }
             }
         } catch (\Throwable $error) {
             throw ValidationException::withMessages(['backup' => 'Choose a valid backup created by this installation and version of your shop system. The file may be damaged or belong to another installation.']);
@@ -110,6 +132,7 @@ class ShopBackup
             }
             unset($product);
             DB::transaction(function () use ($data, $paths) {
+                foreach (self::ADDITIONAL_TABLES as $table) DB::table($table)->delete();
                 DB::table('product_images')->delete();
                 foreach ($data['images'] ?? [] as $old => $image) {
                     $bytes = base64_decode($image, true);
@@ -121,6 +144,9 @@ class ShopBackup
                 foreach (array_reverse(self::TABLES) as $table) DB::table($table)->delete();
                 foreach (self::TABLES as $table) {
                     foreach (array_chunk($data['tables'][$table], 100) as $batch) DB::table($table)->insert($batch);
+                }
+                foreach ($data['additional_tables'] ?? [] as $table => $snapshot) {
+                    foreach (array_chunk($snapshot['rows'], 100) as $batch) DB::table($table)->insert($batch);
                 }
                 // Keep the current audit trail, and recover any missing older audit entries.
                 foreach ($data['audit_history'] ?? [] as $row) {

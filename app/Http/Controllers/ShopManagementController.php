@@ -40,8 +40,9 @@ class ShopManagementController extends Controller
     public function updateAccess(Request $request, User $user)
     {
         abort_if($user->isSuperAdmin(), 404);
+        abort_unless($request->user()->isSuperAdmin(), 403);
         $values = $request->validate([
-            'role' => $request->user()->isSuperAdmin() ? 'required|in:super_admin,admin,employee' : 'required|in:employee',
+            'role' => 'required|in:super_admin,admin,employee',
             'current_password' => 'required|current_password',
         ]);
         DB::transaction(function () use ($values, $user) {

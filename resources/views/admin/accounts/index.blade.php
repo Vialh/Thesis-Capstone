@@ -44,7 +44,7 @@
                     <a class="button secondary" href="{{ route('admin.accounts.edit', $account) }}">Edit details</a>
                     @if($account->id !== auth()->id())
                     <form method="POST" action="{{ route('admin.accounts.archive', $account) }}" data-confirm="Archive this account? This person will no longer be able to sign in.">@csrf @method('PATCH')<button class="button danger" type="submit">Archive</button></form>
-                    @if(auth()->user()->isSuperAdmin() || $account->isAdmin())
+                    @if(auth()->user()->isSuperAdmin())
                     <button type="button" class="button secondary" data-change-access data-account-id="{{ $account->id }}" data-account-name="{{ $account->name }}" data-account-role="{{ $account->role }}" data-access-url="{{ route('admin.manage.access.update', $account) }}" aria-haspopup="dialog" aria-controls="accountAccessDialog">Change access</button>
                     @endif
                     @else <span class="muted">Your account</span> @endif
@@ -81,6 +81,7 @@
     @endif
 })();
 </script>
+@if(auth()->user()->isSuperAdmin())
 <dialog id="accountAccessDialog" class="stock-adjust-dialog account-access-dialog" aria-labelledby="accountAccessTitle" aria-describedby="accountAccessDescription">
     <div class="stock-adjust-header">
         <h2 id="accountAccessTitle">Change access</h2>
@@ -145,4 +146,5 @@
     }
 })();
 </script>
+@endif
 @endsection

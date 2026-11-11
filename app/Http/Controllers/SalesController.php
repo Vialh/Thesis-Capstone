@@ -44,7 +44,7 @@ class SalesController extends Controller
         $products = Product::with('rawMaterials')->whereNull('archived_at')->whereIn('id', $data['ids'])->get();
 
         return response()->json(['products' => $products->map(fn ($product) => [
-            'id' => $product->id, 'name' => $product->name, 'price' => $product->price, 'stock' => $product->availableQuantity(),
+            'id' => $product->id, 'name' => $product->name, 'price' => $product->price, 'stock' => $product->availableQuantity(), 'editable_price' => $product->hasEditableSalePrice(),
         ])->values()])->header('Cache-Control', 'no-store, private');
     }
 
@@ -59,6 +59,7 @@ class SalesController extends Controller
                 Rule::exists('products', 'id')->whereNull('archived_at'),
             ],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'items.*.unit_price' => ['sometimes', 'required', 'numeric', 'min:0', 'max:999999.99', 'decimal:0,2'],
             'customer_type' => ['required', 'in:regular,reseller'],
         ]);
 
@@ -68,8 +69,14 @@ class SalesController extends Controller
             ->get()
             ->keyBy('id');
 
-        foreach ($validated['items'] as $item) {
+        foreach ($validated['items'] as $index => $item) {
             $product = $products->get($item['product_id']);
+
+            if (array_key_exists('unit_price', $item) && ! $product->hasEditableSalePrice()) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.unit_price" => 'Only photocopy prices can be edited for a sale.',
+                ]);
+            }
 
             if ($item['quantity'] > $product->availableQuantity()) {
                 throw ValidationException::withMessages([
@@ -291,11 +298,12 @@ class SalesController extends Controller
 
         foreach ($cart['items'] as $item) {
             $product = $products->get($item['product_id']);
-            $lineTotalCents = $this->toCents($product->price) * $item['quantity'];
+            $lineTotalCents = $this->toCents($item['unit_price'] ?? $product->price) * $item['quantity'];
             $subtotalCents += $lineTotalCents;
             $items[] = [
                 'product' => $product,
                 'quantity' => $item['quantity'],
+                'unit_price' => $item['unit_price'] ?? $product->price,
                 'line_total' => number_format($lineTotalCents / 100, 2, '.', ''),
             ];
         }
@@ -325,7 +333,7 @@ class SalesController extends Controller
         $allocatedDiscountCents = 0;
 
         foreach ($items as $index => $item) {
-            $lineSubtotalCents = $this->toCents($products->get($item['product_id'])->price) * $item['quantity'];
+            $lineSubtotalCents = $this->toCents($item['unit_price'] ?? $products->get($item['product_id'])->price) * $item['quantity'];
             $discountNumerator = $subtotalCents > 0 ? $discountCents * $lineSubtotalCents : 0;
             $lineDiscounts[$index] = $subtotalCents > 0
                 ? intdiv($discountNumerator, $subtotalCents)
@@ -351,7 +359,7 @@ class SalesController extends Controller
         $lineTotalsCents = [];
 
         foreach ($items as $index => $item) {
-            $lineSubtotalCents = $this->toCents($products->get($item['product_id'])->price) * $item['quantity'];
+            $lineSubtotalCents = $this->toCents($item['unit_price'] ?? $products->get($item['product_id'])->price) * $item['quantity'];
             $lineTotalsCents[$index] = $lineSubtotalCents - $lineDiscounts[$index];
         }
 

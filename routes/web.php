@@ -161,6 +161,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::post('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'review'])->block(120, 10)->name('backups.review');
         Route::post('/backups/restore', [\App\Http\Controllers\ShopBackupController::class, 'restore'])->block(120, 10)->name('backups.restore');
         Route::get('/backups/safety/{token}', [\App\Http\Controllers\ShopBackupController::class, 'safety'])->name('backups.safety');
+        Route::get('/backups/weekly/{filename}', [\App\Http\Controllers\ShopBackupController::class, 'weekly'])->name('backups.weekly');
     });
 
     Route::get('/admin/backlogs', [\App\Http\Controllers\BacklogController::class, 'index'])->middleware('admin')->name('admin.backlogs.index');

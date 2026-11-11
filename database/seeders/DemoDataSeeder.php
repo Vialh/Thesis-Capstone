@@ -47,7 +47,7 @@ class DemoDataSeeder extends Seeder
                 ['Banners & Flexible Signage', 'meter', ['10 oz Tarpaulin', 'Blackout Tarpaulin', 'Panaflex Banner Media'], 65.00],
                 ['Self-Adhesive Films & Stickers', 'meter', ['White Vinyl Sticker', 'Clear Vinyl Sticker', 'Glossy Adhesive Film'], 85.00],
                 ['Paper', 'sheet', ['A4 Glossy Photo Paper', 'A4 Matte Photo Paper', 'Premium Satin Photo Paper'], 8.00],
-                ['Inks', 'ml', ['Cyan Solvent Ink', 'Magenta Solvent Ink', 'Yellow Solvent Ink', 'Black Solvent Ink'], 0.75],
+                ['Inks', 'liter', ['Cyan Solvent Ink', 'Magenta Solvent Ink', 'Yellow Solvent Ink', 'Black Solvent Ink'], 750],
                 ['Laminating Films', 'sheet', ['A4 Laminating Pouch', 'ID Laminating Pouch', 'A3 Laminating Film'], 5.00],
             ];
             $materials = array_fill(0, count($families), []);
@@ -55,7 +55,7 @@ class DemoDataSeeder extends Seeder
                 $kind = ($i - 1) % count($families);
                 $variant = intdiv($i - 1, count($families));
                 [$category, $unit, $names, $cost] = $families[$kind];
-                $minimum = $unit === 'ml' ? 500 : ($unit === 'meter' ? 10 : 100);
+                $minimum = $unit === 'liter' ? 0.5 : ($unit === 'meter' ? 10 : 100);
                 $quantity = $variant % 20 === 0 ? 0 : ($variant % 10 === 0 ? $minimum / 2 : $minimum * (3 + $variant % 8));
                 $material = RawMaterial::firstOrCreate(['name' => sprintf('[DEMO-RM-%04d] %s - Supply %03d', $i, $names[$variant % count($names)], $variant + 1)], [
                     'category' => $category, 'unit' => $unit, 'quantity' => $quantity,

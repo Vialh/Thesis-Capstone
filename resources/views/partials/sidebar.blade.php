@@ -11,7 +11,7 @@
             ['admin.dashboard', 'admin.dashboard*', 'home', 'Overview'],
             ['products.index', 'products.*', 'package', 'Products'],
             ['raw-materials.index', 'raw-materials.*', 'layers', 'Raw Materials'],
-            ['sales.index', 'sales.*', 'wallet', 'Sales'],
+            ['sales.index', 'sales.*', 'wallet', 'Orders'],
             ['reports.index', 'reports.*', 'chart', 'Reports'],
         ] as [$route, $pattern, $icon, $label])
             <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard')) ? 'active' : '' }}" @if(request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard'))) aria-current="page" @endif title="{{ $label }}"><span class="nav-icon"><x-icon :name="$icon" /></span><span class="nav-text">{{ $label }}</span></a>

@@ -17,7 +17,7 @@ class ShopProductImportTest extends TestCase
             RawMaterial::create(['name' => $name, 'unit' => 'sheet', 'quantity' => 100]);
         }
         foreach (['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)'] as $name) {
-            RawMaterial::create(['name' => $name, 'unit' => 'ml', 'quantity' => 10]);
+            RawMaterial::create(['name' => $name, 'unit' => 'liter', 'quantity' => 10]);
         }
         $this->artisan('shop:import-products')->assertSuccessful();
         $this->assertDatabaseCount('products', 14);
@@ -27,11 +27,11 @@ class ShopProductImportTest extends TestCase
                 $paper = $product->rawMaterials->firstWhere('unit', 'sheet');
                 $this->assertSame("$size Bond Paper", $paper->name);
                 $this->assertEquals(1, $paper->pivot->quantity_per_unit);
-                $this->assertCount($service === 'Colored' ? 5 : 2, $product->rawMaterials);
+                $this->assertCount(1, $product->rawMaterials);
             }
         }
         $duplex = Product::where('name', 'Photocopy - Back-to-back - A4')->firstOrFail();
-        $this->assertEquals(.024, $duplex->rawMaterials->firstWhere('unit', 'ml')->pivot->quantity_per_unit);
+        $this->assertCount(1, $duplex->rawMaterials);
         $duplex->update(['price' => 7]);
         $this->artisan('shop:import-products')->assertSuccessful();
         $this->assertDatabaseCount('products', 14);
@@ -44,22 +44,22 @@ class ShopProductImportTest extends TestCase
     {
         RawMaterial::create(['name' => 'A4 Bond Paper', 'unit' => 'sheet', 'quantity' => 100]);
         $this->artisan('shop:import-products')->assertSuccessful();
-        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('products', 3);
     }
 
     public function test_photo_packs_use_whole_a4_sheets_and_all_four_inks_and_preserve_prices_on_repeat(): void
     {
         RawMaterial::create(['name' => 'Photo Paper (Glossy)', 'unit' => 'sheet', 'quantity' => 100]);
         foreach (['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)'] as $name) {
-            RawMaterial::create(['name' => $name, 'unit' => 'ml', 'quantity' => 10]);
+            RawMaterial::create(['name' => $name, 'unit' => 'liter', 'quantity' => 10]);
         }
         $this->artisan('shop:import-products')->assertSuccessful();
         $this->assertDatabaseCount('products', 14);
         $pack = Product::where('name', 'Photo Print - 4R (3-print pack)')->firstOrFail();
         $this->assertSame('30.00', $pack->price);
-        $this->assertCount(5, $pack->rawMaterials);
+        $this->assertCount(1, $pack->rawMaterials);
         $this->assertEquals(2, $pack->rawMaterials->firstWhere('unit', 'sheet')->pivot->quantity_per_unit);
-        $this->assertEquals(.074, $pack->rawMaterials->firstWhere('unit', 'ml')->pivot->quantity_per_unit);
+        $this->assertNull($pack->rawMaterials->firstWhere('unit', 'liter'));
         $this->assertSame(50, $pack->availableQuantity());
         $this->assertSame('32.00', Product::where('name', 'Photo Print - 3R (4-print pack)')->firstOrFail()->price);
         $this->assertSame('45.00', Product::where('name', 'Photo Print - Wallet (9-print pack)')->firstOrFail()->price);
