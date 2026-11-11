@@ -179,6 +179,6 @@ class SuperAdminSettingsTest extends TestCase
         $this->post(route('super-admin.settings.unlock'), ['pin' => '001234'])->assertRedirect(route('super-admin.settings.edit'));
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'account_pin_reset']);
         $this->post(route('super-admin.settings.pin.reset'), array_replace($data, ['current_password' => 'wrong']))->assertSessionHasErrors('current_password');
-        $this->post(route('super-admin.settings.pin.reset'), $data)->assertStatus(429);
+        $this->postJson(route('super-admin.settings.pin.reset'), $data)->assertStatus(429);
     }
 }

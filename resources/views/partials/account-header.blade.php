@@ -60,6 +60,8 @@
                 <div class="account-menu-panel">
                     @if(auth()->user()->isSuperAdmin())
                     <a class="super-admin-settings-link" href="{{ route('super-admin.settings') }}">Super Admin Settings</a>
+                    @elseif(auth()->user()->role === 'admin')
+                    <a class="super-admin-settings-link" href="{{ route('admin.settings') }}">Admin Settings</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><x-icon name="logout" /> Sign out</button></form>
                 </div>

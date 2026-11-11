@@ -15,7 +15,7 @@
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(url, {...options, signal: controller.signal, headers: {'Accept':'application/json', ...(options.headers || {})}});
-            const data = await response.json();
+            const data = await window.RequestErrors.json(response);
             if (!response.ok) throw new Error(Object.values(data.errors || {}).flat().join(' ') || data.message || 'The request could not be completed.');
             return data;
         } finally { clearTimeout(timeout); }

@@ -184,7 +184,7 @@ class ShopManagementTest extends TestCase
         $preview = $this->post('/admin/manage/backups/review', ['backup' => UploadedFile::fake()->createWithContent('shop.cmt', $contents)])->assertOk();
         $this->post('/admin/manage/backups/restore', [
             'preview_id' => $preview->viewData('previewId'), 'current_password' => 'OwnerPassword123!', 'confirm_restore' => 1,
-        ])->assertRedirect('/login')->assertSessionHasNoErrors();
+        ])->assertRedirect('/login/admin')->assertSessionHasNoErrors();
         $restored = Product::findOrFail($product->id);
         $this->assertSame('Original product', $restored->name);
         $this->assertSame('old photo', Storage::disk('public')->get($restored->image));

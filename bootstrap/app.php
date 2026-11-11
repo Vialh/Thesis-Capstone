@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
         $middleware->web(append: [
+            \App\Http\Middleware\PreserveBackgroundFlash::class,
             EnsureActiveAccount::class,
             \App\Http\Middleware\ExpireIdleSession::class,
             \App\Http\Middleware\ShopDataProtection::class,
@@ -27,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['pin', 'pin_confirmation']);
-        //
+        $exceptions->dontFlash(['pin', 'pin_confirmation', 'current_pin', 'current_password', 'password', 'password_confirmation']);
+        $exceptions->render(function (\Illuminate\Contracts\Cache\LockTimeoutException $error) {
+            abort(503, 'Another update is in progress. Please wait a moment and try again.');
+        });
+        $exceptions->respond(function ($response, $error, $request) {
+            return \App\Support\ErrorResponse::render($response, $request);
+        });
     })->create();

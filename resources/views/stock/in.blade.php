@@ -13,7 +13,7 @@
             <option value="">Select Product</option>
 
             @foreach($products as $product)
-                <option value="{{ $product->id }}">
+                <option value="{{ $product->id }}" @selected((string) old('product_id') === (string) $product->id)>
                     {{ $product->name }} — Current Stock: {{ $product->stock }}
                 </option>
             @endforeach
@@ -22,12 +22,12 @@
         <br><br>
 
         <label for="quantity">Quantity</label>
-        <input type="number" name="quantity" id="quantity" min="1" required>
+        <input type="number" name="quantity" id="quantity" min="1" required value="{{ old('quantity') }}">
 
         <br><br>
 
         <label for="remarks">Remarks</label>
-        <textarea name="remarks" id="remarks"></textarea>
+        <textarea name="remarks" id="remarks">{{ old('remarks') }}</textarea>
 
         <br><br>
 

@@ -19,6 +19,9 @@ class ReportController extends Controller
             'movement' => 'sometimes|in:all,in,out',
             'from' => 'nullable|date_format:Y-m-d',
             'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
+        ], ['to.after_or_equal' => 'Date To must be on or after Date From.'], [
+            'from' => 'Date From', 'to' => 'Date To', 'customer_type' => 'Reseller Discount',
+            'inventory' => 'Inventory', 'status' => 'Stock Status', 'movement' => 'Movement Type',
         ]));
         $printing = $request->routeIs('reports.print');
         if ($filters['inventory'] === 'products') {

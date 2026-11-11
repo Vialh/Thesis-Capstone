@@ -37,6 +37,7 @@ class PasswordRecoveryController extends Controller {
     }
     public function review(Request $request, PasswordRecoveryRequest $recovery) {
         abort_unless($request->user()->isSuperAdmin(), 403);
+        $request->merge(['_recovery_id' => (string) $recovery->id]);
         $values = $request->validate(['decision'=>'required|in:approve,reject','current_password'=>'required|current_password']);
         $temporary = DB::transaction(function () use ($request,$values,$recovery) {
             // Match the lock order used when submitting a request.

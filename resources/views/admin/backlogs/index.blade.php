@@ -50,7 +50,7 @@
                 $isUserChange = \Illuminate\Support\Str::startsWith($entry->action, ['account_', 'password_', 'employee_', 'admin_', 'super_admin_'])
                     || $entry->action === 'access_changed';
             @endphp
-            <tr><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y h:i A') }}</td><td><strong>{{ $entry->actor_name }}</strong></td><td>{{ $isUserChange ? '' : $entry->subject }}</td><td>{{ $entry->summary }}</td></tr>
+            <tr><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y h:i A') }}</td><td><strong>{{ $entry->actor_name }}</strong>@if($entry->actor_email)<br><small>{{ $entry->actor_email }}</small>@endif</td><td>{{ $isUserChange ? '' : $entry->subject }}</td><td>{{ $entry->summary }}</td></tr>
         @empty<tr><td colspan="4" class="empty">No shop changes match these filters.</td></tr>@endforelse
         </tbody></table>
     @else

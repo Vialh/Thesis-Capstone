@@ -33,7 +33,7 @@
         <div class="bulk-fields">
             <label>Material name<input name="name" required maxlength="255"></label>
             <label>Category (optional)<input name="category" maxlength="255" placeholder="e.g. Paper, Inks"></label>
-            <label>Stock unit<input name="unit" required maxlength="30" placeholder="e.g. sheet, meter, ml"></label>
+            <label>Stock unit<input name="unit" required maxlength="30" placeholder="e.g. sheet, meter, liter" aria-describedby="bulk-unit-help"><small id="bulk-unit-help">For ink, use liter. Enter ink quantities and prices per liter.</small></label>
             <label>Roll width in feet (optional)<input name="roll_width_ft" type="number" min="0.001" max="999.999" step="0.001"><small>For rolls, use meter as the stock unit.</small></label>
             <label>Minimum stock<input name="minimum_stock" type="number" min="0" max="999999999.999" step="0.001" value="0" required></label>
             <label>Price per stock unit (₱)<input name="unit_cost" type="number" min="0" max="9999999.99" step="0.01" required></label>

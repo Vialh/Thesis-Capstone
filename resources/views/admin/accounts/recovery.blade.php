@@ -13,10 +13,15 @@
 @endif
 <div class="panel"><table><thead><tr><th>Employee</th><th>Email</th><th>Requested</th><th>Status</th><th>Review</th></tr></thead><tbody>
 @forelse($requests as $entry)
-<tr><td>{{ $entry->user->name }}</td><td>{{ $entry->user->email }}</td><td>{{ $entry->created_at->format('M d, Y g:i A') }}</td><td>{{ ucfirst($entry->status) }}</td><td>
+<tr><td>{{ $entry->user->name }}</td><td>{{ $entry->user->email }}</td><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y g:i A') }} PHT</td><td>{{ ucfirst($entry->status) }}</td><td>
 @if($entry->status === 'pending')
 <form method="POST" action="{{ route('admin.password-recovery.review', $entry) }}">@csrf
+<input type="hidden" name="_recovery_id" value="{{ $entry->id }}">
 <label for="review_{{ $entry->id }}">Your admin password</label><input type="password" id="review_{{ $entry->id }}" name="current_password" autocomplete="current-password" required>
+@if((string) old('_recovery_id') === (string) $entry->id)
+    @error('current_password')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+    @error('decision')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+@endif
 <div class="actions" style="margin-top:10px"><button type="submit" name="decision" value="approve">Approve</button><button type="submit" name="decision" value="reject" class="button danger">Reject</button></div></form>
 @else <span class="muted">{{ $entry->used_at ? 'Temporary password used' : 'Reviewed' }}</span> @endif
 </td></tr>

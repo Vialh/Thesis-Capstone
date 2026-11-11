@@ -30,7 +30,18 @@
         if (document.activeElement?.matches('input, select, textarea') || String(window.getSelection())) return;
         const url = location.href;
         const response = await fetch(url, {signal, cache:'no-store', headers:{Accept:'text/html'}});
-        if (!response.ok || response.redirected) return;
+        let notice = document.getElementById('refresh-error');
+        if (!response.ok || response.redirected) {
+            if (!notice) {
+                notice = document.createElement('p'); notice.id = 'refresh-error'; notice.setAttribute('role', 'status');
+                (document.querySelector('main') || document.body).prepend(notice);
+            }
+            notice.textContent = response.redirected || [401,419].includes(response.status)
+                ? 'Your session ended. Sign in again to refresh this page. Your entries have been kept on this screen.'
+                : 'Updates are temporarily unavailable. Displayed information may be out of date.';
+            return;
+        }
+        notice?.remove();
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (signal.aborted || location.href !== url || blocked() || document.activeElement?.matches('input, select, textarea')) return;
         for (const current of regions()) {

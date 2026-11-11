@@ -269,3 +269,5 @@
 @media (prefers-reduced-motion: reduce) {
     .print-sheet, .print-gallery-dots button::before { transition: none; }
 }
+
+.login-submit:disabled { opacity: .55; cursor: not-allowed; }

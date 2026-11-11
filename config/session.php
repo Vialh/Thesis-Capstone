@@ -20,6 +20,11 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'database'),
 
+    // Serialize one session's requests before reading/writing its flash data.
+    'block' => true,
+    'block_lock_seconds' => 120,
+    'block_wait_seconds' => 10,
+
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime

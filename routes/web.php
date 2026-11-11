@@ -21,11 +21,11 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:6,1')->name('login.submit');
+    ->middleware(\App\Http\Middleware\LoginAttempts::class)->name('login.submit');
 
 Route::get('/login/admin', [AuthController::class, 'showLogin'])->name('login.admin');
 Route::post('/login/admin', [AuthController::class, 'login'])
-    ->middleware('throttle:6,1')->name('login.admin.submit');
+    ->middleware(\App\Http\Middleware\LoginAttempts::class)->name('login.admin.submit');
 
 Route::middleware('auth')->group(function () {
     Route::post('/session/activity', fn () => response()->noContent())->name('session.activity');
@@ -41,26 +41,29 @@ Route::middleware('auth')->group(function () {
     })->name('notifications.read');
 
     Route::get('/change-password', [AuthController::class, 'showChangePassword'])->name('password.change');
-    Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1')->name('password.change.store');
+    Route::post('/change-password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1,password-change:')->name('password.change.store');
 });
 
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [\App\Http\Controllers\PasswordRecoveryController::class, 'create'])->name('password.request');
-    Route::post('/forgot-password', [\App\Http\Controllers\PasswordRecoveryController::class, 'store'])->middleware('throttle:5,1')->name('password.request.store');
+    Route::post('/forgot-password', [\App\Http\Controllers\PasswordRecoveryController::class, 'store'])->middleware('throttle:5,1,password-recovery:')->name('password.request.store');
 });
 Route::middleware(['auth','password.changed','admin'])->group(function () {
     Route::get('/admin/password-recovery', [\App\Http\Controllers\PasswordRecoveryController::class, 'index'])->name('admin.password-recovery.index');
-    Route::post('/admin/password-recovery/{recovery}', [\App\Http\Controllers\PasswordRecoveryController::class, 'review'])->middleware('throttle:6,1')->name('admin.password-recovery.review');
+    Route::post('/admin/password-recovery/{recovery}', [\App\Http\Controllers\PasswordRecoveryController::class, 'review'])->middleware('throttle:6,1,recovery-review:')->name('admin.password-recovery.review');
 });
 
 // Authenticated routes
 Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // Dashboard
+    Route::get('/admin/settings', [\App\Http\Controllers\AdminSettingsController::class, 'edit'])->middleware('admin')->name('admin.settings');
+    Route::put('/admin/settings', [\App\Http\Controllers\AdminSettingsController::class, 'update'])
+        ->middleware(['admin', 'throttle:6,1,admin-settings:'])->name('admin.settings.update');
     Route::prefix('super-admin/settings')->name('super-admin.settings')->group(function () {
         Route::get('/forgot-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'forgotPin'])->name('.pin.forgot');
-        Route::post('/reset-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'resetPin'])->middleware('throttle:5,5')->name('.pin.reset');
-        Route::put('/pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'changePin'])->middleware('throttle:5,5')->name('.pin');
+        Route::post('/reset-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'resetPin'])->middleware('throttle:5,5,pin-reset:')->name('.pin.reset');
+        Route::put('/pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'changePin'])->middleware('throttle:5,5,pin-change:')->name('.pin');
         Route::get('/', [\App\Http\Controllers\SuperAdminSettingsController::class, 'gate']);
         Route::post('/unlock', [\App\Http\Controllers\SuperAdminSettingsController::class, 'unlock'])->name('.unlock');
         Route::get('/edit', [\App\Http\Controllers\SuperAdminSettingsController::class, 'edit'])->name('.edit');
@@ -158,6 +161,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::put('/password', [\App\Http\Controllers\ShopManagementController::class, 'updatePassword'])->name('password.update');
         Route::get('/backups', [\App\Http\Controllers\ShopBackupController::class, 'index'])->name('backups');
         Route::post('/backups/download', [\App\Http\Controllers\ShopBackupController::class, 'download'])->name('backups.download');
+        Route::get('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'showReview'])->name('backups.review.show');
         Route::post('/backups/review', [\App\Http\Controllers\ShopBackupController::class, 'review'])->block(120, 10)->name('backups.review');
         Route::post('/backups/restore', [\App\Http\Controllers\ShopBackupController::class, 'restore'])->block(120, 10)->name('backups.restore');
         Route::get('/backups/safety/{token}', [\App\Http\Controllers\ShopBackupController::class, 'safety'])->name('backups.safety');

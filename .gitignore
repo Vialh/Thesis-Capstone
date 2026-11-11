@@ -25,5 +25,7 @@ Thumbs.db
 
 # Local MySQL recovery backups
 /mysql-recovery-backup-*/
+/mysql-backup-*/
+/mysql-recovery-*/
 
 /public/previews/

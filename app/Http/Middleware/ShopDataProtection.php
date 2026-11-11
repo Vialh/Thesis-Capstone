@@ -23,6 +23,8 @@ class ShopDataProtection
         $request->session()->put('shop_session_epoch', $epoch);
         }
         if ($request->isMethodSafe()) return $next($request);
+        // These requests do not mutate the shop data protected by restore operations.
+        if ($request->routeIs('session.activity')) return $next($request);
         try {
             // Prevent sales, stock updates, and account edits from running during a restore.
             return Cache::lock('shop-data-write', 120)->block(10, fn () => $next($request));

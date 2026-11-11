@@ -57,13 +57,12 @@
             save.textContent = 'Loading current stock…';
             try {
                 const response = await fetch(opener.dataset.stockUrl, {signal: loadController.signal, headers: {Accept: 'application/json'}});
-                if (!response.ok) throw new Error();
-                const result = await response.json();
+                const result = await window.RequestErrors.json(response);
                 if (version !== openVersion || !dialog.open) return;
                 fill(result.material); ready = true; save.textContent = 'Save Stock'; preview(); quantity.focus();
             } catch (failure) {
                 if (failure.name !== 'AbortError' && version === openVersion) {
-                    save.textContent = 'Save Stock'; message('Could not load the latest stock. Close this window and reopen it to try again.');
+                    save.textContent = 'Save Stock'; message(failure.message || 'Could not load the latest stock. Close this window and reopen it to try again.');
                 }
             }
             return;
@@ -143,7 +142,7 @@
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const response = await fetch(form.action, {method: 'POST', body: payload, signal: controller.signal, headers: {Accept: 'application/json'}});
-            const result = await response.json();
+            const result = await window.RequestErrors.json(response);
             if (!response.ok) {
                 message(Object.values(result.errors || {}).flat().join(' ') || 'Could not save this adjustment. Please check your details and try again.');
                 return;
@@ -156,8 +155,8 @@
             try { await refreshResults(result); } catch {
                 document.querySelector('[data-stock-result-label]').textContent += ' · Saved successfully. Reload this page to refresh the list.';
             }
-        } catch {
-            message('Could not confirm the save. Check Stock History, or retry the same adjustment; retries will not record it twice.');
+        } catch (error) {
+            message(error.message || 'Could not confirm the save. Check Stock History before trying again.');
         } finally {
             form.querySelectorAll('input:not([type=hidden]), textarea').forEach(input => input.disabled = false);
             clearTimeout(timeout); saving = false; save.disabled = !ready; save.textContent = 'Save Stock';
