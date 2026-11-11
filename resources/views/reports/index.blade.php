@@ -19,6 +19,7 @@
     <form method="GET" action="{{ route('reports.index') }}" class="report-filters filter-form">
         <input type="hidden" name="tab" value="{{ $activeTab }}">
         <div class="filter-fields">
+            <div><label for="report_customer_type">Reseller Discount</label><select id="report_customer_type" name="customer_type">@foreach(['all' => 'All Sales', 'regular' => 'Without Reseller Discount', 'reseller' => 'With Reseller Discount'] as $value => $label)<option value="{{ $value }}" @selected($filters['customer_type'] === $value)>{{ $label }}</option>@endforeach</select></div>
             <div><label for="report_inventory">Inventory</label><select id="report_inventory" name="inventory">@foreach(['products' => 'Products', 'materials' => 'Raw Materials'] as $value => $label)<option value="{{ $value }}" @selected($filters['inventory'] === $value)>{{ $label }}</option>@endforeach</select></div>
             <div><label for="report_movement">Movement Type</label><select id="report_movement" name="movement">@foreach(['all' => 'All Movements', 'in' => 'Stock In', 'out' => 'Stock Out'] as $value => $label)<option value="{{ $value }}" @selected($filters['movement'] === $value)>{{ $label }}</option>@endforeach</select></div>
             <div><label for="report_from">Date From</label><input id="report_from" type="date" name="from" value="{{ $filters['from'] }}"></div>
@@ -30,7 +31,6 @@
             <a class="button secondary" href="{{ route('reports.print', $filters) }}" target="_blank" rel="noopener"><x-icon name="file" /> Print / Save PDF</a>
         </div>
     </form>
-    <p class="report-note">Dates filter sales, purchases, and stock movements. Inventory and movement type filter stock movements only.</p>
 </section>
 <nav class="report-tabs" aria-label="Report sections">
     @foreach($reportTabs as $key => $tab)

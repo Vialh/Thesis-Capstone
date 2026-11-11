@@ -2,11 +2,15 @@
     const dialog = document.getElementById('bulkRestockDialog');
     if (!dialog) return;
     const form = dialog.querySelector('form'), find = s => dialog.querySelector(s);
+    const itemDialog = document.getElementById('bulkItemDialog'), itemForm = itemDialog.querySelector('form');
+    let creatingItem = false;
     const rows = new Map(), choices = new Map();
     const money = value => new Intl.NumberFormat('en-PH', {style: 'currency', currency: 'PHP'}).format(value);
     const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let stage = 'edit', saving = false, loading = false, requestKey = null, retryBody = null, next = null, searchSerial = 0, expandedChoices = false;
-    function error(message) { find('.bulk-error').textContent = message; find('.bulk-error').hidden = !message; }
+    function error(message) {
+        find('.bulk-error').textContent = message; find('.bulk-error').hidden = !message;
+    }
     async function json(url, options = {}) {
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 20000);
         try {
@@ -78,6 +82,34 @@
     }
     document.querySelectorAll('[data-bulk-restock-open]').forEach(button => button.addEventListener('click', () => {dialog.showModal(); if (!choices.size) search();}));
     find('[data-bulk-close]').onclick = () => { if (!saving) dialog.close(); };
+    find('[data-bulk-open-picker]').onclick = () => {
+        if (stage !== 'edit') return;
+        if (rows.size >= 100) { error('A delivery can contain up to 100 materials.'); return; }
+        error('');
+        itemDialog.querySelector('.bulk-picker-error').hidden = true;
+        itemDialog.showModal();
+        itemForm.elements.name.focus();
+    };
+    itemDialog.querySelectorAll('[data-bulk-close-picker], [data-bulk-cancel-item]').forEach(button => button.onclick = () => { if (!creatingItem) itemDialog.close(); });
+    itemDialog.addEventListener('cancel', event => { if (creatingItem) event.preventDefault(); });
+    itemForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (creatingItem || stage !== 'edit' || !itemForm.reportValidity()) return;
+        creatingItem = true;
+        itemDialog.querySelectorAll('button').forEach(button => button.disabled = true);
+        const message = itemDialog.querySelector('.bulk-picker-error');
+        message.hidden = true;
+        try {
+            const data = await json(itemForm.action, {method: 'POST', headers: {'X-CSRF-TOKEN': itemForm.elements._token.value}, body: new FormData(itemForm)});
+            const m = data.material, id = Number(m.id);
+            choices.set(id, m);
+            rows.set(id, {...m, add: '', price: m.unit_cost});
+            retryBody = null; requestKey = null;
+            render(); itemForm.reset(); itemDialog.close();
+            find(`[data-bulk-row="${id}"] [data-quantity]`).focus();
+        } catch (e) { message.textContent = e.message; message.hidden = false; }
+        finally { creatingItem = false; itemDialog.querySelectorAll('button').forEach(button => button.disabled = false); }
+    });
     dialog.addEventListener('cancel', event => event.preventDefault());
     dialog.addEventListener('close', () => { if (stage === 'saved') location.reload(); });
     find('[data-bulk-search]').onclick = () => search();
@@ -87,7 +119,8 @@
     find('.bulk-options').addEventListener('click', event => {
         const button = event.target.closest('[data-bulk-add]'); if (!button || stage !== 'edit') return;
         if (rows.size >= 100) {error('A delivery can contain up to 100 materials.'); return;}
-        const m = choices.get(Number(button.dataset.bulkAdd)); rows.set(Number(m.id), {...m, add:'', price:m.unit_cost ?? ''}); retryBody = null; requestKey = null; render();
+        const m = choices.get(Number(button.dataset.bulkAdd)); rows.set(Number(m.id), {...m, add:'', price:m.unit_cost ?? ''}); retryBody = null; requestKey = null; error(''); render();
+        find(`[data-bulk-row="${m.id}"] [data-quantity]`).focus();
     });
     find('.bulk-items').addEventListener('input', event => {
         const row = event.target.closest('[data-bulk-row]'); if (!row || stage !== 'edit') return;

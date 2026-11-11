@@ -44,9 +44,14 @@
             </tbody>
         </table>
     @elseif($isChanges)
-        <p class="backlog-note">Read-only history of account access, shop settings, backups, stock changes, and product archiving and restoration. Passwords and backup contents are never displayed here.</p>
         <table class="backlog-table"><thead><tr><th>Date and Time</th><th>Changed By</th><th>Item</th><th>What Happened</th></tr></thead><tbody>
-        @forelse($entries as $entry)<tr><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y h:i A') }}</td><td><strong>{{ $entry->actor_name }}</strong></td><td>{{ $entry->subject }}</td><td>{{ $entry->summary }}</td></tr>@empty<tr><td colspan="4" class="empty">No shop changes match these filters.</td></tr>@endforelse
+        @forelse($entries as $entry)
+            @php
+                $isUserChange = \Illuminate\Support\Str::startsWith($entry->action, ['account_', 'password_', 'employee_', 'admin_', 'super_admin_'])
+                    || $entry->action === 'access_changed';
+            @endphp
+            <tr><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y h:i A') }}</td><td><strong>{{ $entry->actor_name }}</strong></td><td>{{ $isUserChange ? '' : $entry->subject }}</td><td>{{ $entry->summary }}</td></tr>
+        @empty<tr><td colspan="4" class="empty">No shop changes match these filters.</td></tr>@endforelse
         </tbody></table>
     @else
         <p class="backlog-note">Successful sign-ins are recorded from the time this module was added. No sign-out recorded may mean the browser was closed or the session expired.</p>

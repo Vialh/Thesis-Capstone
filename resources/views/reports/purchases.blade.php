@@ -1,6 +1,6 @@
 <section class="panel report-section">
     <h2>Purchases &amp; Estimated Gross Profit</h2>
-    <p class="report-note">Uses Date From and Date To (Philippine time), across all products and materials. Inventory status and movement type do not filter these figures.</p>
+    <p class="report-note">Uses Date From and Date To (Philippine time), across all products and materials. Reseller discount filters sales and gross profit; restocking purchases use dates only. Inventory status and movement type do not filter these figures.</p>
     <div class="report-financial-grid">
         <div><span>Recorded restocking purchases</span><strong>₱ {{ number_format($financial['purchases'], 2) }}</strong></div>
         <div><span>Sales after discounts</span><strong>₱ {{ number_format($financial['sales'], 2) }}</strong></div>

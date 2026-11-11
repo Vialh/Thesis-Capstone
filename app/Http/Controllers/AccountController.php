@@ -15,7 +15,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->whereIn('role', ['admin', 'super_admin', 'employee'])
+            ->whereIn('role', ['admin', 'employee'])
             ->where('status', 'active')
             ->whereNull('archived_at')
             ->when($search, function ($query, $search) {
@@ -41,7 +41,7 @@ class AccountController extends Controller
         $search = trim((string) $request->input('search'));
 
         $accounts = User::query()
-            ->whereIn('role', ['admin', 'super_admin', 'employee'])
+            ->whereIn('role', ['admin', 'employee'])
             ->where(function ($query) {
                 $query->where('status', '!=', 'active')->orWhereNotNull('archived_at');
             })
@@ -168,8 +168,7 @@ class AccountController extends Controller
 
     private function ensureManagedAccount(User $user): void
     {
-        abort_if($user->isSuperAdmin() && ! auth()->user()->isSuperAdmin(), 403);
-        abort_unless(in_array($user->role, ['admin', 'super_admin', 'employee'], true), 404);
+        abort_unless(in_array($user->role, ['admin', 'employee'], true), 404);
     }
 
     private function guardArchive(User $user, bool $archiving): void

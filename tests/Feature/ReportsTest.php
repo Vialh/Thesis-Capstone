@@ -14,6 +14,29 @@ class ReportsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_reseller_discount_filter_tracks_paid_sales_and_filters_totals_and_print(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
+        $product = Product::create(['name' => 'Discount report product', 'price' => 100, 'stock' => 30]);
+        foreach (['regular', 'reseller'] as $type) {
+            $this->post(route('sales.checkout'), ['customer_type' => $type, 'items' => [['product_id' => $product->id, 'quantity' => 1]]])
+                ->assertRedirect(route('sales.payment'));
+            $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id')])->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('sales', ['customer_type' => $type]);
+        }
+        Sale::create(['product_id' => $product->id, 'quantity' => 1, 'total_price' => 50, 'sold_at' => now()]);
+        foreach (['/reports', '/reports/print'] as $path) {
+            foreach (['reseller', 'regular'] as $type) {
+                $expected = (float) Sale::where('customer_type', $type)->sum('total_price');
+                $this->get($path.'?customer_type='.$type)->assertOk()
+                    ->assertViewHas('salesHistory', fn ($sales) => $sales->count() === 1 && $sales->first()->customer_type === $type)
+                    ->assertViewHas('financial', fn ($financial) => (float) $financial['sales'] === $expected);
+            }
+            $this->get($path)->assertOk()->assertViewHas('salesHistory', fn ($sales) => $sales->count() === 3);
+        }
+        $this->get('/reports?customer_type=invalid')->assertSessionHasErrors('customer_type');
+    }
+
     private function seedReport(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
@@ -166,8 +189,8 @@ class ReportsTest extends TestCase
                 'sold_at' => $date, 'transaction_reference' => 'Boundary sale '.$index]);
         }
         $this->get('/reports?inventory=materials&movement=in&from=2026-10-21&to=2026-10-21')
-            ->assertOk()->assertSee('Sales History')->assertSee('Boundary sale 1')->assertSee('Boundary sale 2')
-            ->assertDontSee('Boundary sale 0')->assertDontSee('Boundary sale 3')
+            ->assertOk()->assertSee('Sales History')
+            ->assertViewHas('salesHistory', fn ($sales) => $sales->pluck('transaction_reference')->sort()->values()->all() === ['Boundary sale 1', 'Boundary sale 2'])
             ->assertViewHas('salesHistory', fn ($sales) => $sales->total() === 2);
         for ($i = 0; $i < 11; $i++) {
             Sale::create(['product_id' => $product->id, 'quantity' => 1, 'total_price' => 15,
@@ -175,7 +198,8 @@ class ReportsTest extends TestCase
         }
         $this->get('/reports?sales_page=2&movement=out')->assertOk()
             ->assertViewHas('salesHistory', fn ($sales) => $sales->currentPage() === 2 && $sales->count() === 5 && $sales->total() === 15);
-        $this->get('/reports/print')->assertOk()->assertSee('Paged sale 0')->assertSee('Paged sale 10')
+        $this->get('/reports/print')->assertOk()
+            ->assertViewHas('salesHistory', fn ($sales) => $sales->contains('transaction_reference', 'Paged sale 0') && $sales->contains('transaction_reference', 'Paged sale 10'))
             ->assertViewHas('salesHistory', fn ($sales) => $sales->count() === 15);
     }
 }

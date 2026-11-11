@@ -26,10 +26,8 @@
                             @endif
                         </button>
                         <div class="notification-panel" id="notificationPanel" role="region" aria-label="Notifications">
+                            <div class="notification-list">
                             <div class="notification-heading">Your account</div>
-                            @if($privateUnreadCount > 0)
-                            <form method="POST" action="{{ route('notifications.read') }}" class="mark-all-read">@csrf<button type="submit" class="button secondary">Mark account notifications read</button></form>
-                            @endif
                             @forelse($privateNotifications as $notification)
                                 <div class="notification-item {{ $notification->read_at ? '' : 'unread' }}">
                                     <div class="notification-message">{{ $notification->data['message'] }}</div>
@@ -41,9 +39,6 @@
                             @endforelse
                             @if(auth()->user()->isAdmin())
                             <div class="notification-heading">Recent item activity</div>
-                            @if($unreadProductActivityCount > 0)
-                            <form method="POST" action="{{ route('admin.product-activities.read') }}" class="mark-all-read">@csrf<button type="submit" class="button secondary">Mark all read</button></form>
-                            @endif
                             @forelse($productActivities as $activity)
                                 <a class="notification-item {{ $activity->id > (auth()->user()->product_activity_last_seen_id ?? 0) && !$readActivityIds->contains($activity->id) ? 'unread' : '' }}" href="{{ route('admin.product-activities.open', $activity) }}">
                                     <div class="notification-message">{{ $activity->message }}</div>
@@ -53,11 +48,20 @@
                                 <div class="notification-empty">No item activity yet.</div>
                             @endforelse
                             @endif
+                            </div>
+                            @if($notificationCount > 0)
+                            <form method="POST" action="{{ route('notifications.read') }}" class="mark-all-read">@csrf<button type="submit" class="notification-read-link">Mark all notifications as read</button><span class="notification-read-status" role="status" aria-live="polite"></span></form>
+                            @endif
                         </div>
                     </div>
 
             <details class="account-menu">
                 <summary class="user-summary" aria-label="Account menu"><span class="admin-avatar"><x-icon name="user" /></span><span>{{ auth()->user()?->name }}<small>{{ ucwords(str_replace('_', ' ', auth()->user()?->role ?? '')) }}</small></span><x-icon name="chevron-down" /></summary>
-                <div class="account-menu-panel"><form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><x-icon name="logout" /> Sign out</button></form></div>
+                <div class="account-menu-panel">
+                    @if(auth()->user()->isSuperAdmin())
+                    <a class="super-admin-settings-link" href="{{ route('super-admin.settings') }}">Super Admin Settings</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><x-icon name="logout" /> Sign out</button></form>
+                </div>
             </details>
 </div>

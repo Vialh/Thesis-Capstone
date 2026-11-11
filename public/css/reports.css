@@ -9,6 +9,16 @@
 .report-section h2 { font-size:1.25rem; margin:0 0 12px; }
 .report-note { color:#64685e; font-size:0.9375rem; line-height:1.6; margin:8px 0 16px; }
 .report-filters label { display:block; font-size:0.9375rem; margin-bottom:8px; }
+.report-filters.filter-form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.report-filters .filter-fields { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; width:100%; }
+.report-filters .filter-fields > div { min-width:0; }
+.report-filters .filter-fields label { margin-bottom:6px; }
+.report-filters .filter-fields :is(input,select) { min-width:0; margin:0; padding-inline:12px; }
+.report-filters .filter-actions { width:100%; margin:0; justify-content:flex-end; }
+.report-filters + .report-note { margin:10px 0 0; font-size:0.8125rem; line-height:1.5; }
+@media(max-width:1200px) { .report-filters .filter-fields { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) { .report-filters .filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:480px) { .report-filters .filter-fields { grid-template-columns:minmax(0,1fr); } }
 .report-status { display:inline-block; padding:5px 9px; border-radius:5px; font-size:0.875rem; white-space:nowrap; background:#f0f1eb; color:#50584b; }
 .report-status.in_stock { background:#edf4ed; color:#365740; }.report-status.low_stock { background:#fff3df; color:#805c25; }.report-status.out_of_stock { background:#faeaea; color:#943d3d; }.report-status.movement-out { background:#eef1f7; color:#425a7c; }
 .report-print { font:12px/1.5 Arial,sans-serif; color:#242820; max-width:1200px; margin:32px auto; padding:0 24px; }
