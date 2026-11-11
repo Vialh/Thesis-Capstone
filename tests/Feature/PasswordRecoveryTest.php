@@ -9,6 +9,29 @@ class PasswordRecoveryTest extends TestCase {
     use RefreshDatabase;
     private function employee() { return User::factory()->create(['role'=>'employee','status'=>'active','password'=>'Original123!']); }
     private function admin() { return User::factory()->create(['role'=>'super_admin','status'=>'active','password'=>'Owner123!']); }
+    public function test_regular_admin_receives_and_can_approve_employee_recovery(): void {
+        $employee = $this->employee();
+        $owner = $this->admin();
+        $admin = User::factory()->create(['role'=>'admin','status'=>'active','password'=>'Admin123!']);
+        $inactive = User::factory()->create(['role'=>'admin','status'=>'inactive']);
+        $this->post('/forgot-password', ['email'=>$employee->email])->assertSessionHas('success');
+        foreach ([$admin, $owner] as $recipient) {
+            $this->assertSame(1, $recipient->notifications()->count());
+            $this->assertSame(route('admin.password-recovery.index'), $recipient->notifications()->first()->data['url']);
+        }
+        $this->assertSame(0, $inactive->notifications()->count());
+        $entry = PasswordRecoveryRequest::where('user_id',$employee->id)->firstOrFail();
+        $this->actingAs($admin)->get('/admin/accounts')->assertOk()->assertSee('Password recovery requests');
+        $this->get('/admin/password-recovery')->assertOk()->assertSee($employee->email);
+        $this->post('/admin/password-recovery/'.$entry->id, ['decision'=>'approve','current_password'=>'wrong'])->assertSessionHasErrors('current_password');
+        $this->assertSame('pending', $entry->fresh()->status);
+        $this->post('/admin/password-recovery/'.$entry->id, ['decision'=>'approve','current_password'=>'Admin123!'])->assertSessionHasNoErrors();
+        $this->assertSame('approved', $entry->fresh()->status);
+        $this->assertSame($admin->id, $entry->fresh()->reviewed_by);
+        $temporary = Crypt::decryptString(session('recovery_password'));
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($temporary, $employee->fresh()->password));
+        $this->get('/admin/password-recovery')->assertOk()->assertSee($temporary);
+    }
     public function test_registered_employee_request_notifies_admin_and_blocks_duplicates(): void {
         $employee=$this->employee(); $admin=$this->admin();
         $this->get('/forgot-password')->assertOk()->assertSee('employee');

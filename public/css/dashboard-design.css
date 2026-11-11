@@ -177,7 +177,7 @@
 .dashboard-metric small { position: relative; z-index: 1; margin-top: 5px; font-size: 0.75rem; color: var(--dashboard-muted); }
 
 .dashboard-main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); gap: 18px; margin-bottom: 18px; }
-.dashboard-bottom-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.dashboard-bottom-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
 .dashboard-panel { min-width: 0; padding: 19px; background: #fff; border: 1px solid var(--dashboard-line); border-radius: 22px; box-shadow: 0 10px 26px #203f6508; }
 .dashboard-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
 .dashboard-panel-title { display: flex; align-items: center; gap: 10px; min-width: 0; }

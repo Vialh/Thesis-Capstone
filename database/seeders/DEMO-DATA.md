@@ -1,5 +1,22 @@
 # Demo database data
 
+For sales covering every day of the previous complete calendar month, run:
+
+```sh
+php artisan db:seed --class=MonthlySalesDemoSeeder
+```
+
+For example, running in November 2026 generates October 1–31 sales. This also
+creates the small demo catalog/accounts if needed. Each day has 6–18 transactions
+with 1–3 product lines, recorded demo cashiers, varied quantities, and material
+costs for profit reports. Sales use only marked demo products and are included
+in normal dashboard/report totals. Filter reports to that month to see them.
+These are historical reporting samples: current inventory is not consumed and
+no historical stock movements are fabricated. Existing sales and stock edits
+are preserved; rerunning for the same month skips existing demo transactions.
+The existing `demo:remove` command also removes these sales with demo products.
+Restricted to local/testing environments, like the catalog seeders.
+
 To preview removal of the marked demo dataset, run `php artisan demo:remove`.
 To remove it, run `php artisan demo:remove --execute`. The command saves an
 encrypted local recovery snapshot first, removes demo-dependent history and

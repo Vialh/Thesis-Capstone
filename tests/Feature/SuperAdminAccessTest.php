@@ -17,7 +17,7 @@ class SuperAdminAccessTest extends TestCase
         foreach (['/dashboard','/admin/manage','/admin/accounts','/admin/manage/password','/admin/password-recovery','/admin/backlogs','/admin/manage/backups'] as $path) $this->get($path)->assertOk();
     }
 
-    public function test_admin_cannot_change_any_account_password_or_manage_super_admin(): void
+    public function test_admin_requires_recovery_to_change_employee_password_and_cannot_manage_super_admin(): void
     {
         $admin = User::factory()->create(['role'=>'admin','status'=>'active']);
         $owner = User::factory()->create(['role'=>'super_admin','status'=>'active']);
@@ -25,9 +25,9 @@ class SuperAdminAccessTest extends TestCase
         $hash = $employee->password;
         $this->actingAs($admin)->get('/admin/manage/password')->assertForbidden();
         $this->put('/admin/manage/password', [])->assertForbidden();
-        $this->get('/admin/password-recovery')->assertForbidden();
+        $this->get('/admin/password-recovery')->assertOk();
         $recovery = \App\Models\PasswordRecoveryRequest::create(['user_id'=>$employee->id]);
-        $this->post('/admin/password-recovery/'.$recovery->id, ['decision'=>'approve'])->assertForbidden();
+        $this->post('/admin/password-recovery/'.$recovery->id, ['decision'=>'approve'])->assertSessionHasErrors('current_password');
         $this->post('/admin/manage/backups/restore', [])->assertForbidden();
         $this->patch(route('admin.manage.access.update',$employee), ['role'=>'super_admin','current_password'=>'test'])->assertForbidden();
         $this->get(route('admin.accounts.edit',$employee))->assertOk()->assertDontSee('name="password"',false);

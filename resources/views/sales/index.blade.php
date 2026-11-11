@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sales</title>
+    <title>Orders</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -59,7 +59,7 @@
 
     <main class="content">
         <header class="topbar">
-            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Sales</h1><p class="page-description">Build an order and record a payment.</p></div>
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Orders</h1><p class="page-description">Build an order and record a payment.</p></div>
             @include('partials.account-header')
         </header>
 
@@ -231,7 +231,7 @@
                     if (entry.editablePrice) {
                         const label = document.createElement('label');
                         label.className = 'sale-price-label';
-                        label.textContent = 'Unit price (this sale only)';
+                        label.textContent = 'Unit price (this order only)';
                         const priceInput = document.createElement('input');
                         priceInput.type = 'number';
                         priceInput.className = 'sale-unit-price';
@@ -240,7 +240,7 @@
                         priceInput.step = '0.01';
                         priceInput.required = true;
                         priceInput.value = (entry.priceInCents / 100).toFixed(2);
-                        priceInput.setAttribute('aria-label', `Unit price for ${entry.name}, this sale only`);
+                        priceInput.setAttribute('aria-label', `Unit price for ${entry.name}, this order only`);
                         priceInput.addEventListener('input', () => {
                             entry.invalidPrice = !priceInput.checkValidity();
                             if (!entry.invalidPrice) entry.priceInCents = Math.round(Number(priceInput.value) * 100);

@@ -1,4 +1,10 @@
 /* Shared viewport layout for all signed-in modules. Printing uses its own layout. */
+.workspace-page .content .recovery-requests-table th,
+.workspace-page .content .recovery-requests-table td {
+    text-align:center;
+    vertical-align:middle;
+    padding:16px 14px;
+}
 .workspace-page [hidden] { display:none!important; }
 body.workspace-page { max-width:100%; overflow-x:clip; overscroll-behavior-x:none; }
 .workspace-page .sidebar { overflow-x:hidden; }
@@ -265,7 +271,7 @@ body.workspace-page .content .workspace-header-actions .notification-wrap.open .
 .workspace-header-actions .notification-message { font-size:0.875rem; line-height:1.5; }
 .workspace-header-actions .notification-meta { margin-top:5px; font-size:0.75rem; color:#7284a4; }
 .workspace-header-actions .notification-empty, .workspace-header-actions .mark-all-read { padding:16px; margin:0; }
-.workspace-header-actions .mark-all-read { flex-shrink:0; border-top:1px solid #e2eaf3; border-bottom:0; text-align:center; background:#fff; }
+.workspace-header-actions .mark-all-read { flex-shrink:0; border-top:1px solid #e2eaf3; border-bottom:0; text-align:right; background:#fff; }
 .workspace-header-actions .notification-read-status { display:block; font-size:0.8125rem; color:#617b98; }
 .workspace-header-actions .notification-read-status:empty { display:none; }
 body.workspace-page .content .workspace-header-actions .notification-read-link {

@@ -20,14 +20,14 @@ class PasswordRecoveryController extends Controller {
                 throw ValidationException::withMessages(['email'=>'A recovery request is already pending. Please wait for the administrator to review it.']);
             }
             PasswordRecoveryRequest::create(['user_id'=>$user->id]);
-            User::where('role','super_admin')->where('status','active')->whereNull('archived_at')->each(function ($admin) use ($user) {
+            User::whereIn('role',['admin', 'super_admin'])->where('status','active')->whereNull('archived_at')->each(function ($admin) use ($user) {
                 $admin->notify(new PasswordRecoveryStatus($user->name.' requested employee password recovery.', true));
             });
         });
         return back()->with('success','Your request was sent to the administrator. Contact the shop administrator for the result and your temporary password if approved.');
     }
     public function index(Request $request) {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         $encrypted = $request->session()->pull('recovery_password');
         return response()->view('admin.accounts.recovery', [
             'requests'=>PasswordRecoveryRequest::with('user')->latest()->paginate(5),
@@ -36,7 +36,7 @@ class PasswordRecoveryController extends Controller {
         ])->header('Cache-Control','no-store, private');
     }
     public function review(Request $request, PasswordRecoveryRequest $recovery) {
-        abort_unless($request->user()->isSuperAdmin(), 403);
+        abort_unless($request->user()->isAdmin(), 403);
         $request->merge(['_recovery_id' => (string) $recovery->id]);
         $values = $request->validate(['decision'=>'required|in:approve,reject','current_password'=>'required|current_password']);
         $temporary = DB::transaction(function () use ($request,$values,$recovery) {

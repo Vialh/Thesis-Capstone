@@ -49,9 +49,11 @@
                             @endforelse
                             @endif
                             </div>
-                            @if($notificationCount > 0)
-                            <form method="POST" action="{{ route('notifications.read') }}" class="mark-all-read">@csrf<button type="submit" class="notification-read-link">Mark all notifications as read</button><span class="notification-read-status" role="status" aria-live="polite"></span></form>
-                            @endif
+                            <form method="POST" action="{{ route('notifications.read') }}" class="mark-all-read">
+                                @csrf
+                                <button type="submit" class="notification-read-link" @disabled($notificationCount === 0)>Mark all as read</button>
+                                <span class="notification-read-status" role="status" aria-live="polite"></span>
+                            </form>
                         </div>
                     </div>
 

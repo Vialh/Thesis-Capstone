@@ -917,6 +917,8 @@
 
                     y: {
 
+                        @include('partials.product-chart-labels')
+
                         grid: {
                             display: false
                         }

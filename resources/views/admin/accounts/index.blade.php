@@ -21,9 +21,7 @@
             <button type="submit">Search</button>
         </form>
         <div class="actions">
-            @if(auth()->user()->isSuperAdmin())
             <a class="button secondary" href="{{ route('admin.password-recovery.index') }}">Password recovery requests</a>
-            @endif
             <a class="button secondary" href="{{ route('admin.accounts.archived') }}">Archived Accounts</a>
             <button type="button" class="button" id="openAddAccount" aria-haspopup="dialog" aria-controls="addAccountDialog">+ {{ auth()->user()->isSuperAdmin() ? 'Add Account' : 'Add Employee' }}</button>
         </div>

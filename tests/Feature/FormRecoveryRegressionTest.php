@@ -59,6 +59,6 @@ class FormRecoveryRegressionTest extends TestCase
         $this->actingAs($owner)->get('/admin/password-recovery')->assertOk()->assertSee('Nov 12, 2026 2:06 AM PHT');
         $this->actingAs($employee)->get('/admin/password-recovery')->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']))
-            ->get('/admin/password-recovery')->assertForbidden();
+            ->get('/admin/password-recovery')->assertOk();
     }
 }

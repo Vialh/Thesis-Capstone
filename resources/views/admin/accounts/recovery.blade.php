@@ -11,7 +11,7 @@
 <div class="credential-copy"><input id="recoveryPassword" value="{{ $temporaryPassword }}" readonly aria-label="Temporary recovery password" autocomplete="off"><button type="button" data-copy-password="recoveryPassword">Copy password</button></div><p class="copy-status" role="status"></p></section>
 <script src="{{ asset('js/account-onboarding.js') }}" defer></script>
 @endif
-<div class="panel"><table><thead><tr><th>Employee</th><th>Email</th><th>Requested</th><th>Status</th><th>Review</th></tr></thead><tbody>
+<div class="panel"><table class="recovery-requests-table"><thead><tr><th scope="col">Employee</th><th scope="col">Email</th><th scope="col">Requested</th><th scope="col">Status</th><th scope="col">Review</th></tr></thead><tbody>
 @forelse($requests as $entry)
 <tr><td>{{ $entry->user->name }}</td><td>{{ $entry->user->email }}</td><td>{{ $entry->created_at->timezone('Asia/Manila')->format('M d, Y g:i A') }} PHT</td><td>{{ ucfirst($entry->status) }}</td><td>
 @if($entry->status === 'pending')

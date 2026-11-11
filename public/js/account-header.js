@@ -19,8 +19,7 @@
             if (!response.ok) throw new Error('Could not mark notifications as read. Please try again.');
             menu.querySelector('.notification-count')?.remove();
             menu.querySelectorAll('.notification-item.unread').forEach(item => item.classList.remove('unread'));
-            link.textContent = 'All notifications read';
-            status.textContent = 'All notifications marked as read.';
+            status.textContent = '';
         } catch (error) {
             status.textContent = 'Could not mark notifications as read. Please try again.';
             link.disabled = false;
