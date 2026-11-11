@@ -31,7 +31,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/session/activity', fn () => response()->noContent())->name('session.activity');
     Route::post('/notifications/read', function (\Illuminate\Http\Request $request) {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
-        return back();
+        if ($request->user()->isAdmin()) {
+            $latestActivityId = \App\Models\ProductActivity::max('id');
+            if ($latestActivityId) {
+                $request->user()->forceFill(['product_activity_last_seen_id' => $latestActivityId])->save();
+            }
+        }
+        return $request->expectsJson() ? response()->noContent() : back();
     })->name('notifications.read');
 
     Route::get('/change-password', [AuthController::class, 'showChangePassword'])->name('password.change');
@@ -51,6 +57,15 @@ Route::middleware(['auth','password.changed','admin'])->group(function () {
 Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // Dashboard
+    Route::prefix('super-admin/settings')->name('super-admin.settings')->group(function () {
+        Route::get('/forgot-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'forgotPin'])->name('.pin.forgot');
+        Route::post('/reset-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'resetPin'])->middleware('throttle:5,5')->name('.pin.reset');
+        Route::put('/pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'changePin'])->middleware('throttle:5,5')->name('.pin');
+        Route::get('/', [\App\Http\Controllers\SuperAdminSettingsController::class, 'gate']);
+        Route::post('/unlock', [\App\Http\Controllers\SuperAdminSettingsController::class, 'unlock'])->name('.unlock');
+        Route::get('/edit', [\App\Http\Controllers\SuperAdminSettingsController::class, 'edit'])->name('.edit');
+        Route::put('/', [\App\Http\Controllers\SuperAdminSettingsController::class, 'update'])->name('.update');
+    });
     Route::get('/dashboard', [DashboardController::class, 'admin'])
         ->name('admin.dashboard');
 

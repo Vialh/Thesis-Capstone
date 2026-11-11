@@ -12,7 +12,8 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $filters = array_replace(['inventory' => 'products', 'status' => 'all', 'movement' => 'all', 'from' => null, 'to' => null], $request->validate([
+        $filters = array_replace(['inventory' => 'products', 'status' => 'all', 'movement' => 'all', 'customer_type' => 'all', 'from' => null, 'to' => null], $request->validate([
+            'customer_type' => 'sometimes|in:all,regular,reseller',
             'inventory' => 'sometimes|in:products,materials',
             'status' => 'sometimes|in:all,in_stock,low_stock,out_of_stock',
             'movement' => 'sometimes|in:all,in,out',

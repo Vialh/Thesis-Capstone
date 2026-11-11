@@ -99,13 +99,18 @@ class RawMaterialController extends Controller
         $this->validateRoll($data);
         \App\Services\MaterialQuantity::validate($data['unit'], $data['quantity']);
         \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
-        DB::transaction(function () use ($data) {
+        $material = DB::transaction(function () use ($data) {
             $material = RawMaterial::create($data);
             ProductActivity::recordForEmployee('created', $material->name, 'added raw material '.$material->name.'.', null, $material->id);
             if ((float) $material->quantity > 0) {
                 $material->movements()->create(['type' => 'stock_in', 'quantity' => $material->quantity, 'quantity_before' => 0, 'quantity_after' => $material->quantity, 'unit_cost' => $material->unit_cost, 'notes' => 'Opening stock']);
             }
+            return $material;
         });
+
+        if ($request->expectsJson()) {
+            return response()->json(['material' => $material], 201);
+        }
 
         return redirect()->route('raw-materials.index')->with('success', 'Material added successfully.');
     }

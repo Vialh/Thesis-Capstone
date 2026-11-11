@@ -14,6 +14,7 @@ class Sale extends Model
         'sold_at',
         'transaction_reference',
         'material_cost',
+        'customer_type',
     ];
 
     protected $casts = [

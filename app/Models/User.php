@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
     'archived_at',
     'must_change_password',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'settings_pin'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

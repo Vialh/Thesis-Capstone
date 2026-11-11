@@ -17,6 +17,9 @@ class RestockReport
         };
         $batches = $period(RestockBatch::query(), 'created_at');
         $sales = $period(Sale::query(), 'sold_at');
+        if (($filters['customer_type'] ?? 'all') !== 'all') {
+            $sales->where('customer_type', $filters['customer_type']);
+        }
         $costed = (clone $sales)->whereNotNull('material_cost');
         $revenue = (clone $costed)->sum('total_price');
         $cost = (clone $costed)->sum('material_cost');

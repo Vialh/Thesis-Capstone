@@ -15,8 +15,6 @@
 @endif
 <a class="button secondary" href="{{ route('admin.manage.index') }}">&larr; Manage Shop</a>
 <div class="panel" style="margin-top:20px">
-    <p>Add {{ auth()->user()->isSuperAdmin() ? 'admins and employees' : 'employees' }}, edit details, change access, and archive accounts here.</p>
-    <p><strong>Admin:</strong> manages the shop and accounts. <strong>Employee:</strong> handles sales and permitted inventory tasks. Keep at least one active Admin.</p>
     <div class="toolbar">
         <form class="search search-control" role="search" method="GET" action="{{ route('admin.accounts.index') }}">
             <input type="search" name="search" value="{{ $search }}" placeholder="Search accounts..." aria-label="Search accounts">

@@ -227,6 +227,7 @@ class SalesController extends Controller
                     $materialCostCents += (int) round($quantityThousandths * (int) round($materials->get($ingredient->id)->unit_cost * 100) / 1000);
                 }
                 Sale::create([
+                    'customer_type' => $discountCents > 0 ? 'reseller' : 'regular',
                     'transaction_reference' => $orderId,
                     'product_id' => $product->id,
                     'quantity' => $item['quantity'],

@@ -16,6 +16,25 @@ class BulkRestockTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_new_material_can_be_created_without_stock_then_included_in_a_bulk_delivery(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
+        $response = $this->postJson(route('raw-materials.store'), [
+            'name' => 'New delivery paper', 'category' => 'Paper', 'unit' => 'sheet',
+            'quantity' => 0, 'minimum_stock' => 5, 'unit_cost' => 4,
+        ])->assertCreated()->assertJsonPath('material.name', 'New delivery paper');
+        $material = RawMaterial::findOrFail($response->json('material.id'));
+        $this->assertSame('0.000', $material->quantity);
+        $this->assertDatabaseCount('raw_material_movements', 0);
+
+        $existing = $this->material('Existing paper');
+        $this->postJson(route('raw-materials.restock'), $this->payload([$existing, $material]))
+            ->assertOk()->assertJsonCount(2, 'changes');
+        $this->assertSame('10.000', $material->fresh()->quantity);
+        $this->assertSame('20.000', $existing->fresh()->quantity);
+        $this->assertDatabaseCount('raw_material_movements', 2);
+    }
+
     private function material(string $name, float $quantity = 10, float $cost = 2): RawMaterial
     {
         return RawMaterial::create(['name' => $name, 'unit' => 'sheet', 'quantity' => $quantity, 'minimum_stock' => 20, 'unit_cost' => $cost]);

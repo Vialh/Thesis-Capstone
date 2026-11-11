@@ -39,7 +39,7 @@ class ShopManagementController extends Controller
     }
     public function updateAccess(Request $request, User $user)
     {
-        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
+        abort_if($user->isSuperAdmin(), 404);
         $values = $request->validate([
             'role' => $request->user()->isSuperAdmin() ? 'required|in:super_admin,admin,employee' : 'required|in:employee',
             'current_password' => 'required|current_password',
@@ -48,6 +48,7 @@ class ShopManagementController extends Controller
             // Lock administrators in a stable order so two changes cannot remove the last Admin.
             $admins = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
             $target = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            abort_if($target->isSuperAdmin(), 404);
             abort_unless($target->status === 'active' && ! $target->archived_at, 404);
             if ($target->role === 'admin' && $values['role'] !== 'admin' && $admins->count() <= 1) {
                 throw ValidationException::withMessages(['role' => 'Keep at least one active Admin so someone can manage the shop.']);
