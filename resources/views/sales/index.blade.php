@@ -126,15 +126,14 @@
             catalog.setAttribute('aria-busy', 'true');
             catalogStatus.textContent = 'Loading products…';
             try {
-                const response = await fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
-                if (!response.ok) throw new Error('Could not load catalog');
-                const result = await response.json();
+                const response = await window.RequestErrors.fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
+                const result = await window.RequestErrors.json(response);
                 catalog.innerHTML = result.html;
                 catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
                 if (updateHistory) history.pushState({}, '', url);
                 catalogStatus.textContent = '';
             } catch (error) {
-                if (error.name !== 'AbortError') catalogStatus.textContent = 'Could not load products. Please search again or retry the page link.';
+                if (error.name !== 'AbortError') window.RequestErrors.show(catalogStatus, error, 'Could not load products. Please search again or retry the page link.');
             } finally { if (catalogController === controller) catalog.removeAttribute('aria-busy'); }
         };
         const filterProducts = () => {
@@ -420,9 +419,8 @@
                     for (let offset = 0; offset < validItems.length; offset += 100) {
                         const url = new URL(@js(route('sales.products')));
                         validItems.slice(offset, offset + 100).forEach(saved => url.searchParams.append('ids[]', saved.productId));
-                        const response = await fetch(url, {headers: {Accept: 'application/json'}});
-                        if (!response.ok) throw new Error('Could not restore saved order');
-                        const result = await response.json();
+                        const response = await window.RequestErrors.fetch(url, {headers: {Accept: 'application/json'}});
+                        const result = await window.RequestErrors.json(response);
                         result.products.forEach(product => available.set(String(product.id), product));
                     }
                     validItems.forEach(saved => {
@@ -438,13 +436,13 @@
                 document.getElementById('retryDraft').hidden = true;
                 catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
                 renderOrder();
-            } catch {
-                draftStatus.textContent = 'Could not restore your saved order. Retry to continue; your draft is still saved.';
+            } catch (error) {
+                window.RequestErrors.show(draftStatus, error, 'Could not restore your saved order. Retry to continue; your draft is still saved.');
                 document.getElementById('retryDraft').hidden = false;
             }
         };
         document.getElementById('retryDraft').addEventListener('click', restoreDraft);
-        restoreDraft();
+        document.addEventListener('DOMContentLoaded', restoreDraft, {once: true});
         window.addEventListener('pageshow', event => {
             if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Review Sale'; }
         });

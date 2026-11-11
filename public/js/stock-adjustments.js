@@ -56,13 +56,13 @@
             dialog.showModal();
             save.textContent = 'Loading current stock…';
             try {
-                const response = await fetch(opener.dataset.stockUrl, {signal: loadController.signal, headers: {Accept: 'application/json'}});
+                const response = await window.RequestErrors.fetch(opener.dataset.stockUrl, {signal: loadController.signal, headers: {Accept: 'application/json'}});
                 const result = await window.RequestErrors.json(response);
                 if (version !== openVersion || !dialog.open) return;
                 fill(result.material); ready = true; save.textContent = 'Save Stock'; preview(); quantity.focus();
             } catch (failure) {
                 if (failure.name !== 'AbortError' && version === openVersion) {
-                    save.textContent = 'Save Stock'; message(failure.message || 'Could not load the latest stock. Close this window and reopen it to try again.');
+                    save.textContent = 'Save Stock'; message(window.RequestErrors.message(failure, 'Could not load the latest stock. Close this window and reopen it to try again.'));
                 }
             }
             return;
@@ -141,12 +141,8 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
-            const response = await fetch(form.action, {method: 'POST', body: payload, signal: controller.signal, headers: {Accept: 'application/json'}});
+            const response = await window.RequestErrors.fetch(form.action, {method: 'POST', body: payload, signal: controller.signal, headers: {Accept: 'application/json'}});
             const result = await window.RequestErrors.json(response);
-            if (!response.ok) {
-                message(Object.values(result.errors || {}).flat().join(' ') || 'Could not save this adjustment. Please check your details and try again.');
-                return;
-            }
             dialog.close();
             updateDashboard(result); feedback(result);
             document.querySelectorAll('[data-stock-material]').forEach(button => {
@@ -156,7 +152,7 @@
                 document.querySelector('[data-stock-result-label]').textContent += ' · Saved successfully. Reload this page to refresh the list.';
             }
         } catch (error) {
-            message(error.message || 'Could not confirm the save. Check Stock History before trying again.');
+            message(window.RequestErrors.message(error, 'Could not confirm the save. Check Stock History before trying again.'));
         } finally {
             form.querySelectorAll('input:not([type=hidden]), textarea').forEach(input => input.disabled = false);
             clearTimeout(timeout); saving = false; save.disabled = !ready; save.textContent = 'Save Stock';

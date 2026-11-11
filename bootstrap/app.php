@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route(
+            $request->hasSession() && $request->session()->get('login_route') === 'login.admin' ? 'login.admin' : 'login'
+        ));
         $middleware->web(append: [
             \App\Http\Middleware\PreserveBackgroundFlash::class,
             EnsureActiveAccount::class,

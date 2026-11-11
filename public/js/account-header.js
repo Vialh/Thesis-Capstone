@@ -10,20 +10,26 @@
         const status = readForm.querySelector('.notification-read-status');
         link.disabled = true;
         status.textContent = 'Marking notifications as read…';
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
         try {
-            const response = await fetch(readForm.action, {
+            const response = await window.RequestErrors.fetch(readForm.action, {
                 method: 'POST',
                 headers: {Accept: 'application/json', 'X-CSRF-TOKEN': readForm.querySelector('[name="_token"]').value},
                 credentials: 'same-origin',
+                signal: controller.signal,
             });
-            if (!response.ok) throw new Error('Could not mark notifications as read. Please try again.');
+            if (response.status !== 204 || response.redirected) {
+                await window.RequestErrors.json(response);
+                throw window.RequestErrors.failure('Could not confirm that notifications were marked as read. Please try again.');
+            }
             menu.querySelector('.notification-count')?.remove();
             menu.querySelectorAll('.notification-item.unread').forEach(item => item.classList.remove('unread'));
             status.textContent = '';
         } catch (error) {
-            status.textContent = 'Could not mark notifications as read. Please try again.';
+            window.RequestErrors.show(status, error, 'Could not mark notifications as read. Please try again.');
             link.disabled = false;
-        }
+        } finally { clearTimeout(timeout); }
     });
     function closeNotifications() {
         menu?.classList.remove('open');

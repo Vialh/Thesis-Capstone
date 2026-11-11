@@ -20,10 +20,10 @@ class LoginAttempts
             }
         }
         // The broader network budget counts every submission, including malformed requests.
-        RateLimiter::hit($network, 60);
+        RateLimiter::hit($network, 300);
         $response = $next($request);
         if ($request->user()) RateLimiter::clear($account);
-        else RateLimiter::hit($account, 60);
+        else RateLimiter::hit($account, 300);
         return $response;
     }
 }

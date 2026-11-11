@@ -20,6 +20,7 @@ class AuthController extends Controller
             return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard');
         }
 
+        $request->session()->put('login_route', $request->routeIs('login.admin') ? 'login.admin' : 'login');
         return view('login', ['loginRole' => $request->routeIs('login.admin') ? 'admin' : 'employee']);
     }
 
@@ -72,6 +73,7 @@ class AuthController extends Controller
             ]);
             $request->session()->put('login_log_id', $login->id);
             $request->session()->put('user_last_activity', now()->timestamp);
+            $request->session()->put('login_route', $user->isAdmin() ? 'login.admin' : 'login');
             $request->session()->put('shop_session_epoch', \Illuminate\Support\Facades\DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial');
 
             // Redirect based on the user's role
@@ -128,6 +130,8 @@ class AuthController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        $request->session()->put('login_route', $loginRoute);
 
         return redirect()->route($loginRoute);
     }

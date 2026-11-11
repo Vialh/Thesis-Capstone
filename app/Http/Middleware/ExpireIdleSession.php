@@ -19,6 +19,7 @@ class ExpireIdleSession
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
+                $request->session()->put('login_route', $loginRoute);
                 if ($request->expectsJson()) {
                     return response()->json(['message' => 'Your session expired after 3 minutes of inactivity.', 'login_url' => route($loginRoute)], 401);
                 }

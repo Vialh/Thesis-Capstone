@@ -101,9 +101,8 @@
         status.textContent = 'Loading materials…';
         button.disabled = true;
         try {
-            const response = await fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
-            if (!response.ok) throw new Error('Could not load materials');
-            const result = await response.json();
+            const response = await window.RequestErrors.fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
+            const result = await window.RequestErrors.json(response);
             appendOptions(picker, result.html);
             state.next = result.next;
             button.hidden = !result.next;
@@ -113,7 +112,7 @@
                 : 'No matching materials. Your selections are kept below.';
         } catch (error) {
             if (error.name !== 'AbortError') {
-                status.textContent = 'Could not load materials. Please try again.';
+                window.RequestErrors.show(status, error, 'Could not load materials. Please try again.');
                 button.hidden = false;
                 button.textContent = 'Retry';
             }
@@ -136,14 +135,13 @@
             missing.forEach(material => url.searchParams.append('ids[]', material.raw_material_id));
             picker.querySelector('[data-material-status]').textContent = 'Loading linked materials…';
             try {
-                const response = await fetch(url, {headers: {Accept: 'application/json'}});
-                if (!response.ok) throw new Error('Could not load linked materials');
-                const result = await response.json();
+                const response = await window.RequestErrors.fetch(url, {headers: {Accept: 'application/json'}});
+                const result = await window.RequestErrors.json(response);
                 if (state.selectionVersion !== version) return;
                 appendOptions(picker, result.html);
-            } catch {
+            } catch (error) {
                 if (state.selectionVersion !== version) return;
-                picker.querySelector('[data-material-status]').textContent = 'Could not load linked materials. Close and reopen this form to retry.';
+                window.RequestErrors.show(picker.querySelector('[data-material-status]'), error, 'Could not load linked materials. Close and reopen this form to retry.');
                 return;
             }
         }

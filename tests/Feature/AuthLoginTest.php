@@ -10,6 +10,21 @@ class AuthLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_employee_and_admin_login_limits_last_five_minutes(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        foreach (['/login', '/login/admin'] as $path) {
+            $data = ['email' => 'lockout@example.test', 'password' => 'incorrect'];
+            for ($attempt = 0; $attempt < 6; $attempt++) $this->postJson($path, $data)->assertSessionHasErrors('email');
+            $this->postJson($path, $data)->assertStatus(429)->assertHeader('Retry-After', '300')
+                ->assertJsonPath('retry_after', 300);
+            $this->travel(61)->seconds();
+            $this->postJson($path, $data)->assertStatus(429)->assertHeader('Retry-After', '239');
+            $this->travel(239)->seconds();
+            $this->postJson($path, $data)->assertStatus(302)->assertSessionHasErrors('email');
+        }
+    }
+
     public function test_admin_can_log_in_with_email(): void
     {
         User::factory()->create([

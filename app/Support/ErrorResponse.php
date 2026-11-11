@@ -6,6 +6,14 @@ use Illuminate\Http\Request;
 
 class ErrorResponse
 {
+    public static function loginUrl(Request $request): string
+    {
+        if ($request->user()) return route($request->user()->isAdmin() ? 'login.admin' : 'login');
+        if ($request->is('admin', 'admin/*', 'super-admin/*') || $request->routeIs('login.admin*')) return route('login.admin');
+        $preference = $request->hasSession() ? $request->session()->get('login_route') : null;
+        return route($preference === 'login.admin' ? 'login.admin' : 'login');
+    }
+
     public static function render($response, Request $request)
     {
         $status = $response->getStatusCode();
@@ -21,6 +29,7 @@ class ErrorResponse
         ];
         if (!isset($messages[$status])) return $response;
         [$title, $message] = $messages[$status];
+        $loginUrl = self::loginUrl($request);
         $backupUnavailable = $status === 404 && $request->routeIs('admin.manage.backups.safety', 'admin.manage.backups.weekly');
         if ($backupUnavailable) {
             $title = 'Backup unavailable';
@@ -34,7 +43,7 @@ class ErrorResponse
         }
         if ($request->expectsJson()) {
             return response()->json(['message' => $message, 'retry_after' => $retry,
-                'login_url' => url('/login')], $status, $headers);
+                'login_url' => $loginUrl], $status, $headers);
         }
         $forms = [
             'admin.settings.update' => '/admin/settings',
@@ -59,6 +68,6 @@ class ErrorResponse
             }
         }
         if ($backupUnavailable) $list = ['url' => route('admin.manage.backups'), 'label' => 'Back to Back Up & Recover'];
-        return response()->view('errors.friendly', compact('status', 'title', 'message', 'retry', 'list'), $status, $headers);
+        return response()->view('errors.friendly', compact('status', 'title', 'message', 'retry', 'list', 'loginUrl'), $status, $headers);
     }
 }

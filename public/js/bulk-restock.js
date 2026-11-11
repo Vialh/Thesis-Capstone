@@ -14,9 +14,8 @@
     async function json(url, options = {}) {
         const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 20000);
         try {
-            const response = await fetch(url, {...options, signal: controller.signal, headers: {'Accept':'application/json', ...(options.headers || {})}});
+            const response = await window.RequestErrors.fetch(url, {...options, signal: controller.signal, headers: {'Accept':'application/json', ...(options.headers || {})}});
             const data = await window.RequestErrors.json(response);
-            if (!response.ok) throw new Error(Object.values(data.errors || {}).flat().join(' ') || data.message || 'The request could not be completed.');
             return data;
         } finally { clearTimeout(timeout); }
     }
@@ -39,7 +38,7 @@
             if (!url) { choices.clear(); expandedChoices = false; }
             data.materials.forEach(m => choices.set(Number(m.id), m)); next = data.next;
             renderChoices();
-        } catch (e) { if (serial === searchSerial) error(e.message); }
+        } catch (e) { if (serial === searchSerial) error(window.RequestErrors.message(e, 'Could not load materials. Please try again.')); }
         finally { if (serial === searchSerial) { loading = false; find('[data-bulk-next]').disabled = false; } }
     }
     function totals() {
@@ -70,14 +69,14 @@
             const url = new URL(dialog.dataset.optionsUrl, location.origin);
             [...rows.keys()].forEach(id => url.searchParams.append('ids[]', id));
             const data = await json(url);
-            if (data.materials.length !== rows.size) throw new Error('A material is no longer available. Remove it before continuing.');
+            if (data.materials.length !== rows.size) throw window.RequestErrors.failure('A material is no longer available. Remove it before continuing.');
             data.materials.forEach(m => {
                 const old = rows.get(Number(m.id));
-                if (old.unit !== m.unit) throw new Error('A material’s stock unit changed. Remove it and add it again.');
+                if (old.unit !== m.unit) throw window.RequestErrors.failure('A material’s stock unit changed. Remove it and add it again.');
                 rows.set(Number(m.id), {...old, ...m});
             });
             stage = 'review'; render();
-        } catch(e) { error(e.message); }
+        } catch(e) { error(window.RequestErrors.message(e)); }
         finally { loading = false; find('[data-bulk-next]').disabled = false; }
     }
     document.querySelectorAll('[data-bulk-restock-open]').forEach(button => button.addEventListener('click', () => {dialog.showModal(); if (!choices.size) search();}));
@@ -107,7 +106,7 @@
             retryBody = null; requestKey = null;
             render(); itemForm.reset(); itemDialog.close();
             find(`[data-bulk-row="${id}"] [data-quantity]`).focus();
-        } catch (e) { message.textContent = e.message; message.hidden = false; }
+        } catch (e) { window.RequestErrors.show(message, e); message.hidden = false; }
         finally { creatingItem = false; itemDialog.querySelectorAll('button').forEach(button => button.disabled = false); }
     });
     dialog.addEventListener('cancel', event => event.preventDefault());
@@ -160,7 +159,7 @@
                 ['[data-stock-total]', '[data-stock-low-count]'].forEach(s => {if (page.querySelector(s) && document.querySelector(s)) document.querySelector(s).textContent = page.querySelector(s).textContent;});
                 document.querySelectorAll('[data-material-results] table').forEach(table => {const headers=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());table.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.label=headers[i]||''));});
             } catch {find('.bulk-success').append(document.createTextNode(' Saved successfully. Press Done to refresh the materials list.'));}
-        } catch(e) {error(`${e.message} If the connection failed, retry Confirm Restock with the same details; the same delivery will not be added twice. Check stock history before starting a new delivery.`);}
+        } catch(e) {error(`${window.RequestErrors.message(e)} Your delivery details have been kept. Check Stock History before retrying Confirm Restock with these same details.`);}
         finally {saving = false; find('[data-bulk-next]').disabled = false; find('[data-bulk-back]').disabled = false; find('[data-bulk-close]').disabled = false;}
     }, true);
 })();
