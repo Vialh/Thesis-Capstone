@@ -52,7 +52,8 @@
 .login-page .brand-name small { color: #6e91b2; font-size: 0.75rem; }
 .print-gallery { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .print-composition { width: 100%; display: flex; align-items: center; justify-content: center; padding: 36px 8px 18px; }
-.print-stage { position: relative; width: min(100%, 440px, 56vh); aspect-ratio: 3 / 4; isolation: isolate; }
+.print-stage { position: relative; width: min(100%, 440px, 56vh); aspect-ratio: 22 / 27; isolation: isolate; }
+.print-slide-canvas { position:absolute; top:0; left:0; width:440px; height:540px; transform:scale(var(--print-scale,0)); transform-origin:top left; }
 .print-stage::before {
     content: '';
     position: absolute;
@@ -68,7 +69,9 @@
     position: absolute;
     inset: 0;
     width: 100%;
-    padding: clamp(22px, 2.3vw, 32px);
+    padding: 28px;
+    font-size: 16px;
+    line-height: 1.5;
     background: #fff;
     border: 1px solid #dce8f3;
     border-radius: 18px;
@@ -86,40 +89,41 @@
     justify-content: space-between;
     gap: 10px;
     color: #52708e;
-    font-size: 0.6875rem;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 .proof-label { padding-bottom: 13px; border-bottom: 1px solid #e3ebf4; }
-.proof-footer { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e3ebf4; font-size: 0.625rem; }
+.proof-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e3ebf4; font-size: 10px; }
 .print-sheet h2 {
-    margin: clamp(20px, 3vh, 34px) 0 18px;
+    margin: 24px 0 14px;
     color: #102449;
-    font-size: clamp(41px, calc(4.8vw + 2px),  70px);
+    font-size: 64px;
     line-height: .94;
     letter-spacing: -3px;
     font-weight: 700;
 }
 .print-sheet h2 span { color: #168ddc; }
-.login-page .slide-brand { justify-content: center; gap: 10px; margin-top: auto; padding-top: 20px; }
-.login-page .slide-brand .brand-mark { flex: 0 0 46px; width: 46px; height: 46px; border-radius: 10px; font-size: 1.25rem; }
-.login-page .slide-brand .brand-name { font-size: clamp(.75rem, 1.1vw, .9375rem); }
-.login-page .slide-brand .brand-name small { font-size: .5625rem; letter-spacing: 1px; }
+.login-page .slide-brand { justify-content: center; gap: 14px; margin-top: auto; padding-top: 18px; }
+.login-page .slide-brand .brand-mark { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 14px; font-size: 30px; }
+.login-page .slide-brand .brand-name { font-size: 19px; white-space:nowrap; }
+.login-page .slide-brand .brand-name small { font-size: 11px; letter-spacing: 1px; }
+.print-sheet > * { flex-shrink:0; }
 .print-slide-color { background: #fdfefe; }
 .print-slide-color h2 span { color: #21a6d8; }
 .print-slide-bold { background: #f7fbff; }
 .print-slide-bold h2 span { color: #2374bd; }
-.proof-graphic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: clamp(50px, 9vh, 82px); margin-top: 24px; }
+.proof-graphic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 62px; margin-top: 18px; }
 .proof-graphic span { border-radius: 48% 48% 5px 5px; background: #197bd1; }
 .proof-graphic span:nth-child(2) { background: #39addd; }
 .proof-graphic span:nth-child(3) { background: #8bd5e9; }
 .proof-graphic span:nth-child(4) { background: #173c70; }
-.color-registration { display: flex; align-items: center; height: clamp(54px, 9vh, 82px); padding-left: 6px; margin-top: 24px; }
-.color-registration span { width: clamp(58px, 6vw, 85px); aspect-ratio: 1; border-radius: 50%; background: #6bc8e9; mix-blend-mode: multiply; }
+.color-registration { display: flex; align-items: center; height: 62px; padding-left: 6px; margin-top: 18px; }
+.color-registration span { width: 68px; aspect-ratio: 1; border-radius: 50%; background: #6bc8e9; mix-blend-mode: multiply; }
 .color-registration span + span { margin-left: -21px; }
 .color-registration span:nth-child(2) { background: #3f9bdd; }
 .color-registration span:nth-child(3) { background: #b1def3; }
-.print-lines { display: grid; gap: 7px; height: clamp(52px, 9vh, 82px); margin-top: 24px; }
+.print-lines { display: grid; gap: 7px; height: 62px; margin-top: 18px; }
 .print-lines span { background: #194e8d; transform: skewX(-12deg); }
 .print-lines span:nth-child(2) { width: 85%; background: #2d84c9; }
 .print-lines span:nth-child(3) { width: 65%; background: #79b9e1; }
@@ -137,7 +141,7 @@
     margin: 16px 0 8px;
 }
 .print-gallery-dots { display: flex; gap: 5px; }
-.login-page .print-gallery-dots button {
+.print-gallery-dots [data-print-dot] {
     display: grid;
     place-items: center;
     min-width: 32px;
@@ -146,8 +150,8 @@
     border: 0;
     background: transparent;
 }
-.print-gallery-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #9db9d0; transition: width .3s ease, background .3s ease; }
-.print-gallery-dots button[aria-pressed=true]::before { width: 24px; border-radius: 8px; background: var(--accent); }
+.print-gallery-dots [data-print-dot]::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #9db9d0; transition: width .3s ease, background .3s ease; }
+.print-gallery-dots [data-active=true]::before { width: 24px; border-radius: 8px; background: var(--accent); }
 .login-form-side {
     display: flex;
     flex-direction: column;
@@ -191,12 +195,17 @@
 .login-box .password-field input { padding-right: 58px; }
 .login-page .password-toggle {
     position: absolute;
-    inset: 5px 6px 5px auto;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    min-height: 44px;
-    padding: 8px;
+    inset: 50% 8px auto auto;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    line-height: 1;
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -205,6 +214,8 @@
 }
 .login-page .password-toggle:hover { color: #0877c4; background: #eaf6ff; }
 .password-toggle [hidden] { display: none !important; }
+.password-toggle > span { display:flex; align-items:center; justify-content:center; line-height:0; }
+.password-toggle .app-icon { display:block !important; vertical-align:initial !important; }
 .login-page .password-toggle:focus-visible { outline: 2px solid #168ddc; outline-offset: 1px; }
 .login-box #password::-ms-reveal, .login-box #password::-ms-clear { display: none !important; }
 .login-page .login-submit {
@@ -267,7 +278,7 @@
     .login-box { padding: 28px 22px; border-radius: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .print-sheet, .print-gallery-dots button::before { transition: none; }
+    .print-sheet, .print-gallery-dots [data-print-dot]::before { transition: none; }
 }
 
 .login-submit:disabled { opacity: .55; cursor: not-allowed; }

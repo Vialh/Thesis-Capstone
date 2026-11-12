@@ -33,6 +33,30 @@ class User extends Authenticatable
      */
     protected static function booted(): void
     {
+        static::creating(function (User $user) {
+            if ($user->role === 'super_admin' && static::where('role', 'super_admin')->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'Only one Super Admin is allowed.']);
+            }
+        });
+        static::updating(function (User $user) {
+            if ($user->getRawOriginal('role') !== 'super_admin' && $user->role === 'super_admin') {
+                throw \Illuminate\Validation\ValidationException::withMessages(['role' => 'Accounts cannot be promoted to Super Admin.']);
+            }
+            if ($user->getRawOriginal('role') === 'super_admin' && (
+                $user->isDirty('id') || $user->role !== 'super_admin' || $user->status !== 'active' || $user->archived_at !== null
+            )) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'role' => 'The Super Admin cannot be demoted, deactivated, or archived.',
+                ]);
+            }
+        });
+        static::deleting(function (User $user) {
+            if ($user->getRawOriginal('role') === 'super_admin') {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'account' => 'The Super Admin cannot be deleted.',
+                ]);
+            }
+        });
         static::updated(function (User $user) {
             if ($user->wasChanged('password')) {
                 $user->notify(new \App\Notifications\PasswordChanged());

@@ -52,20 +52,19 @@ class SuperAdminAccessTest extends TestCase
     public function test_super_admins_are_hidden_from_account_lists_and_actions_for_every_viewer(): void
     {
         $owner = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
-        $archivedOwner = User::factory()->create(['role' => 'super_admin', 'status' => 'inactive', 'archived_at' => now()]);
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         foreach (['admin', 'super_admin'] as $role) {
-            $viewer = User::factory()->create(['role' => $role, 'status' => 'active']);
+            $viewer = $role === 'super_admin' ? $owner : $admin;
             $this->actingAs($viewer);
             $this->get(route('admin.accounts.index'))->assertOk()
                 ->assertViewHas('accounts', fn ($accounts) => $accounts->total() === 2)
-                ->assertSee($employee->email)->assertDontSee($owner->email);
+                ->assertSee($employee->email);
             $this->get(route('admin.accounts.index', ['search' => $owner->email]))->assertOk()
                 ->assertViewHas('accounts', fn ($accounts) => $accounts->total() === 0);
             $this->get(route('admin.accounts.archived'))->assertOk()
-                ->assertViewHas('accounts', fn ($accounts) => $accounts->total() === 0)
-                ->assertDontSee($archivedOwner->email);
-            foreach ([$owner, $archivedOwner] as $target) {
+                ->assertViewHas('accounts', fn ($accounts) => $accounts->total() === 0);
+            foreach ([$owner] as $target) {
                 $this->get(route('admin.accounts.edit', $target))->assertNotFound();
                 $this->put(route('admin.accounts.update', $target), [])->assertNotFound();
                 $this->patch(route('admin.accounts.archive', $target))->assertNotFound();
@@ -74,6 +73,5 @@ class SuperAdminAccessTest extends TestCase
             }
         }
         $this->assertSame('active', $owner->fresh()->status);
-        $this->assertSame('inactive', $archivedOwner->fresh()->status);
     }
 }

@@ -26,8 +26,14 @@
         event.stopImmediatePropagation();
         if (dialog.open) return;
         pending = {form, submitter: event.submitter, opener: document.activeElement};
+        dialog.querySelector('#confirmationTitle').textContent = form.dataset.confirmTitle || 'Confirm action';
+        dialog.querySelector('.confirmation-cancel').textContent = form.dataset.confirmCancel || 'Cancel';
         dialog.querySelector('#confirmationMessage').textContent = message;
-        dialog.querySelector('.confirmation-accept').textContent = event.submitter?.textContent.trim() || 'Confirm';
+        const submitter = event.submitter || form.querySelector('button[type="submit"]');
+        const accept = dialog.querySelector('.confirmation-accept');
+        accept.textContent = submitter?.textContent.trim() || 'Confirm';
+        accept.dataset.tone = submitter?.dataset.confirmTone || form.dataset.confirmTone ||
+            (submitter?.matches('.restore, .success') ? 'success' : submitter?.matches('.danger, .btn-danger') ? 'danger' : 'primary');
         dialog.showModal();
     }, true);
 

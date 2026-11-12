@@ -1,6 +1,13 @@
 (() => {
     const gallery = document.querySelector('.print-gallery');
     if (!gallery) return;
+    const stage = gallery.querySelector('.print-stage');
+    const canvas = gallery.querySelector('.print-slide-canvas');
+    if (stage && canvas) {
+        const resize = () => canvas.style.setProperty('--print-scale', stage.getBoundingClientRect().width / 440);
+        new ResizeObserver(resize).observe(stage);
+        resize();
+    }
     const slides = [...gallery.querySelectorAll('[data-print-slide]')];
     const dots = [...gallery.querySelectorAll('[data-print-dot]')];
     const desktop = matchMedia('(min-width: 681px)');
@@ -19,11 +26,10 @@
             slide.classList.toggle('is-active', position === active);
             slide.classList.toggle('is-past', position < active);
         });
-        dots.forEach((dot, position) => dot.setAttribute('aria-pressed', String(position === active)));
+        dots.forEach((dot, position) => dot.setAttribute('data-active', String(position === active)));
         schedule();
     }
 
-    dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
     document.addEventListener('visibilitychange', schedule);
     desktop.addEventListener('change', schedule);
     window.addEventListener('pagehide', () => clearTimeout(timer));

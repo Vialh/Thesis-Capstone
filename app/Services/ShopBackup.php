@@ -92,6 +92,10 @@ class ShopBackup
             throw ValidationException::withMessages(['backup' => 'Choose a valid backup created by this installation and version of your shop system. The file may be damaged or belong to another installation.']);
         }
 
+        if (collect($data['tables']['users'])->where('role', 'super_admin')->count() > 1) {
+            throw ValidationException::withMessages(['backup' => 'This backup contains multiple Super Admin accounts. Only one Super Admin is allowed.']);
+        }
+        $this->validateOwner($data['tables']['users']);
         $activeAdmins = collect($data['tables']['users'])->filter(fn ($user) =>
             in_array($user['role'], ['admin', 'super_admin'], true) && $user['status'] === 'active' && ! $user['archived_at']);
         $signInAccounts = $activeAdmins->where('role', 'super_admin');
@@ -107,6 +111,7 @@ class ShopBackup
 
     public function restore(array $data): void
     {
+        $this->validateOwner($data['tables']['users']);
         // Backups retain password hashes without the recovery records that enforce expiry and one-time use.
         foreach ($data['tables']['users'] as &$user) {
             if ($user['must_change_password']) {
@@ -132,6 +137,9 @@ class ShopBackup
             }
             unset($product);
             DB::transaction(function () use ($data, $paths) {
+                // Restore shop data without deleting, replacing, or rolling back the owner's credentials.
+                $owner = DB::table('users')->where('role', 'super_admin')->lockForUpdate()->first();
+                $this->validateOwner($data['tables']['users']);
                 foreach (self::ADDITIONAL_TABLES as $table) DB::table($table)->delete();
                 DB::table('product_images')->delete();
                 foreach ($data['images'] ?? [] as $old => $image) {
@@ -141,9 +149,15 @@ class ShopBackup
                         ProductImageStore::save($paths[$old], $bytes);
                     }
                 }
-                foreach (array_reverse(self::TABLES) as $table) DB::table($table)->delete();
+                foreach (array_reverse(self::TABLES) as $table) {
+                    $query = DB::table($table);
+                    if ($table === 'users' && $owner) $query->where('id', '!=', $owner->id);
+                    $query->delete();
+                }
                 foreach (self::TABLES as $table) {
-                    foreach (array_chunk($data['tables'][$table], 100) as $batch) DB::table($table)->insert($batch);
+                    $rows = $data['tables'][$table];
+                    if ($table === 'users' && $owner) $rows = array_values(array_filter($rows, fn ($row) => (string) $row['id'] !== (string) $owner->id));
+                    foreach (array_chunk($rows, 100) as $batch) DB::table($table)->insert($batch);
                 }
                 foreach ($data['additional_tables'] ?? [] as $table => $snapshot) {
                     foreach (array_chunk($snapshot['rows'], 100) as $batch) DB::table($table)->insert($batch);
@@ -160,6 +174,22 @@ class ShopBackup
         } catch (\Throwable $error) {
             foreach ($written as $path) Storage::disk('public')->delete($path);
             throw $error;
+        }
+    }
+
+    private function validateOwner(array $users): void
+    {
+        $owners = collect($users)->where('role', 'super_admin');
+        if ($owners->count() !== 1 || $owners->first()['status'] !== 'active' || $owners->first()['archived_at'] !== null) {
+            throw ValidationException::withMessages(['backup' => 'The backup must contain exactly one active, unarchived Super Admin.']);
+        }
+        $current = DB::table('users')->where('role', 'super_admin')->first();
+        if ($current && (string) $owners->first()['id'] !== (string) $current->id) {
+            throw ValidationException::withMessages(['backup' => 'This backup would replace the current Super Admin. Choose a backup with the same owner account.']);
+        }
+        if ($current && collect($users)->contains(fn ($row) => (string) $row['id'] !== (string) $current->id &&
+            (in_array($row['email'], [$current->email, $current->username], true) || in_array($row['username'], [$current->email, $current->username], true)))) {
+            throw ValidationException::withMessages(['backup' => 'An account in this backup conflicts with the current Super Admin login.']);
         }
     }
 }

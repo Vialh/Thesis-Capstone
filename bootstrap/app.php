@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\PreserveBackgroundFlash::class,
             EnsureActiveAccount::class,
             \App\Http\Middleware\ExpireIdleSession::class,
+            \App\Http\Middleware\EnsureSingleAccountSession::class,
             \App\Http\Middleware\PasswordConfirmationAttempts::class,
             \App\Http\Middleware\ShopDataProtection::class,
             \App\Http\Middleware\MeasurePage::class,

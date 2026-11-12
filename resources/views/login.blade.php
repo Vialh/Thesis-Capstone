@@ -13,6 +13,7 @@
             <div class="print-gallery" role="region" aria-label="Printing design slideshow">
                 <div class="print-composition" aria-hidden="true">
                     <div class="print-stage">
+                        <div class="print-slide-canvas">
                         <div class="print-sheet print-slide is-active" data-print-slide>
                             <i class="crop-mark tl"></i><i class="crop-mark tr"></i><i class="crop-mark bl"></i><i class="crop-mark br"></i>
                             <div class="proof-label"><span>CAMAYO / PRINT STUDIO</span><span>01</span></div>
@@ -37,13 +38,14 @@
                             <div class="proof-footer"><span>CARDS, BANNERS &amp; MORE.</span><span>MADE FOR YOU</span></div>
                             <div class="slide-brand studio-brand"><span class="brand-mark">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
                         </div>
+                        </div>
                     </div>
                 </div>
                 <div class="print-gallery-controls">
-                    <div class="print-gallery-dots" aria-label="Choose a design">
-                        <button type="button" data-print-dot="0" aria-label="Show Made to print design" aria-pressed="true"></button>
-                        <button type="button" data-print-dot="1" aria-label="Show Quality in every print design" aria-pressed="false"></button>
-                        <button type="button" data-print-dot="2" aria-label="Show Prints for every need design" aria-pressed="false"></button>
+                    <div class="print-gallery-dots" aria-hidden="true">
+                        <span data-print-dot="0" data-active="true"></span>
+                        <span data-print-dot="1" data-active="false"></span>
+                        <span data-print-dot="2" data-active="false"></span>
                     </div>
                 </div>
             </div>
@@ -54,7 +56,7 @@
                 <h1>{{ $loginRole === 'admin' ? 'Admin sign in' : 'Employee sign in' }}</h1>
 
                 @if(session('success'))<p class="login-intro" role="status">{{ session('success') }}</p>@endif
-                @if($errors->any())<div class="login-error" role="alert">{{ $errors->first() }}</div>@endif
+                @if($errors->any())<div class="login-error" role="alert" data-login-error>{{ $errors->first() }}</div>@endif
                 <form method="POST" action="{{ route($loginRole === 'admin' ? 'login.admin.submit' : 'login.submit') }}">
                     @csrf
                     <div class="login-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email address" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required autofocus></div>
@@ -67,6 +69,19 @@
             </div>
         </section>
     </main>
+    @if(session('account_in_use') && $errors->has('email'))
+    <dialog class="confirmation-dialog" data-account-in-use-dialog aria-labelledby="accountInUseTitle" aria-describedby="accountInUseMessage">
+        <div class="confirmation-heading">
+            <h2 id="accountInUseTitle">Account already signed in</h2>
+            <button type="button" class="popup-close" data-dismiss-account-warning aria-label="Close warning">&times;</button>
+        </div>
+        <p id="accountInUseMessage">{{ $errors->first('email') }}</p>
+        <div class="confirmation-actions">
+            <button type="button" class="confirmation-accept" data-dismiss-account-warning autofocus>Got it</button>
+        </div>
+    </dialog>
+    <script src="{{ asset('js/login-account-warning.js') }}?v={{ filemtime(public_path('js/login-account-warning.js')) }}" defer></script>
+    @endif
     <script src="{{ asset('js/login-slideshow.js') }}?v={{ filemtime(public_path('js/login-slideshow.js')) }}" defer></script>
     <script>
         document.getElementById('togglePassword').addEventListener('click', function () {

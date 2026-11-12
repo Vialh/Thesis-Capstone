@@ -1,15 +1,3 @@
-document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-    const label = button.getAttribute('aria-label').replace(/^Show /, '');
-    button.addEventListener('click', () => {
-        const input = document.getElementById(button.dataset.togglePassword);
-        const visible = input.type === 'password';
-        input.type = visible ? 'text' : 'password';
-        button.textContent = visible ? 'Hide' : 'Show';
-        button.setAttribute('aria-pressed', String(visible));
-        button.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} ${label}`);
-    });
-});
-
 document.querySelectorAll('[data-copy-password]').forEach((button) => {
     button.addEventListener('click', async () => {
         const input = document.getElementById(button.dataset.copyPassword);

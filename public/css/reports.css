@@ -55,7 +55,7 @@
 .report-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; padding:6px; border:1px solid #dce8f3; border-radius:14px; background:#f3f8fd; }
 .report-tabs .report-tab { flex:1 1 auto; display:flex; align-items:center; justify-content:center; min-height:46px; padding:12px 16px; border-radius:10px; color:#47617e; text-align:center; text-decoration:none; font-size:.9375rem; font-weight:600; line-height:1.4; }
 .report-tabs .report-tab:hover { background:#e3effa; color:#116db1; }
-.report-tabs .report-tab[aria-current="page"] { background:#168ddc; color:#fff; box-shadow:0 3px 8px #168ddc24; }
+.report-tabs .report-tab[aria-current="page"] { background:#092442; color:#fff; box-shadow:0 3px 8px #09244224; }
 .report-tabs .report-tab:focus-visible { outline:2px solid #0877c4; outline-offset:3px; }
 @media(max-width:680px) { .report-tabs .report-tab { flex-basis:calc(50% - 8px); padding:10px; } }
 @media(max-width:420px) { .report-tabs .report-tab { flex-basis:100%; } }

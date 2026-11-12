@@ -101,7 +101,7 @@ class ShopBackupController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('login.admin')->with('success', 'Shop data restored. Sign in using an Admin account from the backup.');
+        return redirect()->route('login.admin')->with('success', 'Shop data restored. Your Super Admin account and current password were preserved. Sign in again.');
     }
     public function safety(string $token)
     {

@@ -50,9 +50,9 @@ class ShopManagementController extends Controller
         abort_if($user->isSuperAdmin(), 404);
         abort_unless($request->user()->isSuperAdmin(), 403);
         $values = $request->validate([
-            'role' => 'required|in:super_admin,admin,employee',
+            'role' => 'required|in:admin,employee',
             'current_password' => 'required|current_password',
-        ]);
+        ], ['role.in' => 'Only Admin or Employee access can be assigned. The existing Super Admin is the only owner account.']);
         DB::transaction(function () use ($values, $user) {
             // Lock administrators in a stable order so two changes cannot remove the last Admin.
             $admins = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
@@ -64,9 +64,6 @@ class ShopManagementController extends Controller
             }
             if ($target->id === auth()->id() && $values['role'] !== 'admin') {
                 throw ValidationException::withMessages(['role' => 'Ask another Admin to change your access. This keeps you from locking yourself out.']);
-            }
-            if ($target->isSuperAdmin() && $values['role'] !== 'super_admin' && ($target->id === auth()->id() || $admins->where('role', 'super_admin')->count() <= 1)) {
-                throw ValidationException::withMessages(['role' => 'Keep your Super Admin access and at least one active Super Admin.']);
             }
             $before = $target->role;
             if ($before !== $values['role']) {

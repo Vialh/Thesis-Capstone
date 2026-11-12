@@ -12,6 +12,37 @@ class AdminSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_email_availability_checks_both_roles_and_excludes_the_current_account(): void
+    {
+        $other = User::factory()->create(['email' => 'taken@example.test', 'username' => 'login@example.test']);
+        foreach (['admin', 'super_admin'] as $role) {
+            $user = User::factory()->create(['role' => $role, 'status' => 'active']);
+            $this->actingAs($user);
+            $route = $role === 'admin' ? 'admin.settings.verify-email' : 'super-admin.settings.verify-email';
+            if ($role === 'super_admin') {
+                $this->postJson(route($route), ['email' => $user->email])->assertForbidden();
+                $user->forceFill(['settings_pin' => Hash::make('012345')])->save();
+                $this->post(route('super-admin.settings.unlock'), ['pin' => '012345'])->assertRedirect();
+            }
+            foreach ([$other->email, $other->username, 'invalid'] as $email) {
+                $this->postJson(route($route), ['email' => $email])->assertOk()->assertJson(['available' => false]);
+            }
+            foreach ([$user->email, 'available@example.test'] as $email) {
+                $this->postJson(route($route), ['email' => $email])->assertOk()->assertJson(['available' => true]);
+            }
+        }
+    }
+
+    public function test_current_password_check_requires_admin_and_checks_password(): void
+    {
+        $this->postJson(route('admin.settings.verify-password'), [])->assertUnauthorized();
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'password' => 'Original123!']);
+        $this->actingAs($admin)->postJson(route('admin.settings.verify-password'), ['current_password' => 'wrong'])
+            ->assertOk()->assertJson(['valid' => false]);
+        $this->postJson(route('admin.settings.verify-password'), ['current_password' => 'Original123!'])
+            ->assertOk()->assertJson(['valid' => true])->assertHeader('Cache-Control', 'no-store, private');
+    }
+
     public function test_admin_menu_links_to_own_settings_and_profile_save_cannot_change_access_or_another_user(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'password' => 'Original123!']);
@@ -57,6 +88,8 @@ class AdminSettingsTest extends TestCase
         $this->put('/admin/settings', array_replace($data, ['current_password' => 'wrong']))
             ->assertSessionHasErrors('current_password')->assertSessionMissing('_old_input.current_password');
         $this->put('/admin/settings', array_replace($data, ['email' => $other->email]))->assertSessionHasErrors('email');
+        $this->put('/admin/settings', $data + ['password_confirmation' => 'Different123!'])->assertSessionHasErrors('password');
+        $this->put('/admin/settings', $data + ['password' => '', 'password_confirmation' => 'Different123!'])->assertSessionHasErrors('password');
         $this->put('/admin/settings', $data + ['password' => 'weakpassword', 'password_confirmation' => 'weakpassword'])
             ->assertSessionHasErrors('password')->assertSessionMissing('_old_input.password');
         $this->put('/admin/settings', $data + ['password' => 'Different123!', 'password_confirmation' => 'Mismatch123!'])

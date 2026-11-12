@@ -303,6 +303,14 @@ body.workspace-page .content > .topbar { z-index:auto; }
 .confirmation-dialog .confirmation-accept { border:1px solid #205382; background:#205382; color:#fff; }
 .confirmation-dialog .confirmation-cancel:hover { background:#e0f0ff; }
 .confirmation-dialog .confirmation-accept:hover { background:#163e65; }
+body .confirmation-dialog .confirmation-actions .confirmation-cancel { border-color:#ccdeed; background:#eff6fc; color:#193e63; box-shadow:none; }
+body .confirmation-dialog .confirmation-actions .confirmation-cancel:hover { border-color:#a7c6df; background:#e0edf8; color:#123251; box-shadow:none; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept { border-color:#234f76; background:linear-gradient(135deg,#173c5e,#285e89); color:#fff; box-shadow:0 3px 8px #173b601a; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept:hover { border-color:#173c5e; background:linear-gradient(135deg,#102e4b,#204f77); color:#fff; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept[data-tone="danger"] { border-color:#f0cecb; background:#fff2f0; color:#a83e37; box-shadow:none; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept[data-tone="danger"]:hover { border-color:#e4aaa4; background:#ffe3df; color:#91312c; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept[data-tone="success"] { border-color:#b8dfd4; background:#eaf7f2; color:#206653; box-shadow:none; }
+body .confirmation-dialog .confirmation-actions .confirmation-accept[data-tone="success"]:hover { border-color:#8fc5b5; background:#d8efe5; color:#17523f; }
 .confirmation-dialog button:focus-visible { outline:2px solid #168ddc; outline-offset:3px; }
 body:has(.confirmation-dialog[open]) { overflow:hidden; }
 

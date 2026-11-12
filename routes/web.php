@@ -57,10 +57,18 @@ Route::middleware(['auth','password.changed','admin'])->group(function () {
 Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // Dashboard
+    Route::post('/admin/settings/verify-email', [\App\Http\Controllers\AdminSettingsController::class, 'verifyEmail'])
+        ->middleware(['admin', 'throttle:30,1,settings-email:'])->name('admin.settings.verify-email');
+    Route::post('/admin/settings/verify-password', [\App\Http\Controllers\AdminSettingsController::class, 'verifyPassword'])
+        ->middleware(['admin', 'throttle:10,1,settings-password:'])->name('admin.settings.verify-password');
     Route::get('/admin/settings', [\App\Http\Controllers\AdminSettingsController::class, 'edit'])->middleware('admin')->name('admin.settings');
     Route::put('/admin/settings', [\App\Http\Controllers\AdminSettingsController::class, 'update'])
         ->middleware(['admin', 'throttle:6,1,admin-settings:'])->name('admin.settings.update');
     Route::prefix('super-admin/settings')->name('super-admin.settings')->group(function () {
+        Route::post('/verify-email', [\App\Http\Controllers\SuperAdminSettingsController::class, 'verifyEmail'])
+            ->middleware('throttle:30,1,settings-email:')->name('.verify-email');
+        Route::post('/verify-password', [\App\Http\Controllers\SuperAdminSettingsController::class, 'verifyPassword'])
+            ->middleware('throttle:10,1,settings-password:')->name('.verify-password');
         Route::get('/forgot-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'forgotPin'])->name('.pin.forgot');
         Route::post('/reset-pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'resetPin'])->middleware('throttle:5,5,pin-reset:')->name('.pin.reset');
         Route::put('/pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'changePin'])->middleware('throttle:5,5,pin-change:')->name('.pin');
