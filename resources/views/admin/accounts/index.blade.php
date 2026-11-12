@@ -94,7 +94,6 @@
             <label for="accountAccessRole">Account access</label>
             <select id="accountAccessRole" name="role" required autofocus>
                 @if(auth()->user()->isSuperAdmin())
-                    <option value="super_admin">Super Admin</option>
                     <option value="admin">Admin</option>
                 @endif
                 <option value="employee">Employee</option>

@@ -108,8 +108,7 @@ class ShopManagementTest extends TestCase
 
     public function test_password_change_checks_current_password_and_never_logs_passwords(): void
     {
-        $admin = $this->admin();
-        $admin->update(['role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'OwnerPassword123!']);
         $this->actingAs($admin)->put('/admin/manage/password', ['current_password' => 'wrong', 'password' => 'DifferentPassword123!', 'password_confirmation' => 'DifferentPassword123!'])->assertSessionHasErrors('current_password');
         $this->put('/admin/manage/password', ['current_password' => 'OwnerPassword123!', 'password' => 'DifferentPassword123!', 'password_confirmation' => 'DifferentPassword123!'])->assertSessionHasNoErrors();
         $this->assertTrue(Hash::check('DifferentPassword123!', $admin->fresh()->password));
@@ -121,6 +120,7 @@ class ShopManagementTest extends TestCase
     public function test_backups_are_encrypted_and_review_does_not_change_data(): void
     {
         Storage::fake('local'); Storage::fake('public');
+        User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
         $this->actingAs($this->admin());
         Storage::disk('public')->put('products/test.png', 'sample photo');
         Product::create(['name' => 'Backed-up product', 'price' => 20, 'stock' => 5, 'image' => 'products/test.png']);
@@ -140,7 +140,7 @@ class ShopManagementTest extends TestCase
     public function test_database_only_photos_survive_backup_and_restore(): void
     {
         Storage::fake('public');
-        $this->admin();
+        User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
         $bytes = base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
         $path = 'products/database-only.gif';
         \App\Services\ProductImageStore::save($path, $bytes);
@@ -175,7 +175,7 @@ class ShopManagementTest extends TestCase
     public function test_restore_recovers_data_and_photos_keeps_audit_and_creates_safety_copy(): void
     {
         Storage::fake('local'); Storage::fake('public');
-        $admin = $this->admin(); $admin->update(['role' => 'super_admin']); $this->actingAs($admin);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'OwnerPassword123!']); $this->actingAs($admin);
         Storage::disk('public')->put('products/test.png', 'old photo');
         $product = Product::create(['name' => 'Original product', 'price' => 20, 'stock' => 5, 'image' => 'products/test.png']);
         $contents = app(ShopBackup::class)->export();
@@ -202,8 +202,7 @@ class ShopManagementTest extends TestCase
     public function test_an_older_backup_preview_cannot_restore_a_different_file(): void
     {
         Storage::fake('local');
-        $admin = $this->admin();
-        $admin->update(['role' => 'super_admin']);
+        $admin = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'OwnerPassword123!']);
         $this->actingAs($admin)->withCookie(config('session.cookie'), session()->getId());
         $backup = app(ShopBackup::class);
         Product::create(['name' => 'First snapshot', 'price' => 10]);
@@ -232,7 +231,7 @@ class ShopManagementTest extends TestCase
 
     public function test_restoring_a_backup_invalidates_temporary_passwords_but_keeps_regular_ones(): void
     {
-        $this->admin();
+        User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
         $temporary = 'Expired-Temporary-123!';
         $employee = User::factory()->create([
             'role' => 'employee', 'status' => 'active', 'password' => $temporary, 'must_change_password' => true,

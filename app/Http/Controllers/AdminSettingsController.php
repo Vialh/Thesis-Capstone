@@ -12,6 +12,23 @@ use Illuminate\Validation\Rule;
 
 class AdminSettingsController extends Controller
 {
+    public function verifyEmail(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'admin', 403);
+        $validator = validator($request->only('email'), [
+            'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'username')->ignore($user->id)],
+        ]);
+        return response()->json(['available' => $validator->passes()])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function verifyPassword(Request $request)
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        $validator = validator($request->only('current_password'), ['current_password' => ['required', 'string', 'current_password']]);
+        return response()->json(['valid' => $validator->passes()])->header('Cache-Control', 'no-store, private');
+    }
+
     public function edit(Request $request)
     {
         abort_unless($request->user()->role === 'admin', 403);
@@ -29,7 +46,7 @@ class AdminSettingsController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'username')->ignore($user->id)],
             'current_password' => ['required', 'current_password'],
-            'password' => [...PasswordPolicy::rules(required: false), 'different:current_password'],
+            'password' => ['required_with:password_confirmation', ...PasswordPolicy::rules(required: false), 'different:current_password'],
         ], ['password.regex' => PasswordPolicy::MESSAGE]);
 
         DB::transaction(function () use ($data, $request, $user) {
@@ -47,6 +64,6 @@ class AdminSettingsController extends Controller
         });
         $request->session()->regenerate();
 
-        return redirect()->route('admin.settings')->with('success', 'Your account settings have been saved.');
+        return redirect()->route($request->boolean('_settings_popup') ? 'admin.dashboard' : 'admin.settings')->with('success', 'Your account settings have been saved.');
     }
 }

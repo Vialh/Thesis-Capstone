@@ -20,7 +20,7 @@ class RemoveDemoData extends Command
     {
         return Cache::lock('shop-data-write', 120)->block(10, function () {
             return DB::transaction(function () {
-                $users = DB::table('users')->get(['id', 'username', 'email'])->filter(fn ($u) => preg_match('/^demo_user_(?:00[1-9]|0[1-9][0-9]|100)$/', $u->username ?? '') && $u->email === $u->username.'@example.test');
+                $users = DB::table('users')->where('role', '!=', 'super_admin')->lockForUpdate()->get(['id', 'username', 'email'])->filter(fn ($u) => preg_match('/^demo_user_(?:00[1-9]|0[1-9][0-9]|100)$/', $u->username ?? '') && $u->email === $u->username.'@example.test');
                 $userIds = $users->pluck('id')->all();
                 $productIds = DB::table('products')->where('name', 'like', '[DEMO-PR-%')->get(['id', 'name'])->filter(fn ($p) => preg_match('/^\[DEMO-PR-\d{4}\] /', $p->name))->pluck('id')->all();
                 $materialIds = DB::table('raw_materials')->where('name', 'like', '[DEMO-RM-%')->get(['id', 'name'])->filter(fn ($m) => preg_match('/^\[DEMO-RM-\d{4}\] /', $m->name))->pluck('id')->all();

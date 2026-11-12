@@ -10,6 +10,33 @@ use Illuminate\Support\Str;
 
 class AccountSessions
 {
+    public const ALREADY_SIGNED_IN = 'This account is already signed in on another device or browser. Sign out there first, or wait for that session to expire after 3 minutes of inactivity.';
+
+    // Must be called while holding the account row lock, including when claiming a login.
+    public static function closeExpired(User $user): void
+    {
+        LoginLog::where('user_id', $user->id)->whereNull('signed_out_at')
+            ->where('updated_at', '<=', now()->subSeconds(180))
+            ->update(['signed_out_at' => now(), 'updated_at' => now()]);
+    }
+
+    public static function touchCurrent(Request $request): bool
+    {
+        $user = $request->user();
+        $id = $request->session()->get('login_log_id');
+        if (!$id) return true;
+
+        return DB::transaction(function () use ($user, $id, $request) {
+            User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $login = LoginLog::where('user_id', $user->id)->whereKey($id)->whereNull('signed_out_at')->first();
+            if (!$login) return false;
+            // Background polling cannot keep the account occupied after its idle timeout.
+            $activity = (int) $request->session()->get('user_last_activity', now()->timestamp);
+            $login->update(['updated_at' => \Illuminate\Support\Carbon::createFromTimestamp($activity)]);
+            return true;
+        });
+    }
+
     public static function epoch(User $user): string
     {
         return DB::table('shop_settings')->where('key', 'account_session_epoch:'.$user->id)->value('value') ?? 'initial';

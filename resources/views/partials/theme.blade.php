@@ -16,6 +16,10 @@
 <script src="{{ asset('js/material-stock-dialog.js') }}?v={{ filemtime(public_path('js/material-stock-dialog.js')) }}" defer></script>
 
 <link rel="stylesheet" href="{{ asset('css/workspace-layout.css') }}?v={{ filemtime(public_path('css/workspace-layout.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/settings-popup.css') }}?v={{ filemtime(public_path('css/settings-popup.css')) }}">
+<script src="{{ asset('js/settings-popup.js') }}?v={{ filemtime(public_path('js/settings-popup.js')) }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/secret-inputs.css') }}?v={{ filemtime(public_path('css/secret-inputs.css')) }}">
+<script src="{{ asset('js/secret-inputs.js') }}?v={{ filemtime(public_path('js/secret-inputs.js')) }}" defer></script>
 
 <script src="{{ asset('js/account-header.js') }}?v={{ filemtime(public_path('js/account-header.js')) }}" defer></script>
 @auth

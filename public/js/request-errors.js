@@ -63,7 +63,7 @@
             }
             if (!data || typeof data !== 'object') data = {};
             if (!response.ok || response.redirected || !isJson) {
-                document.querySelectorAll('input[type="password"], input[name="pin"], input[name="pin_confirmation"], input[name="current_pin"]').forEach(input => input.value = '');
+                document.querySelectorAll('input[type="password"], input[data-secret-field], input[name="pin"], input[name="pin_confirmation"], input[name="current_pin"]').forEach(input => input.value = '');
                 const messages = {
                     401: 'Your session ended. Sign in again before continuing. Your entries have been kept on this screen.',
                     403: 'You do not have permission to perform this action.',

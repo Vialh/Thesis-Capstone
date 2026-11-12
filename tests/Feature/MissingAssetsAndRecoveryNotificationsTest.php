@@ -58,8 +58,10 @@ class MissingAssetsAndRecoveryNotificationsTest extends TestCase
         $excluded = [$employee, $otherEmployee];
         foreach (['admin', 'super_admin'] as $role) {
             $recipients[] = User::factory()->create(['role' => $role, 'status' => 'active']);
-            $excluded[] = User::factory()->create(['role' => $role, 'status' => 'inactive']);
-            $excluded[] = User::factory()->create(['role' => $role, 'status' => 'active', 'archived_at' => now()]);
+            if ($role === 'admin') {
+                $excluded[] = User::factory()->create(['role' => $role, 'status' => 'inactive']);
+                $excluded[] = User::factory()->create(['role' => $role, 'status' => 'active', 'archived_at' => now()]);
+            }
         }
         $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHasNoErrors();
         $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHasNoErrors()->assertSessionHas('success');

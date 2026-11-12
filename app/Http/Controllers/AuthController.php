@@ -54,24 +54,31 @@ class AuthController extends Controller
             }
 
             $user = Auth::user();
-            $recoveryAllowed = \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
+            $login = \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
                 $lockedUser = \App\Models\User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+                AccountSessions::closeExpired($lockedUser);
+                if (\App\Models\LoginLog::where('user_id', $user->id)->whereNull('signed_out_at')->exists()) {
+                    return AccountSessions::ALREADY_SIGNED_IN;
+                }
                 $recovery = \App\Models\PasswordRecoveryRequest::where('user_id', $user->id)->where('status', 'approved')->latest('id')->lockForUpdate()->first();
-                if (!$recovery || !$lockedUser->must_change_password) return true;
-                if ($recovery->used_at || !$recovery->expires_at || $recovery->expires_at->isPast()) return false;
-                $recovery->update(['used_at' => now()]);
-                return true;
+                if ($recovery && $lockedUser->must_change_password) {
+                    if ($recovery->used_at || !$recovery->expires_at || $recovery->expires_at->isPast()) {
+                        return 'This temporary password has expired or has already been used. Request a new one from the administrator.';
+                    }
+                    $recovery->update(['used_at' => now()]);
+                }
+                return \App\Models\LoginLog::create([
+                    'user_id' => $user->id, 'user_name' => $user->name,
+                    'user_email' => $user->email, 'user_role' => $user->role, 'signed_in_at' => now(),
+                ]);
             });
-            if (!$recoveryAllowed) {
+            if (is_string($login)) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                return back()->withErrors(['email' => 'This temporary password has expired or has already been used. Request a new one from the administrator.'])->onlyInput('email');
+                return back()->withErrors(['email' => $login])
+                    ->with('account_in_use', $login === AccountSessions::ALREADY_SIGNED_IN)->onlyInput('email');
             }
-            $login = \App\Models\LoginLog::create([
-                'user_id' => $user->id, 'user_name' => $user->name,
-                'user_email' => $user->email, 'user_role' => $user->role, 'signed_in_at' => now(),
-            ]);
             $request->session()->put('login_log_id', $login->id);
             $request->session()->put('account_session_epoch', AccountSessions::epoch($user));
             $request->session()->put('user_last_activity', now()->timestamp);

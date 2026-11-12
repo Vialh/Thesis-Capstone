@@ -11,6 +11,16 @@ class SuperAdminSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_current_password_check_requires_unlocked_super_admin_settings(): void
+    {
+        $owner = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'Original123!']);
+        $owner->forceFill(['settings_pin' => Hash::make('012345')])->save();
+        $this->actingAs($owner)->postJson(route('super-admin.settings.verify-password'), ['current_password' => 'Original123!'])->assertForbidden();
+        $this->post(route('super-admin.settings.unlock'), ['pin' => '012345'])->assertRedirect();
+        $this->postJson(route('super-admin.settings.verify-password'), ['current_password' => 'wrong'])->assertOk()->assertJson(['valid' => false]);
+        $this->postJson(route('super-admin.settings.verify-password'), ['current_password' => 'Original123!'])->assertOk()->assertJson(['valid' => true]);
+    }
+
     public function test_name_email_password_and_pin_changes_work_through_login_and_settings(): void
     {
         $owner = User::factory()->create(['name' => 'Original Owner', 'email' => 'original@example.test', 'role' => 'super_admin', 'status' => 'active', 'password' => 'OriginalPassword123!']);
@@ -59,7 +69,7 @@ class SuperAdminSettingsTest extends TestCase
         $owner->forceFill(['settings_pin' => Hash::make('012345')])->save();
         $this->actingAs($owner)->post(route('super-admin.settings.unlock'), ['pin' => '012345'])->assertRedirect(route('super-admin.settings.edit'));
         $data = ['name' => 'Changed', 'email' => 'changed@example.test', 'current_password' => 'OriginalPassword123!'];
-        foreach ([['name' => ''], ['email' => 'invalid'], ['password' => 'short', 'password_confirmation' => 'short'], ['password' => 'NewPassword123!', 'password_confirmation' => 'Different123!']] as $invalid) {
+        foreach ([['name' => ''], ['email' => 'invalid'], ['password_confirmation' => 'NewPassword123!'], ['password' => '', 'password_confirmation' => 'NewPassword123!'], ['password' => 'short', 'password_confirmation' => 'short'], ['password' => 'NewPassword123!', 'password_confirmation' => 'Different123!']] as $invalid) {
             $this->put(route('super-admin.settings.update'), array_replace($data, $invalid))->assertSessionHasErrors();
             $this->assertSame('Original Owner', $owner->fresh()->name);
             $this->assertSame('original@example.test', $owner->fresh()->email);

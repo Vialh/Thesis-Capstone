@@ -71,6 +71,8 @@ class ThirdPenetrationAssessmentTest extends TestCase
             $freshCookie = $changed->getCookie($cookieName)->getValue();
             $this->resetClient();
             $this->withCookie($cookieName, $freshCookie)->get('/employee/dashboard')->assertOk();
+            // The recovered account must sign out before another device can sign in.
+            $this->post('/logout')->assertRedirect();
         } else {
             $this->put('/admin/accounts/'.$employee->id, [
                 'first_name' => 'Reset', 'last_name' => 'Employee', 'email' => $employee->email,
@@ -169,10 +171,16 @@ class ThirdPenetrationAssessmentTest extends TestCase
         $this->resetClient();
         $oldCookie = $this->post('/login/admin', ['email' => $user->email, 'password' => 'Original123!'])
             ->assertRedirect()->getCookie($cookieName)->getValue();
+        $legacySession = session()->all();
         $this->resetClient();
-        $currentCookie = $this->withCookie($cookieName, Str::random(40))->post('/login/admin', [
-            'email' => $user->email, 'password' => 'Original123!',
-        ])->assertRedirect()->getCookie($cookieName)->getValue();
+        // Simulate an additional session created before the one-device rule was introduced.
+        // New logins can no longer create this state, but password revocation must still cover it.
+        $currentCookie = Str::random(40);
+        $store = $this->app['session']->driver();
+        $store->setId($currentCookie);
+        $store->start();
+        $store->replace($legacySession);
+        $store->save();
         $this->resetClient();
         if ($path === '/super-admin/settings') {
             $user->forceFill(['settings_pin' => \Illuminate\Support\Facades\Hash::make('123456')])->save();

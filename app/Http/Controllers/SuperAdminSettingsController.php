@@ -16,6 +16,24 @@ use Illuminate\Validation\ValidationException;
 
 class SuperAdminSettingsController extends Controller
 {
+    public function verifyEmail(Request $request)
+    {
+        $user = $this->owner($request);
+        abort_unless($this->unlocked($request), 403);
+        $validator = validator($request->only('email'), [
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'username')->ignore($user->id)],
+        ]);
+        return response()->json(['available' => $validator->passes()])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function verifyPassword(Request $request)
+    {
+        $this->owner($request);
+        abort_unless($this->unlocked($request), 403);
+        $validator = validator($request->only('current_password'), ['current_password' => ['required', 'string', 'current_password']]);
+        return response()->json(['valid' => $validator->passes()])->header('Cache-Control', 'no-store, private');
+    }
+
     private function owner(Request $request): User
     {
         abort_unless($request->user()->isSuperAdmin(), 403);
@@ -144,7 +162,7 @@ class SuperAdminSettingsController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'username')->ignore($user->id)],
             'current_password' => ['required', 'current_password'],
-            'password' => [...PasswordPolicy::rules(required: false), 'different:current_password'],
+            'password' => ['required_with:password_confirmation', ...PasswordPolicy::rules(required: false), 'different:current_password'],
         ], ['password.regex' => PasswordPolicy::MESSAGE]);
         DB::transaction(function () use ($request, $user, $data) {
             $user->name = trim($data['name']);

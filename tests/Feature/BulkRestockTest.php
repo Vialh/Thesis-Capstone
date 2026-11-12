@@ -147,6 +147,7 @@ class BulkRestockTest extends TestCase
 
     public function test_report_purchase_pagination_print_dates_and_backups_include_deliveries(): void
     {
+        User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
         $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
         $m = $this->material('Paper');
         for ($i=0; $i<11; $i++) $this->postJson(route('raw-materials.restock'), $this->payload([$m]))->assertOk();

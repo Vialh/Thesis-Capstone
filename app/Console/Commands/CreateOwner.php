@@ -38,11 +38,19 @@ class CreateOwner extends Command
             foreach ($validator->errors()->all() as $message) $this->error($message);
             return self::FAILURE;
         }
-        User::create([
-            'name' => $values['name'], 'email' => $values['email'], 'username' => $values['email'],
-            'password' => $values['password'], 'role' => 'super_admin', 'status' => 'active',
-            'must_change_password' => false,
-        ]);
+        $created = \Illuminate\Support\Facades\Cache::lock('initial-super-admin', 30)->block(5, function () use ($values) {
+            if (User::where('role', 'super_admin')->exists()) return false;
+            User::create([
+                'name' => $values['name'], 'email' => $values['email'], 'username' => $values['email'],
+                'password' => $values['password'], 'role' => 'super_admin', 'status' => 'active',
+                'must_change_password' => false,
+            ]);
+            return true;
+        });
+        if (!$created) {
+            $this->error('An owner account already exists. Only one Super Admin is allowed.');
+            return self::FAILURE;
+        }
         $this->info('Owner account created. Sign in at /login/admin.');
         return self::SUCCESS;
     }

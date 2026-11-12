@@ -181,8 +181,8 @@ class AccountController extends Controller
         if (! $archiving) return;
         $admins = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->whereNull('archived_at')->orderBy('id')->lockForUpdate()->get();
         $user->refresh();
-        if ($user->isSuperAdmin() && User::where('role', 'super_admin')->where('status', 'active')->whereNull('archived_at')->count() <= 1) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'Keep at least one active Super Admin.']);
+        if ($user->isSuperAdmin()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'The Super Admin cannot be archived or deactivated.']);
         }
         if ($user->id === auth()->id()) {
             throw \Illuminate\Validation\ValidationException::withMessages(['status' => 'You cannot archive your own account.']);

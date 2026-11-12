@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.settings-popup')
 @section('title', 'Reset Settings PIN')
 @section('heading', 'Reset Settings PIN')
 @section('content')
-<section class="panel" style="max-width:480px">
+<section class="panel" data-settings-compact style="max-width:480px">
     <h2>Forgot your PIN?</h2>
 
     <form method="POST" action="{{ route('super-admin.settings.pin.reset') }}">
