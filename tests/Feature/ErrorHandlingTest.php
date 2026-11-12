@@ -23,7 +23,7 @@ class ErrorHandlingTest extends TestCase
         $this->post('/login', ['email' => 'other@example.test', 'password' => 'secret'])
             ->assertSessionHasErrors('email')->assertStatus(302);
         $this->post('/forgot-password', ['email' => 'unknown@example.test'])
-            ->assertSessionHasErrors('email')->assertStatus(302);
+            ->assertSessionHas('success')->assertStatus(302);
     }
 
     public function test_json_throttle_keeps_status_and_retry_header(): void

@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route(
             $request->hasSession() && $request->session()->get('login_route') === 'login.admin' ? 'login.admin' : 'login'
         ));
@@ -22,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\PreserveBackgroundFlash::class,
             EnsureActiveAccount::class,
             \App\Http\Middleware\ExpireIdleSession::class,
+            \App\Http\Middleware\PasswordConfirmationAttempts::class,
             \App\Http\Middleware\ShopDataProtection::class,
             \App\Http\Middleware\MeasurePage::class,
         ]);

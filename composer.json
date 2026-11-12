@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.3",
         "ext-gd": "*",
+        "brick/math": "~0.18.0",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },

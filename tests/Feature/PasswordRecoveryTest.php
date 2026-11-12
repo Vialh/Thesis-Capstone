@@ -39,12 +39,12 @@ class PasswordRecoveryTest extends TestCase {
         $this->assertDatabaseCount('password_recovery_requests',1);
         $this->assertSame(1,$admin->notifications()->count());
         $this->assertSame(0,$employee->notifications()->count());
-        $this->post('/forgot-password',['email'=>$employee->email])->assertSessionHasErrors('email');
+        $this->post('/forgot-password',['email'=>$employee->email])->assertSessionHasNoErrors()->assertSessionHas('success');
         $this->assertDatabaseCount('password_recovery_requests',1);
     }
     public function test_unknown_admin_and_inactive_emails_cannot_submit(): void {
         $admin=$this->admin(); $inactive=$this->employee(); $inactive->update(['status'=>'inactive']);
-        foreach (['unknown@example.test',$admin->email,$inactive->email] as $email) $this->post('/forgot-password',['email'=>$email])->assertSessionHasErrors('email');
+        foreach (['unknown@example.test',$admin->email,$inactive->email] as $email) $this->post('/forgot-password',['email'=>$email])->assertSessionHasNoErrors()->assertSessionHas('success');
         $this->assertDatabaseCount('password_recovery_requests',0);
         $this->assertSame(0,$admin->notifications()->count());
     }

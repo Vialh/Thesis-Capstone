@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AccountSessions;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -33,7 +34,7 @@ class AuthController extends Controller
         $loginRole = $request->routeIs('login.admin.submit') ? 'admin' : 'employee';
         $credentials = $request->validate([
             'email' => 'required|string|email|max:254',
-            'password' => 'required|string',
+            'password' => ['required', 'string', PasswordPolicy::inputRule()],
         ]);
 
         if (Auth::attempt([
@@ -72,6 +73,7 @@ class AuthController extends Controller
                 'user_email' => $user->email, 'user_role' => $user->role, 'signed_in_at' => now(),
             ]);
             $request->session()->put('login_log_id', $login->id);
+            $request->session()->put('account_session_epoch', AccountSessions::epoch($user));
             $request->session()->put('user_last_activity', now()->timestamp);
             $request->session()->put('login_route', $user->isAdmin() ? 'login.admin' : 'login');
             $request->session()->put('shop_session_epoch', \Illuminate\Support\Facades\DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial');
@@ -106,16 +108,18 @@ class AuthController extends Controller
         abort_unless($request->user()->must_change_password, 403);
         $validated = $request->validate([
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed', 'regex:/\p{Lu}/u', 'regex:/\p{N}/u', 'regex:/[^\p{L}\p{N}\s]/u'],
-        ], ['password.regex' => 'Your password must contain at least one uppercase letter, one number, and one symbol.']);
+            'password' => PasswordPolicy::rules(),
+        ], ['password.regex' => PasswordPolicy::MESSAGE]);
         if (Hash::check($validated['password'], $request->user()->password)) {
             throw ValidationException::withMessages(['password' => 'Choose a password different from your temporary password.']);
         }
-        $request->user()->forceFill([
-            'password' => $validated['password'],
-            'must_change_password' => false,
-            'remember_token' => Str::random(60),
-        ])->save();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $validated) {
+            $request->user()->forceFill([
+                'password' => $validated['password'],
+                'must_change_password' => false,
+            ])->save();
+            AccountSessions::revoke($request->user(), $request);
+        });
         $request->session()->regenerate();
 
         return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard')

@@ -2,6 +2,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -31,8 +32,8 @@ class CreateOwner extends Command
         $validator = Validator::make($values, [
             'name' => ['required','string','max:255'],
             'email' => ['required','email','max:254','unique:users,email','unique:users,username'],
-            'password' => ['required','string','min:8','max:255','confirmed','regex:/\p{Lu}/u','regex:/\p{N}/u','regex:/[^\p{L}\p{N}\s]/u'],
-        ], ['password.regex' => 'Include an uppercase letter, a number, and a symbol.']);
+            'password' => PasswordPolicy::rules(),
+        ], ['password.regex' => PasswordPolicy::MESSAGE]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) $this->error($message);
             return self::FAILURE;

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AccountSessions;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Crypt;
@@ -103,7 +105,7 @@ class AccountController extends Controller
         $this->ensureManagedAccount($user);
         $validated = $this->validateAccount($request, $user);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated) {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($user, $validated, $request) {
             $this->guardArchive($user, ($validated['status'] ?? $user->status) !== 'active');
             $user->update([
                 'name' => trim($validated['first_name'].' '.$validated['last_name']),
@@ -115,12 +117,12 @@ class AccountController extends Controller
                 'archived_at' => ($validated['status'] ?? $user->status) === 'active' ? null : ($user->archived_at ?? now()),
             ]);
 
+            if ($user->status !== 'active' || $user->archived_at || ! empty($validated['password'])) {
+                AccountSessions::revoke($user, $request);
+            }
+
             if (! empty($validated['password'])) {
-                $user->forceFill(['remember_token' => Str::random(60)])->save();
                 \App\Models\PasswordRecoveryRequest::where('user_id', $user->id)->whereIn('status', ['pending', 'approved'])->update(['status' => 'superseded']);
-                if (config('session.driver') === 'database') {
-                    \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->where('id', '!=', request()->session()->getId())->delete();
-                }
             }
 
             \App\Models\AdminAuditLog::record('account_updated', $user->email, 'Updated account details for '.$user->name.'.');
@@ -134,6 +136,7 @@ class AccountController extends Controller
         \Illuminate\Support\Facades\DB::transaction(function () use ($user) {
             $this->guardArchive($user, true);
             $user->update(['status' => 'inactive', 'archived_at' => now()]);
+            AccountSessions::revoke($user);
 
         \App\Models\AdminAuditLog::record('account_archived', $user->email, 'Archived account '.$user->name.'.');
         });
@@ -152,18 +155,20 @@ class AccountController extends Controller
     private function validateAccount(Request $request, ?User $user = null): array
     {
         abort_if($user && $request->filled('password') && ! $request->user()->isSuperAdmin(), 403);
-        $passwordRules = ['nullable', 'string', 'min:8', 'confirmed'];
+        $passwordRules = PasswordPolicy::rules(required: false);
 
         return $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id), Rule::unique('users', 'username')->ignore($user?->id)],
+            'current_password' => $user && ($request->input('email') !== $user->email || $request->filled('password'))
+                ? ['required', 'current_password'] : ['exclude'],
             'role' => ! $user && $request->user()->isSuperAdmin()
                 ? ['sometimes', 'required', 'string', Rule::in(['admin', 'employee'])]
                 : ['exclude'],
             'password' => $user ? $passwordRules : ['exclude'],
             'status' => $user ? ['sometimes', Rule::in(['active', 'inactive'])] : ['exclude'],
-        ]);
+        ], ['password.regex' => PasswordPolicy::MESSAGE]);
     }
 
     private function ensureManagedAccount(User $user): void

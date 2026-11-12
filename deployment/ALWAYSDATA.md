@@ -8,6 +8,7 @@ Use a separate new database for the first online installation. Do not import loc
 - Website type: PHP. Address: the account's assigned alwaysdata.net address.
 - Document root: /home/ACCOUNT/www/capstone/public (never the project root).
 - Enable HTTPS redirect. Disable public HTTP response caching for this authenticated application.
+- Set `TRUSTED_PROXIES` to the hosting provider's actual proxy IP addresses or CIDRs, separated by commas, only when using a reverse proxy. Leave it empty for direct serving. The application no longer trusts every forwarding source. The proxy must overwrite client forwarding headers, and direct origin access must be restricted. Verify generated HTTPS links and client IP detection after deployment; do not restore wildcard trust to fix a hosting configuration issue.
 - Database: MariaDB. Copy the exact hostname, database name and username from the dashboard. Port 3306.
 
 ## Initial installation (remote SSH terminal)

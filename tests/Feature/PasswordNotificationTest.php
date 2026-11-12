@@ -18,10 +18,14 @@ class PasswordNotificationTest extends TestCase
         $this->assertSame(1, $owner->notifications()->count());
         $this->assertSame(0, $other->notifications()->count());
         $this->get('/employee/dashboard')->assertOk()->assertSee('Your password was changed successfully.');
-        $this->actingAs($other)->get('/products')->assertOk()->assertDontSee('Your password was changed successfully.');
+        $this->post('/logout');
+        $this->post('/login/admin', ['email' => $other->email, 'password' => 'password'])->assertSessionHasNoErrors();
+        $this->get('/products')->assertOk()->assertDontSee('Your password was changed successfully.');
         $this->post('/notifications/read');
         $this->assertSame(1, $owner->unreadNotifications()->count());
-        $this->actingAs($owner)->post('/notifications/read');
+        $this->post('/logout');
+        $this->post('/login', ['email' => $owner->email, 'password' => 'MyNewPassword123!'])->assertSessionHasNoErrors();
+        $this->post('/notifications/read');
         $this->assertSame(0, $owner->unreadNotifications()->count());
         $this->assertStringNotContainsString('MyNewPassword123!', json_encode($owner->notifications()->first()->data));
     }

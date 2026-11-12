@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AdminAuditLog;
 use App\Models\User;
+use App\Services\AccountSessions;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -23,7 +25,7 @@ class SuperAdminSettingsController extends Controller
     public function gate(Request $request)
     {
         $user = $this->owner($request);
-        $request->session()->forget('super_admin_settings_until');
+        $request->session()->forget(['super_admin_settings_until', 'super_admin_settings_pin_hash', 'super_admin_settings_lock_token']);
         return response()->view('admin.super-settings.gate', ['settingUp' => ! $user->settings_pin])
             ->header('Cache-Control', 'no-store, private');
     }
@@ -59,7 +61,19 @@ class SuperAdminSettingsController extends Controller
         $request->session()->regenerate();
         $request->session()->put('super_admin_settings_until', now()->addMinutes(5)->timestamp);
         $request->session()->put('super_admin_settings_pin_hash', $user->settings_pin);
+        $request->session()->put('super_admin_settings_lock_token', Str::random(40));
         return redirect()->route('super-admin.settings.edit');
+    }
+
+    public function lock(Request $request)
+    {
+        $this->owner($request);
+        $data = $request->validate(['lock_token' => ['required', 'string', 'max:64']]);
+        // A delayed event from an older page must not lock a newly unlocked page.
+        if (hash_equals((string) $request->session()->get('super_admin_settings_lock_token', ''), $data['lock_token'])) {
+            $request->session()->forget(['super_admin_settings_until', 'super_admin_settings_pin_hash', 'super_admin_settings_lock_token']);
+        }
+        return response()->noContent()->header('Cache-Control', 'no-store, private');
     }
 
     private function unlocked(Request $request): bool
@@ -130,8 +144,8 @@ class SuperAdminSettingsController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id), Rule::unique('users', 'username')->ignore($user->id)],
             'current_password' => ['required', 'current_password'],
-            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed', 'different:current_password'],
-        ]);
+            'password' => [...PasswordPolicy::rules(required: false), 'different:current_password'],
+        ], ['password.regex' => PasswordPolicy::MESSAGE]);
         DB::transaction(function () use ($request, $user, $data) {
             $user->name = trim($data['name']);
             if ($user->email !== $data['email']) $user->email_verified_at = null;
@@ -139,13 +153,10 @@ class SuperAdminSettingsController extends Controller
             $user->username = $data['email'];
             if (! empty($data['password'])) {
                 $user->password = $data['password'];
-                $user->remember_token = Str::random(60);
                 \App\Models\PasswordRecoveryRequest::where('user_id', $user->id)->whereIn('status', ['pending', 'approved'])->update(['status' => 'superseded']);
-                if (config('session.driver') === 'database') {
-                    DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();
-                }
             }
             $user->save();
+            if (! empty($data['password'])) AccountSessions::revoke($user, $request);
             AdminAuditLog::record('account_updated', $user->email, 'Updated their Super Admin account settings.');
         });
         $request->session()->forget('super_admin_settings_until');

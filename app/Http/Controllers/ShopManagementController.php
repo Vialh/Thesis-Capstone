@@ -3,10 +3,11 @@ namespace App\Http\Controllers;
 
 use App\Models\AdminAuditLog;
 use App\Models\User;
+use App\Services\AccountSessions;
 use App\Services\ShopSettings;
+use App\Support\PasswordPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ShopManagementController extends Controller
@@ -83,11 +84,13 @@ class ShopManagementController extends Controller
     public function updatePassword(Request $request)
     {
         abort_unless($request->user()->isSuperAdmin(), 403);
-        $values = $request->validate(['current_password' => 'required|current_password', 'password' => 'required|string|min:8|max:255|confirmed|different:current_password']);
+        $values = $request->validate([
+            'current_password' => 'required|current_password',
+            'password' => [...PasswordPolicy::rules(), 'different:current_password'],
+        ], ['password.regex' => PasswordPolicy::MESSAGE]);
         DB::transaction(function () use ($values, $request) {
             $request->user()->update(['password' => $values['password']]);
-            $request->user()->forceFill(['remember_token' => Str::random(60)])->save();
-            if (config('session.driver') === 'database') DB::table(config('session.table', 'sessions'))->where('user_id', $request->user()->id)->where('id', '!=', $request->session()->getId())->delete();
+            AccountSessions::revoke($request->user(), $request);
             AdminAuditLog::record('password_changed', $request->user()->email, 'Changed their own password.');
         });
         $request->session()->regenerate();

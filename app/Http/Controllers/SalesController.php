@@ -7,6 +7,7 @@ use App\Models\Sale;
 use App\Models\StockMovement;
 use App\Services\ProductInventorySummary;
 use App\Services\ProductMaterials;
+use Brick\Math\BigInteger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -18,6 +19,10 @@ use Illuminate\View\View;
 
 class SalesController extends Controller
 {
+    // Net total fits sales.total_price DECIMAL(10,2) and the cash input limit.
+    private const MAX_TOTAL_CENTS = 9999999999;
+    private const MAX_SUBTOTAL_CENTS = 999999999999;
+
     public function index(Request $request): View|\Illuminate\Http\JsonResponse
     {
         $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
@@ -85,16 +90,17 @@ class SalesController extends Controller
             }
         }
 
-        app(ProductMaterials::class)->check($validated['items'], $products);
-
-        $request->session()->put('sales_order', [
+        $cart = [
             'order_id' => (string) Str::uuid(),
             'items' => $validated['items'],
             'customer_type' => $validated['customer_type'],
             'discount_percent' => \App\Services\ShopSettings::discount(),
             'prices' => $products->mapWithKeys(fn ($product) => [$product->id => $product->price])->all(),
             'material_recipes' => $products->mapWithKeys(fn ($product) => [$product->id => app(ProductMaterials::class)->recipeSignature($product)])->all(),
-        ]);
+        ];
+        $this->orderDetails($cart, $products);
+        app(ProductMaterials::class)->check($validated['items'], $products);
+        $request->session()->put('sales_order', $cart);
 
         return redirect()->route('sales.payment');
     }
@@ -204,10 +210,10 @@ class SalesController extends Controller
                 }
             }
 
-            $materials = app(ProductMaterials::class)->check($cart['items'], $products, true);
             $order = $this->orderDetails($cart, $products);
+            $materials = app(ProductMaterials::class)->check($cart['items'], $products, true);
             $amountReceivedCents = (int) round((float) ($validated['amount_received'] ?? $order['total']) * 100);
-            $totalCents = (int) round((float) $order['total'] * 100);
+            $totalCents = $order['total_cents'];
 
             if ($amountReceivedCents < $totalCents) {
                 throw ValidationException::withMessages([
@@ -215,8 +221,8 @@ class SalesController extends Controller
                 ]);
             }
 
-            $subtotalCents = (int) round((float) $order['subtotal'] * 100);
-            $discountCents = (int) round((float) $order['discount'] * 100);
+            $subtotalCents = $order['subtotal_cents'];
+            $discountCents = $order['discount_cents'];
             $lineTotalsCents = $this->allocateDiscount(
                 $cart['items'],
                 $products,
@@ -298,7 +304,11 @@ class SalesController extends Controller
 
         foreach ($cart['items'] as $item) {
             $product = $products->get($item['product_id']);
-            $lineTotalCents = $this->toCents($item['unit_price'] ?? $product->price) * $item['quantity'];
+            $line = BigInteger::of($this->toCents($item['unit_price'] ?? $product->price))->multipliedBy($item['quantity']);
+            if ($line->isGreaterThan(self::MAX_SUBTOTAL_CENTS - $subtotalCents)) {
+                throw ValidationException::withMessages(['items' => 'This order is too large. Split it into smaller orders.']);
+            }
+            $lineTotalCents = $line->toInt();
             $subtotalCents += $lineTotalCents;
             $items[] = [
                 'product' => $product,
@@ -308,14 +318,25 @@ class SalesController extends Controller
             ];
         }
 
+        $basisPoints = (int) round((float) ($cart['discount_percent'] ?? 15) * 100);
+        if ($basisPoints < 0 || $basisPoints > 10000) {
+            throw ValidationException::withMessages(['items' => 'The order discount is invalid. Create the order again.']);
+        }
         $discountCents = $cart['customer_type'] === 'reseller'
-            ? (int) round($subtotalCents * (float) ($cart['discount_percent'] ?? 15) / 100)
+            ? BigInteger::of($subtotalCents)->multipliedBy($basisPoints)->plus(5000)->quotient(10000)->toInt()
             : 0;
+        $totalCents = $subtotalCents - $discountCents;
+        if ($totalCents > self::MAX_TOTAL_CENTS) {
+            throw ValidationException::withMessages(['items' => 'The order total must not exceed ₱99,999,999.99. Split it into smaller orders.']);
+        }
 
         return [
             'items' => $items,
             'customerType' => $cart['customer_type'],
             'discountPercent' => (float) ($cart['discount_percent'] ?? 15),
+            'subtotal_cents' => $subtotalCents,
+            'discount_cents' => $discountCents,
+            'total_cents' => $totalCents,
             'subtotal' => number_format($subtotalCents / 100, 2, '.', ''),
             'discount' => number_format($discountCents / 100, 2, '.', ''),
             'total' => number_format(($subtotalCents - $discountCents) / 100, 2, '.', ''),
@@ -334,13 +355,15 @@ class SalesController extends Controller
 
         foreach ($items as $index => $item) {
             $lineSubtotalCents = $this->toCents($item['unit_price'] ?? $products->get($item['product_id'])->price) * $item['quantity'];
-            $discountNumerator = $subtotalCents > 0 ? $discountCents * $lineSubtotalCents : 0;
-            $lineDiscounts[$index] = $subtotalCents > 0
-                ? intdiv($discountNumerator, $subtotalCents)
-                : 0;
-            $remainders[$index] = $subtotalCents > 0
-                ? $discountNumerator % $subtotalCents
-                : 0;
+            if ($subtotalCents > 0) {
+                [$quotient, $remainder] = BigInteger::of($discountCents)->multipliedBy($lineSubtotalCents)
+                    ->quotientAndRemainder($subtotalCents);
+                $lineDiscounts[$index] = $quotient->toInt();
+                $remainders[$index] = $remainder->toInt();
+            } else {
+                $lineDiscounts[$index] = 0;
+                $remainders[$index] = 0;
+            }
             $allocatedDiscountCents += $lineDiscounts[$index];
         }
 

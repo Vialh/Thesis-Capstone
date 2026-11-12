@@ -62,7 +62,7 @@ class MissingAssetsAndRecoveryNotificationsTest extends TestCase
             $excluded[] = User::factory()->create(['role' => $role, 'status' => 'active', 'archived_at' => now()]);
         }
         $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHasNoErrors();
-        $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHasErrors('email');
+        $this->post('/forgot-password', ['email' => $employee->email])->assertSessionHasNoErrors()->assertSessionHas('success');
         foreach ($recipients as $recipient) {
             $this->assertSame(1, $recipient->notifications()->count());
             $this->assertSame(route('admin.password-recovery.index'), $recipient->notifications()->sole()->data['url']);

@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\PasswordRecoveryRequest;
+use App\Services\AccountSessions;
 use App\Notifications\PasswordRecoveryStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,16 +16,16 @@ class PasswordRecoveryController extends Controller {
         $values = $request->validate(['email'=>['required','email','max:254']]);
         DB::transaction(function () use ($values) {
             $user = User::where('email',trim($values['email']))->where('role','employee')->where('status','active')->whereNull('archived_at')->lockForUpdate()->first();
-            if (!$user) throw ValidationException::withMessages(['email'=>'No active employee account is registered with this email address.']);
+            if (!$user) return;
             if (PasswordRecoveryRequest::where('user_id',$user->id)->where('status','pending')->exists()) {
-                throw ValidationException::withMessages(['email'=>'A recovery request is already pending. Please wait for the administrator to review it.']);
+                return;
             }
             PasswordRecoveryRequest::create(['user_id'=>$user->id]);
             User::whereIn('role',['admin', 'super_admin'])->where('status','active')->whereNull('archived_at')->each(function ($admin) use ($user) {
                 $admin->notify(new PasswordRecoveryStatus($user->name.' requested employee password recovery.', true));
             });
         });
-        return back()->with('success','Your request was sent to the administrator. Contact the shop administrator for the result and your temporary password if approved.');
+        return back()->with('success','If this email belongs to an active employee account, a recovery request is pending administrator review. Contact the shop administrator for assistance.');
     }
     public function index(Request $request) {
         abort_unless($request->user()->isAdmin(), 403);
@@ -54,8 +55,8 @@ class PasswordRecoveryController extends Controller {
             }
             PasswordRecoveryRequest::where('user_id',$user->id)->where('status','approved')->where('id','!=',$entry->id)->update(['status'=>'superseded']);
             $temporary = Str::password(20);
-            $user->forceFill(['password'=>$temporary,'must_change_password'=>true,'remember_token'=>Str::random(60)])->save();
-            if (config('session.driver') === 'database') DB::table(config('session.table','sessions'))->where('user_id',$user->id)->delete();
+            $user->forceFill(['password'=>$temporary,'must_change_password'=>true])->save();
+            AccountSessions::revoke($user);
             $user->notify(new PasswordRecoveryStatus('Your password recovery request was approved. Obtain your temporary password privately from the shop administrator. It expires in 24 hours.'));
             return $temporary;
         });

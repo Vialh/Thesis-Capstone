@@ -181,4 +181,51 @@ class SuperAdminSettingsTest extends TestCase
         $this->post(route('super-admin.settings.pin.reset'), array_replace($data, ['current_password' => 'wrong']))->assertSessionHasErrors('current_password');
         $this->postJson(route('super-admin.settings.pin.reset'), $data)->assertStatus(429);
     }
+
+    public function test_switching_away_locks_settings_and_blocks_writes_until_pin_is_entered_again(): void
+    {
+        $owner = User::factory()->create(['role' => 'super_admin', 'status' => 'active', 'password' => 'Owner123!']);
+        $owner->forceFill(['settings_pin' => Hash::make('012345')])->save();
+        $name = $owner->name;
+        $this->actingAs($owner)->post(route('super-admin.settings.unlock'), ['pin' => '012345'])->assertRedirect();
+        $token = session('super_admin_settings_lock_token');
+        $this->get(route('super-admin.settings.edit'))->assertOk()->assertSee('data-super-settings-lock', false)
+            ->assertSee($token)->assertSee('super-admin-settings-lock.js');
+        $this->post(route('super-admin.settings.lock'), ['lock_token' => $token])->assertNoContent()
+            ->assertSessionMissing('super_admin_settings_until')->assertSessionMissing('super_admin_settings_pin_hash')
+            ->assertSessionMissing('super_admin_settings_lock_token');
+        $this->get(route('super-admin.settings.edit'))->assertRedirect(route('super-admin.settings'));
+        $this->put(route('super-admin.settings.update'), [
+            'name' => 'Should not save', 'email' => $owner->email, 'current_password' => 'Owner123!',
+        ])->assertRedirect(route('super-admin.settings'));
+        $this->put(route('super-admin.settings.pin'), [
+            'current_password' => 'Owner123!', 'pin' => '654321', 'pin_confirmation' => '654321',
+        ])->assertRedirect(route('super-admin.settings'));
+        $this->assertSame($name, $owner->fresh()->name);
+        $this->assertTrue(Hash::check('012345', $owner->fresh()->settings_pin));
+        $this->post(route('super-admin.settings.unlock'), ['pin' => '012345'])->assertRedirect(route('super-admin.settings.edit'));
+        $this->get(route('super-admin.settings.edit'))->assertOk();
+    }
+
+    public function test_a_delayed_lock_request_from_an_older_unlock_does_not_lock_the_new_unlock(): void
+    {
+        $owner = User::factory()->create(['role' => 'super_admin', 'status' => 'active']);
+        $owner->forceFill(['settings_pin' => Hash::make('012345')])->save();
+        $this->actingAs($owner)->post(route('super-admin.settings.unlock'), ['pin' => '012345']);
+        $oldToken = session('super_admin_settings_lock_token');
+        $this->post(route('super-admin.settings.unlock'), ['pin' => '012345']);
+        $newToken = session('super_admin_settings_lock_token');
+        $this->assertNotSame($oldToken, $newToken);
+        $this->post(route('super-admin.settings.lock'), ['lock_token' => $oldToken])->assertNoContent();
+        $this->get(route('super-admin.settings.edit'))->assertOk()->assertSessionHas('super_admin_settings_lock_token', $newToken);
+    }
+
+    public function test_only_an_authenticated_super_admin_can_lock_settings(): void
+    {
+        $this->post(route('super-admin.settings.lock'), ['lock_token' => 'probe'])->assertRedirect(route('login'));
+        foreach (['employee', 'admin'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role, 'status' => 'active']))
+                ->post(route('super-admin.settings.lock'), ['lock_token' => 'probe'])->assertForbidden();
+        }
+    }
 }

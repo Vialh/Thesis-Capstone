@@ -44,7 +44,7 @@ class SuperAdminAccessTest extends TestCase
         $this->actingAs($owner);
         foreach (['employee','admin'] as $role) {
             $target = User::factory()->create(['role'=>$role,'status'=>'active']);
-            $this->put(route('admin.accounts.update',$target), ['first_name'=>'Test','last_name'=>'Account','email'=>$target->email,'password'=>'Changed123!','password_confirmation'=>'Changed123!'])->assertRedirect(route('admin.accounts.index'))->assertSessionHasNoErrors();
+            $this->put(route('admin.accounts.update',$target), ['first_name'=>'Test','last_name'=>'Account','email'=>$target->email,'password'=>'Changed123!','password_confirmation'=>'Changed123!','current_password'=>'password'])->assertRedirect(route('admin.accounts.index'))->assertSessionHasNoErrors();
             $this->assertTrue(Hash::check('Changed123!',$target->fresh()->password));
         }
     }

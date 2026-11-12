@@ -66,6 +66,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::put('/pin', [\App\Http\Controllers\SuperAdminSettingsController::class, 'changePin'])->middleware('throttle:5,5,pin-change:')->name('.pin');
         Route::get('/', [\App\Http\Controllers\SuperAdminSettingsController::class, 'gate']);
         Route::post('/unlock', [\App\Http\Controllers\SuperAdminSettingsController::class, 'unlock'])->name('.unlock');
+        Route::post('/lock', [\App\Http\Controllers\SuperAdminSettingsController::class, 'lock'])->name('.lock');
         Route::get('/edit', [\App\Http\Controllers\SuperAdminSettingsController::class, 'edit'])->name('.edit');
         Route::put('/', [\App\Http\Controllers\SuperAdminSettingsController::class, 'update'])->name('.update');
     });
