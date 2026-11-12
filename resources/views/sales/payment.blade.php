@@ -25,7 +25,7 @@
             <form method="POST" action="{{ route('sales.complete') }}" id="paymentForm">
                 @csrf
                 <input type="hidden" name="order_id" value="{{ $orderId }}">
-                <div class="actions">
+                <div class="sale-summary-actions">
                     <a class="back" href="{{ route('sales.index') }}">Back to Sales</a>
                     <button type="submit">Record Sale</button>
                 </div>

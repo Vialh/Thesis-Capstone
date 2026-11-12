@@ -314,6 +314,9 @@ body .confirmation-dialog .confirmation-actions .confirmation-accept[data-tone="
 .confirmation-dialog button:focus-visible { outline:2px solid #168ddc; outline-offset:3px; }
 body:has(.confirmation-dialog[open]) { overflow:hidden; }
 
+#paymentForm .sale-summary-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding-top:16px; }
+body.workspace-page .content #paymentForm .sale-summary-actions > :is(a,button) { display:inline-flex; align-items:center; justify-content:center; min-height:44px; margin:0; padding:10px 16px; font-size:.9375rem; line-height:1.4; }
+
 /* Shared close button for dialogs and pop-ups. */
 button.popup-close {
     display: inline-flex;
