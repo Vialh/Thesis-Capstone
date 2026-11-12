@@ -9,8 +9,8 @@ return new class extends Migration {
     public function up(): void
     {
         $driver = DB::getDriverName();
-        if (!in_array($driver, ['sqlite', 'mysql', 'mariadb'], true)) {
-            throw new RuntimeException('Super Admin database protection requires SQLite or MySQL/MariaDB.');
+        if (!in_array($driver, ['sqlite', 'mysql', 'mariadb', 'pgsql'], true)) {
+            throw new RuntimeException('Super Admin database protection requires SQLite, MySQL/MariaDB, or PostgreSQL.');
         }
         $owners = DB::table('users')->where('role', 'super_admin')->get();
         if ($owners->count() > 1 || $owners->contains(fn ($owner) => $owner->status !== 'active' || $owner->archived_at !== null)) {
@@ -39,6 +39,40 @@ return new class extends Migration {
             DB::unprepared("CREATE TRIGGER protect_owner_delete BEFORE DELETE ON users WHEN OLD.role = 'super_admin' BEGIN
                 SELECT RAISE(ABORT, 'Super Admin cannot be deleted');
             END");
+        } elseif ($driver === 'pgsql') {
+            DB::unprepared(<<<'SQL'
+                CREATE FUNCTION protect_super_admin() RETURNS trigger AS $$
+                BEGIN
+                    IF TG_OP = 'DELETE' THEN
+                        IF OLD.role = 'super_admin' THEN
+                            RAISE EXCEPTION 'Super Admin cannot be deleted';
+                        END IF;
+                        RETURN OLD;
+                    END IF;
+                    IF TG_OP = 'UPDATE' THEN
+                        IF OLD.role <> 'super_admin' AND NEW.role = 'super_admin' THEN
+                            RAISE EXCEPTION 'Accounts cannot be promoted to Super Admin';
+                        END IF;
+                        IF OLD.role = 'super_admin' AND (
+                            NEW.id IS DISTINCT FROM OLD.id OR
+                            NEW.role IS DISTINCT FROM 'super_admin' OR
+                            NEW.status IS DISTINCT FROM 'active' OR NEW.archived_at IS NOT NULL
+                        ) THEN
+                            RAISE EXCEPTION 'Super Admin access is protected';
+                        END IF;
+                    END IF;
+                    IF TG_OP = 'INSERT' AND NEW.role = 'super_admin' THEN
+                        IF NEW.status IS DISTINCT FROM 'active' OR NEW.archived_at IS NOT NULL THEN
+                            RAISE EXCEPTION 'Super Admin must remain active';
+                        END IF;
+                        INSERT INTO super_admin_guard (id, user_id) VALUES (1, NEW.id);
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+                CREATE TRIGGER protect_owner_write BEFORE INSERT OR UPDATE OR DELETE ON users
+                FOR EACH ROW EXECUTE FUNCTION protect_super_admin();
+                SQL);
         } else {
             DB::unprepared("CREATE TRIGGER protect_owner_insert AFTER INSERT ON users FOR EACH ROW BEGIN
                 IF NEW.role = 'super_admin' THEN
@@ -59,6 +93,12 @@ return new class extends Migration {
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::unprepared('DROP TRIGGER IF EXISTS protect_owner_write ON users');
+            DB::unprepared('DROP FUNCTION IF EXISTS protect_super_admin()');
+            Schema::dropIfExists('super_admin_guard');
+            return;
+        }
         foreach (['protect_owner_insert', 'protect_owner_insert_id', 'protect_owner_update', 'protect_owner_delete'] as $trigger) {
             DB::unprepared("DROP TRIGGER IF EXISTS {$trigger}");
         }
