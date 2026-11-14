@@ -20,7 +20,7 @@ class MaterialStockOverview
             'low_stock' => (clone $activeMaterials)->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'minimum_stock')->orderBy('name')->limit(5)->get(),
             'out_of_stock' => (clone $activeMaterials)->where('quantity', '<=', 0)->orderBy('name')->limit(5)->get(),
         ]);
-        $lowStockCount = $lowMaterialCount + $outOfStockCount;
+        $lowStockCount = $lowMaterialCount;
         $stockChartData = [$inStockCount, $lowMaterialCount, $outOfStockCount];
 
 

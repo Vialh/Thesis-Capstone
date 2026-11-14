@@ -86,7 +86,7 @@
     const updateDashboard = result => {
         document.querySelectorAll('[data-stock-total]').forEach(el => el.textContent = format(result.counts.total));
         document.querySelectorAll('[data-stock-low-count]').forEach(el => el.textContent = format(result.counts.low));
-        document.querySelectorAll('[data-stock-low-caption]').forEach(el => el.textContent = result.counts.low ? 'Need attention' : 'All materials stocked');
+        document.querySelectorAll('[data-stock-low-caption]').forEach(el => el.textContent = result.counts.low ? 'Need attention' : 'No low stock materials');
         const alerts = document.querySelector('[data-material-alerts]');
         if (alerts) alerts.innerHTML = result.alerts_html;
         const groups = document.querySelector('[data-stock-groups]');
