@@ -24,7 +24,7 @@
             <span class="metric-icon"><x-icon name="layers" /></span>
             <span class="metric-label">Low Stock Materials</span>
             <strong data-stock-low-count>{{ number_format($lowStockCount) }}</strong>
-            <small data-stock-low-caption>{{ $lowStockCount > 0 ? 'Need attention' : 'All materials stocked' }}</small>
+            <small data-stock-low-caption>{{ $lowStockCount > 0 ? 'Need attention' : 'No low stock materials' }}</small>
         </a>
         <a class="dashboard-metric metric-sales" href="{{ route('reports.index', ['tab' => 'sales']) }}#sales-history">
             <span class="metric-icon"><x-icon name="file" /></span>

@@ -44,6 +44,13 @@ class RawMaterialTest extends TestCase
             RawMaterial::create(['name' => $status, 'unit' => 'ml', 'quantity' => $quantity, 'minimum_stock' => 5]);
         }
 
+        $overview = app(\App\Services\MaterialStockOverview::class)->data();
+        $this->assertSame(1, $overview['lowStockCount']);
+        $this->assertSame(1, $overview['outOfStockCount']);
+        RawMaterial::where('name', 'low_stock')->update(['quantity' => 0]);
+        $this->assertSame(0, app(\App\Services\MaterialStockOverview::class)->data()['lowStockCount']);
+        RawMaterial::where('name', 'low_stock')->update(['quantity' => 5]);
+
         foreach (array_keys($stockByStatus) as $status) {
             $this->get(route('raw-materials.index', ['status' => $status]))->assertOk()
                 ->assertViewHas('materials', fn ($materials) => $materials->pluck('name')->all() === [$status]);
