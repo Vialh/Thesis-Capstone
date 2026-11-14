@@ -536,7 +536,7 @@ body.products-page { max-width:100%; overflow-x:clip; overscroll-behavior-x:none
     --metric-tint: #edf7ff;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 36px;
-    grid-template-rows: minmax(36px, auto) auto auto;
+    grid-template-rows: 36px auto auto;
     align-content: start;
     column-gap: 8px;
     min-height: 164px;
@@ -566,9 +566,11 @@ body.products-page { max-width:100%; overflow-x:clip; overscroll-behavior-x:none
 }
 .dashboard-metrics .dashboard-metric strong {
     grid-column: 1 / -1;
+    grid-row: 2;
     margin-top: 16px;
-    font-size: clamp(22px, 1.9vw, 32px);
-    overflow-wrap: anywhere;
+    font-size: clamp(18px, 1.65vw, 28px);
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 .dashboard-metrics .dashboard-metric small { grid-column: 1 / -1; margin-top: 8px; }
 .dashboard-metrics a.dashboard-metric:hover { border-color: var(--metric-accent); box-shadow: 0 5px 16px #203f6510; }
