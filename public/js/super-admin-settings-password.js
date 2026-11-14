@@ -85,6 +85,7 @@
     currentPassword.insertAdjacentElement('afterend', status);
     const passwordStatus = document.createElement('small');
     passwordStatus.setAttribute('role', 'status');
+    passwordStatus.style.color = '#dc2626';
     password.insertAdjacentElement('afterend', passwordStatus);
 
     const syncConfirmation = () => {
