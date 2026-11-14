@@ -1,3 +1,4 @@
+<link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v={{ filemtime(public_path('favicon.svg')) }}">
 <script src="{{ asset('js/request-errors.js') }}?v={{ filemtime(public_path('js/request-errors.js')) }}" defer></script>
 <script src="{{ asset('js/product-images.js') }}?v={{ filemtime(public_path('js/product-images.js')) }}" defer></script>
 @if(session('request_retry'))<meta name="request-retry" content="{{ json_encode(session('request_retry')) }}">@endif
