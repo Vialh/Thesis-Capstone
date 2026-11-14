@@ -94,7 +94,7 @@
     </div>
 
     <div class="dashboard-panel dashboard-list-panel">
-        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon panel-icon-alert"><x-icon name="alert" /></span><h2>Material Alerts</h2></div><a class="dashboard-panel-link" href="{{ route('raw-materials.index', ['status' => 'low_stock']) }}">View all</a></div>
+        <div class="dashboard-panel-heading"><div class="dashboard-panel-title"><span class="panel-icon panel-icon-alert"><x-icon name="alert" /></span><h2>Material Alerts</h2></div><a class="dashboard-panel-link" href="{{ route('raw-materials.index', ['status' => 'out_of_stock']) }}">View all</a></div>
         <div class="dashboard-list" data-material-alerts data-live-region="material-alerts">
             @include('partials.material-alerts')
         </div>
