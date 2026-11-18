@@ -33,6 +33,11 @@ class PurchaseOrder extends Model
         return $this->hasMany(PurchaseOrderEvent::class);
     }
 
+    public function items(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderItem::class)->orderBy('id');
+    }
+
     public function transitions(): array
     {
         return match ($this->status) {

@@ -15,9 +15,9 @@ class ShopBackup
     // Parents precede children. Sessions, app keys, queues, and cache are not shop data.
     private const TABLES = ['users', 'categories', 'raw_materials', 'products', 'printing_jobs', 'login_logs',
         'product_raw_material', 'raw_material_usages', 'restock_batches', 'raw_material_movements', 'stock_movements',
-        'sales', 'product_activities', 'product_activity_reads', 'shop_settings', 'purchase_orders', 'purchase_order_events'];
+        'sales', 'product_activities', 'product_activity_reads', 'shop_settings', 'purchase_orders', 'purchase_order_events', 'purchase_order_items'];
 
-    private const PURCHASE_ORDER_TABLES = ['purchase_orders', 'purchase_order_events'];
+    private const PURCHASE_ORDER_TABLES = ['purchase_orders', 'purchase_order_events', 'purchase_order_items'];
     private const SPECIFICATION_COLUMNS = [
         'products' => ['specifications'],
         'sales' => ['product_description', 'product_specifications'],
@@ -71,7 +71,8 @@ class ShopBackup
             if ($json === false || strlen($json) > 40 * 1024 * 1024) throw new \RuntimeException();
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             $schema = $this->schema();
-            $preClassificationSchema = $schema;
+            $singleItemSchema = array_diff_key($schema, ['purchase_order_items' => true]);
+            $preClassificationSchema = $singleItemSchema;
             foreach (['products', 'sales'] as $table) {
                 $preClassificationSchema[$table] = array_values(array_diff($schema[$table], ['product_type']));
             }
@@ -83,7 +84,7 @@ class ShopBackup
             $legacySchema = $previousSchema;
             $legacySchema['products'] = array_values(array_diff($previousSchema['products'], ['purchase_cost']));
             $backupSchema = $data['schema'] ?? null;
-            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ! in_array($backupSchema, [$schema, $preClassificationSchema, $preSpecificationSchema, $previousSchema, $legacySchema], true)) throw new \RuntimeException();
+            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ! in_array($backupSchema, [$schema, $singleItemSchema, $preClassificationSchema, $preSpecificationSchema, $previousSchema, $legacySchema], true)) throw new \RuntimeException();
             if (array_keys($data['tables'] ?? []) !== array_keys($backupSchema)) throw new \RuntimeException();
             foreach ($data['tables'] as $table => $rows) {
                 if (! is_array($rows)) throw new \RuntimeException();

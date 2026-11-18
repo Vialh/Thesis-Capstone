@@ -20,6 +20,47 @@ class PurchaseOrderTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
     }
 
+    public function test_multiple_materials_can_be_received_separately_and_completed_once(): void
+    {
+        $paper = RawMaterial::create(['name' => 'Order paper', 'unit' => 'sheet', 'quantity' => 2]);
+        $roll = RawMaterial::create(['name' => 'Order roll', 'unit' => 'meter', 'quantity' => 1]);
+        $this->post(route('purchase-orders.store'), [
+            'order_date' => '2026-11-18', 'expected_delivery_date' => '2026-11-21', 'supplier' => 'Print Supply',
+            'items' => [
+                ['inventory_item' => 'material:'.$paper->id, 'quantity_ordered' => '5', 'unit_cost' => '3.00'],
+                ['inventory_item' => 'material:'.$roll->id, 'quantity_ordered' => '2.125', 'unit_cost' => '4.00'],
+            ],
+        ])->assertSessionHasNoErrors();
+        $order = PurchaseOrder::sole();
+        $this->assertSame('23.50', $order->total_cost);
+        $this->get(route('purchase-orders.edit', $order))->assertOk()->assertSee('items[1][quantity_ordered]');
+        $this->get(route('purchase-orders.index', ['search' => 'Order roll']))->assertOk()->assertSee($order->number);
+        $this->get(route('purchase-orders.print', $order))->assertOk()->assertSee('Order paper')->assertSee('Order roll');
+
+        foreach (['approved', 'ordered'] as $status) {
+            $this->patch(route('purchase-orders.status', $order), ['status' => $status])->assertSessionHasNoErrors();
+        }
+        $this->get(route('purchase-orders.show', $order))->assertOk()->assertSee('Quantity Received for Order roll');
+        $receipt = ['item_id' => $order->items->first()->id, 'quantity' => '2', 'request_key' => (string) Str::uuid()];
+        $this->post(route('purchase-orders.receive', $order), $receipt)->assertSessionHasNoErrors();
+        $this->post(route('purchase-orders.receive', $order), $receipt)->assertSessionHasNoErrors();
+        $this->assertSame('4.000', $paper->fresh()->quantity);
+        $this->assertSame('1.000', $roll->fresh()->quantity);
+        $this->assertSame('partially_received', $order->fresh()->status);
+
+        $roll->update(['archived_at' => now()]);
+        $this->post(route('purchase-orders.complete', $order))->assertSessionHasErrors('quantity');
+        $this->assertSame('4.000', $paper->fresh()->quantity);
+        $this->assertSame('partially_received', $order->fresh()->status);
+
+        $roll->update(['archived_at' => null]);
+        $this->post(route('purchase-orders.complete', $order))->assertSessionHasNoErrors();
+        $this->post(route('purchase-orders.complete', $order))->assertSessionHasNoErrors();
+        $this->assertSame('7.000', $paper->fresh()->quantity);
+        $this->assertSame('3.125', $roll->fresh()->quantity);
+        $this->assertSame('completed', $order->fresh()->status);
+    }
+
     public function test_order_tracks_edits_and_partial_deliveries_without_increasing_stock_before_receipt(): void
     {
         $material = RawMaterial::create(['name' => 'Banner roll', 'unit' => 'meter', 'quantity' => '2.000', 'unit_cost' => '10.00']);

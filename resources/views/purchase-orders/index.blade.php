@@ -29,7 +29,7 @@
                 <td><a href="{{ route('purchase-orders.show', $order) }}">{{ $order->number }}</a></td>
                 <td>{{ $order->order_date->format('M j, Y') }}</td>
                 <td>{{ $order->supplier }}</td>
-                <td>{{ $order->item_name }}</td>
+                <td>{{ $order->item_name }}@if($order->items_count > 1) <small>+ {{ $order->items_count - 1 }} more</small>@endif</td>
                 <td>{{ $order->expected_delivery_date->format('M j, Y') }}</td>
                 <td>@include('purchase-orders.money', ['amount' => $order->total_cost])</td>
                 <td>

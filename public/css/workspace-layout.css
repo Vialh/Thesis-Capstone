@@ -375,6 +375,12 @@ button.popup-close:focus-visible {
 .purchase-orders > h2 { margin-top: 0; }
 .purchase-orders .purchase-order-actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 12px; }
 .purchase-orders .purchase-order-actions small { display: block; margin-top: 4px; }
+.purchase-orders [data-po-lines] { display: grid; gap: 16px; margin-block: 16px; }
+.purchase-orders [data-po-line] { min-width: 0; margin: 0; padding: 16px; border: 1px solid #ccdeed; border-radius: 10px; }
+.purchase-orders [data-po-line] legend { padding-inline: 6px; font-weight: 650; }
+.purchase-orders [data-po-line] .form-group { margin: 0; }
+.purchase-orders .po-items-table { overflow-x: auto; }
+.purchase-orders [data-purchase-order-form] > .purchase-order-actions + .purchase-order-actions { margin-top: 16px; }
 .purchase-orders .purchase-order-filters > :is(button, .button) { align-self: end; }
 .purchase-order-filters > .po-search-field { flex: 1 1 17rem; max-width: 25rem; }
 .purchase-order-filters :is(input, select, button, .button) { box-sizing: border-box; min-block-size: 44px; }
