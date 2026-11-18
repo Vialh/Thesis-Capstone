@@ -12,6 +12,25 @@ class SalesCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_minimum_order_quantity_is_validated_before_checkout_and_payment(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
+        $product = Product::create(['name' => 'Business Cards', 'price' => 5, 'stock' => 100]);
+        $edit = route('products.update', $product);
+        $fields = ['name' => $product->name, 'price' => '5.00'];
+        $specifications = fn (string $value) => ['specifications' => [['label' => Product::MINIMUM_ORDER_SPECIFICATION, 'value' => $value]]];
+        $this->put($edit, $fields + $specifications('2.5'))->assertSessionHasErrors('specifications.0.value');
+        $this->put($edit, $fields + $specifications('10'))->assertSessionHasNoErrors();
+        $order = fn (int $quantity) => [
+            'customer_type' => 'regular', 'items' => [['product_id' => $product->id, 'quantity' => $quantity]],
+        ];
+        $this->post(route('sales.checkout'), $order(9))->assertSessionHasErrors('items');
+        $this->post(route('sales.checkout'), $order(10))->assertSessionHasNoErrors();
+        $this->put($edit, $fields + $specifications('20'))->assertSessionHasNoErrors();
+        $this->post(route('sales.complete'), ['order_id' => session('sales_order.order_id')])->assertSessionHasErrors('items');
+        $this->assertDatabaseCount('sales', 0);
+    }
+
     public function test_photocopy_override_is_used_for_payment_and_sale_without_changing_default(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));

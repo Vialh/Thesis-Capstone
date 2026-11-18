@@ -1,6 +1,6 @@
-<fieldset class="form-group full product-materials" id="{{ $prefix }}_materials" data-material-picker data-prefix="{{ $prefix }}" data-options-url="{{ route('raw-materials.options') }}">
+<fieldset class="form-group full product-materials" id="{{ $prefix }}_materials" data-material-picker data-has-recipe="{{ ($hasExistingRecipe ?? false) ? 'true' : 'false' }}" data-prefix="{{ $prefix }}" data-options-url="{{ route('raw-materials.options') }}">
     <legend>Raw materials</legend>
-    <input type="hidden" name="material_editor" value="1">
+    <input type="hidden" name="material_editor" value="1" @disabled($standaloneProduct ?? false)>
 
     @php($selectedMaterials = collect($selectedMaterials ?? [])->keyBy('raw_material_id'))
     @if($prefix !== 'modal')

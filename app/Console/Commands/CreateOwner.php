@@ -51,7 +51,7 @@ class CreateOwner extends Command
             $this->error('An owner account already exists. Only one Super Admin is allowed.');
             return self::FAILURE;
         }
-        $this->info('Owner account created. Sign in at /login/admin.');
+        $this->info('Owner account created. Sign in at /login.');
         return self::SUCCESS;
     }
 }

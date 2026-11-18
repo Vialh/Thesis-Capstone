@@ -7,13 +7,26 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductActivity;
 use App\Models\RawMaterial;
+use App\Services\ProductPricing;
 use App\Services\ProductRecipe;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
+    private const SPECIFICATION_RULES = [
+        'specifications_present' => 'sometimes|boolean',
+        'specifications' => 'sometimes|array|max:20',
+        'specifications.*' => 'array:label,value',
+        'specifications.*.label' => 'required_with:specifications.*.value|nullable|string|max:80|distinct:ignore_case',
+        'specifications.*.value' => 'required_with:specifications.*.label|nullable|string|max:255',
+    ];
+
+    public function __construct(private readonly ProductPricing $pricing) {}
+
     // Display all products
     public function index()
     {
@@ -21,32 +34,45 @@ class ProductController extends Controller
             'search' => 'nullable|string|max:255',
             'category' => 'nullable|integer|exists:categories,id',
             'status' => 'nullable|in:all,available,in_stock,low_stock,out_of_stock',
+            'type' => 'nullable|in:product,service',
         ]);
         $searchTerm = trim($filters['search'] ?? '');
         $categoryFilter = $filters['category'] ?? null;
         $statusFilter = $filters['status'] ?? 'all';
-        $products = Product::with('rawMaterials')->whereNull('archived_at')
+        $typeFilter = $filters['type'] ?? 'product';
+        $products = Product::with('rawMaterials')->whereNull('archived_at')->where('product_type', $typeFilter)
             ->when($searchTerm !== '', fn ($query) => $query->where(function ($query) use ($searchTerm) {
                 $query->where('name', 'like', "%{$searchTerm}%")
                     ->orWhere('description', 'like', "%{$searchTerm}%")
                     ->orWhereHas('rawMaterials', fn ($materials) => $materials->where('name', 'like', "%{$searchTerm}%"));
             }))
             ->when($categoryFilter, fn ($query) => $query->where('category_id', $categoryFilter))
-            ->when($statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter)))
+            ->when($typeFilter === 'product' && $statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter)))
             ->latest()->orderByDesc('id')->paginate(5)->withQueryString();
         $categories = Category::orderBy('name')->get();
         $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
         $productStats = app(\App\Services\ProductInventorySummary::class)->counts();
+        $markup = $this->pricing->markup();
+        $pricing = $this->pricing;
 
-        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'statusFilter', 'productStats'));
+        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'statusFilter', 'typeFilter', 'productStats', 'markup', 'pricing'));
+    }
+
+    public function updateMarkup(Request $request)
+    {
+        $input = $request->validate(['markup_percentage' => 'required|numeric|min:0|max:99999.99|decimal:0,2']);
+        $this->pricing->saveMarkup((string) $input['markup_percentage']);
+
+        return redirect()->route('products.index')->with('success', 'Default mark-up updated.');
     }
 
     public function archived()
     {
-        $products = Product::whereNotNull('archived_at')->latest('archived_at')->paginate(5);
+        $typeFilter = request()->validate(['type' => 'nullable|in:product,service'])['type'] ?? 'product';
+        $products = Product::whereNotNull('archived_at')->where('product_type', $typeFilter)->latest('archived_at')->paginate(5)->withQueryString();
 
-        return view('products.archived', compact('products'));
+        return view('products.archived', compact('products', 'typeFilter'));
     }
 
     // Keep every add-item entry point on Products with the floating form open.
@@ -60,9 +86,15 @@ class ProductController extends Controller
         $request->merge(['_product_form' => 'create']);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'product_type' => 'sometimes|in:product,service',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
-            'materials' => ['required', 'array', 'min:1'],
+            ...self::SPECIFICATION_RULES,
+            'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
+            'use_suggested_price' => 'sometimes|boolean',
+            'materials' => [$request->has('product_type') ? 'sometimes' : 'required', 'array', 'min:1'],
+            'stock' => 'sometimes|integer|min:0|max:2147483647',
+            'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
+            'low_stock_threshold' => 'sometimes|integer|min:0|max:2147483647',
             'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
             'materials.*.quantity' => ['nullable', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
             'materials.*.mode' => ['nullable', 'in:fixed,size'],
@@ -81,14 +113,24 @@ class ProductController extends Controller
             $validated['image'] = 'products/'.$request->file('image')->hashName();
         }
 
-        $materials = app(ProductRecipe::class)->make($validated['materials']);
+        $materials = isset($validated['materials']) ? app(ProductRecipe::class)->make($validated['materials']) : null;
         unset($validated['materials']);
+        if (($validated['product_type'] ?? null) === 'service' || $materials !== null) {
+            unset($validated['stock'], $validated['purchase_cost'], $validated['low_stock_threshold']);
+        }
+        $this->normalizeSpecifications($validated);
+        $this->applyPricing($request, $validated, $materials);
         $product = DB::transaction(function () use ($validated, $materials, $request) {
             if ($request->hasFile('image')) {
                 \App\Services\ProductImageStore::save($validated['image'], $request->file('image')->get());
             }
             $product = Product::create($validated);
-            $product->rawMaterials()->sync($materials);
+            if ($materials !== null) {
+                $product->rawMaterials()->sync($materials);
+            }
+            if ($product->usesDirectStock() && $product->stock > 0) {
+                $product->stockMovements()->create(['type' => 'in', 'quantity' => $product->stock, 'remarks' => 'Opening stock']);
+            }
 
             return $product;
         });
@@ -101,7 +143,7 @@ class ProductController extends Controller
         );
 
         return redirect()
-            ->route('products.index')
+            ->route('products.index', $product->isService() ? ['type' => 'service'] : [])
             ->with('success', 'Product added successfully.');
     }
 
@@ -129,7 +171,7 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         return $product->archived_at
-            ? redirect()->route('products.archived')
+            ? redirect()->route('products.archived', $product->isService() ? ['type' => 'service'] : [])
             : redirect()->route('products.edit', $product);
     }
 
@@ -139,7 +181,9 @@ class ProductController extends Controller
         $categories = Category::orderBy('name')->get();
         $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->orderBy('name')->get();
 
-        return view('products.edit', compact('product', 'categories', 'rawMaterials'));
+        $markup = $this->pricing->markup();
+
+        return view('products.edit', compact('product', 'categories', 'rawMaterials', 'markup'));
     }
 
     // Update a product
@@ -149,11 +193,15 @@ class ProductController extends Controller
         $validated = $request->validate([
             'remove_image' => 'sometimes|boolean',
             'name' => 'required|string|max:255',
+            'product_type' => 'sometimes|in:product,service',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0|max:99999999.99|decimal:0,2',
-            'stock' => 'sometimes|integer|min:0',
-            'low_stock_threshold' => 'sometimes|integer|min:0',
-            'materials' => [$product->rawMaterials()->exists() || $request->has('material_editor') ? 'required' : 'sometimes', 'array', 'min:1'],
+            ...self::SPECIFICATION_RULES,
+            'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
+            'use_suggested_price' => 'sometimes|boolean',
+            'stock' => 'sometimes|integer|min:0|max:2147483647',
+            'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
+            'low_stock_threshold' => 'sometimes|integer|min:0|max:2147483647',
+            'materials' => [$product->rawMaterials()->exists() || (! $request->has('product_type') && $request->has('material_editor')) ? 'required' : 'sometimes', 'array', 'min:1'],
             'materials.*.raw_material_id' => ['required', 'integer', 'distinct', Rule::exists('raw_materials', 'id')->whereNull('archived_at')],
             'materials.*.quantity' => ['nullable', 'numeric', 'min:0.001', 'max:999999999.999', 'decimal:0,3'],
             'materials.*.mode' => ['nullable', 'in:fixed,size'],
@@ -177,11 +225,25 @@ class ProductController extends Controller
             $validated['image'] = null;
         }
         unset($validated['remove_image']);
+        if (($validated['product_type'] ?? $product->product_type) === 'service') {
+            unset($validated['stock'], $validated['purchase_cost'], $validated['low_stock_threshold']);
+        }
+        $this->normalizeSpecifications($validated);
+
+        if (isset($validated['materials'])) {
+            $validated['materials'] = app(ProductRecipe::class)->make($validated['materials']);
+        }
+        $this->applyPricing($request, $validated, $validated['materials'] ?? null, $product);
 
         $changes = [];
+        if (array_key_exists('specifications', $validated) && $validated['specifications'] !== $product->specifications) {
+            $changes[] = 'product specifications updated';
+        }
         $trackedFields = [
             'name' => 'name',
+            'product_type' => 'type',
             'price' => 'price',
+            'purchase_cost' => 'purchase cost',
             'stock' => 'stock',
             'low_stock_threshold' => 'low stock threshold',
             'category_id' => 'category',
@@ -201,10 +263,6 @@ class ProductController extends Controller
 
                 $changes[] = $label.' changed from '.($oldValue ?? 'empty').' to '.($newValue ?? 'empty');
             }
-        }
-
-        if (isset($validated['materials'])) {
-            $validated['materials'] = app(ProductRecipe::class)->make($validated['materials']);
         }
 
         DB::transaction(function () use ($product, $validated, &$changes, $request) {
@@ -237,8 +295,48 @@ class ProductController extends Controller
         }
 
         return redirect()
-            ->route('products.index')
+            ->route('products.index', $product->isService() ? ['type' => 'service'] : [])
             ->with('success', 'Product updated successfully.');
+    }
+
+    private function normalizeSpecifications(array &$validated): void
+    {
+        if (! empty($validated['specifications_present']) || array_key_exists('specifications', $validated)) {
+            foreach ($validated['specifications'] ?? [] as $index => $row) {
+                if (strcasecmp($row['label'] ?? '', Product::MINIMUM_ORDER_SPECIFICATION) === 0
+                    && filter_var($row['value'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]) === false) {
+                    throw ValidationException::withMessages(["specifications.{$index}.value" => 'Minimum Order Quantity must be a positive whole number.']);
+                }
+            }
+            $rows = array_values(array_filter($validated['specifications'] ?? [], fn ($row) => isset($row['label'], $row['value'])));
+            $validated['specifications'] = $rows ?: null;
+        }
+        unset($validated['specifications_present']);
+    }
+
+    private function applyPricing(Request $request, array &$validated, ?array $recipe, ?Product $product = null): void
+    {
+        $useSuggestion = (bool) ($validated['use_suggested_price'] ?? false);
+        unset($validated['use_suggested_price']);
+        $markup = $this->pricing->markup();
+        $purchaseCost = ($validated['product_type'] ?? $product?->product_type) === 'service' ? null
+            : (array_key_exists('purchase_cost', $validated) ? $validated['purchase_cost'] : $product?->purchase_cost);
+        $cost = $this->pricing->cost($product, $recipe, $purchaseCost);
+        $suggested = $this->pricing->suggested($cost, $markup);
+
+        if ($useSuggestion) {
+            if ($suggested === null || $suggested->isGreaterThan(ProductPricing::MAX_PRICE)) {
+                throw ValidationException::withMessages([
+                    'price' => 'A valid suggested selling price is unavailable. Check the product cost and default mark-up.',
+                ]);
+            }
+            $validated['price'] = (string) $suggested;
+        } elseif ($suggested !== null && ! $request->user()->isAdmin()
+            && ($product === null || ! BigDecimal::of($product->price)->isEqualTo((string) $validated['price']))) {
+            throw ValidationException::withMessages([
+                'price' => 'Use the suggested selling price or ask an administrator to set a different price.',
+            ]);
+        }
     }
 
     public function archive(Product $product)
@@ -246,7 +344,7 @@ class ProductController extends Controller
         $this->setArchived($product, true);
 
         return redirect()
-            ->route('products.index')
+            ->route('products.index', $product->isService() ? ['type' => 'service'] : [])
             ->with('success', 'Product archived successfully.');
     }
 
@@ -255,7 +353,7 @@ class ProductController extends Controller
         $this->setArchived($product, false);
 
         return redirect()
-            ->route('products.archived')
+            ->route('products.archived', $product->isService() ? ['type' => 'service'] : [])
             ->with('success', 'Product restored successfully.');
     }
 

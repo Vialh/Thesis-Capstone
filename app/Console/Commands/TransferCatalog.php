@@ -1,5 +1,6 @@
 <?php
 namespace App\Console\Commands;
+use App\Models\Product;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
@@ -15,7 +16,7 @@ class TransferCatalog extends Command
     private const FIELDS = [
         'categories'=>['name'],
         'raw_materials'=>['name','category','unit','quantity','minimum_stock','unit_cost','description','archived_at','roll_width_ft'],
-        'products'=>['name','description','price','stock','low_stock_threshold','category_id','image','archived_at'],
+        'products'=>['name','description','price','stock','low_stock_threshold','category_id','image','archived_at','product_type'],
         'product_raw_material'=>['product_id','raw_material_id','quantity_per_unit','print_width_ft','print_height_ft','allowance_cm'],
     ];
 
@@ -78,6 +79,8 @@ class TransferCatalog extends Command
                                     if ($existing) { $maps[$table][$source['id']]=$existing; continue; }
                                 }
                                 if ($table==='products') {
+                                    $row['product_type'] ??= Product::inferLegacyType($row['name']);
+                                    if (! array_key_exists($row['product_type'], Product::TYPES)) throw new \RuntimeException('Invalid product type.');
                                     $row['category_id']=empty($row['category_id']) ? null : $maps['categories'][$row['category_id']];
                                     $row['image']=$images[$row['image'] ?? ''] ?? null;
                                 }

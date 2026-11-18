@@ -6,14 +6,6 @@ use Illuminate\Http\Request;
 
 class ErrorResponse
 {
-    public static function loginUrl(Request $request): string
-    {
-        if ($request->user()) return route($request->user()->isAdmin() ? 'login.admin' : 'login');
-        if ($request->is('admin', 'admin/*', 'super-admin/*') || $request->routeIs('login.admin*')) return route('login.admin');
-        $preference = $request->hasSession() ? $request->session()->get('login_route') : null;
-        return route($preference === 'login.admin' ? 'login.admin' : 'login');
-    }
-
     public static function render($response, Request $request)
     {
         $status = $response->getStatusCode();
@@ -29,7 +21,7 @@ class ErrorResponse
         ];
         if (!isset($messages[$status])) return $response;
         [$title, $message] = $messages[$status];
-        $loginUrl = self::loginUrl($request);
+        $loginUrl = route('login');
         $backupUnavailable = $status === 404 && $request->routeIs('admin.manage.backups.safety', 'admin.manage.backups.weekly');
         if ($backupUnavailable) {
             $title = 'Backup unavailable';
@@ -47,7 +39,7 @@ class ErrorResponse
         }
         $forms = [
             'admin.settings.update' => '/admin/settings',
-            'login.submit' => '/login', 'login.admin.submit' => '/login/admin',
+            'login.submit' => '/login', 'login.admin.submit' => '/login',
             'password.change.store' => '/change-password', 'password.request.store' => '/forgot-password',
             'admin.password-recovery.review' => '/admin/password-recovery',
             'super-admin.settings.pin.reset' => '/super-admin/settings/forgot-pin',
@@ -57,7 +49,7 @@ class ErrorResponse
         if ($status === 429 && $form && $request->hasSession()) {
             return redirect($form, 303)->withErrors(['request' => $message])
                 ->withInput($request->only('email', 'name'))
-                ->with('request_retry', ['path' => $request->getPathInfo(), 'until' => time() + $retry])
+                ->with('request_retry', ['path' => $request->routeIs('login.admin.submit') ? '/login' : $request->getPathInfo(), 'until' => time() + $retry])
                 ->withHeaders($headers);
         }
         $list = null;

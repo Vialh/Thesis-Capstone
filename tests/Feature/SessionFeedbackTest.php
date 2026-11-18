@@ -15,7 +15,7 @@ class SessionFeedbackTest extends TestCase
     public function test_error_pages_and_json_preserve_the_correct_sign_in_destination(): void
     {
         Route::middleware('web')->get('/feedback-expired-form', fn () => abort(419));
-        foreach (['admin' => 'login.admin', 'super_admin' => 'login.admin', 'employee' => 'login'] as $role => $login) {
+        foreach (['admin' => 'login', 'super_admin' => 'login', 'employee' => 'login'] as $role => $login) {
             $this->actingAs(User::factory()->create(['role' => $role, 'status' => 'active']));
             $this->get('/feedback-expired-form')->assertStatus(419)->assertSee('href="'.route($login).'"', false);
             $this->getJson('/feedback-expired-form')->assertStatus(419)->assertJsonPath('login_url', route($login));
@@ -27,13 +27,13 @@ class SessionFeedbackTest extends TestCase
         Route::middleware('web')->get('/feedback-expired-form', fn () => abort(419));
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->actingAs($admin)->withSession(['user_last_activity' => now()->timestamp - 181])
-            ->getJson('/sales?search=paper')->assertUnauthorized()->assertJsonPath('login_url', route('login.admin'));
+            ->getJson('/sales?search=paper')->assertUnauthorized()->assertJsonPath('login_url', route('login'));
         $this->assertGuest();
         $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
-        $this->get('/feedback-expired-form')->assertStatus(419)->assertSee('href="'.route('login.admin').'"', false);
+        $this->get('/feedback-expired-form')->assertStatus(419)->assertSee('href="'.route('login').'"', false);
         $this->getJson('/raw-materials/options?search=paper')->assertUnauthorized()
-            ->assertJsonPath('login_url', route('login.admin'));
-        $this->get('/products')->assertRedirect(route('login.admin'));
+            ->assertJsonPath('login_url', route('login'));
+        $this->get('/products')->assertRedirect(route('login'));
     }
 
     public function test_expired_mark_as_read_does_not_change_notifications_but_confirmed_request_does(): void
@@ -41,7 +41,7 @@ class SessionFeedbackTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $admin->notify(new PasswordRecoveryStatus('Test unread notification', true));
         $this->actingAs($admin)->withSession(['user_last_activity' => now()->timestamp - 181])
-            ->postJson('/notifications/read')->assertUnauthorized()->assertJsonPath('login_url', route('login.admin'));
+            ->postJson('/notifications/read')->assertUnauthorized()->assertJsonPath('login_url', route('login'));
         $this->assertGuest();
         $this->assertSame(1, $admin->unreadNotifications()->count());
         $this->actingAs($admin)->withSession(['user_last_activity' => now()->timestamp])
@@ -53,7 +53,7 @@ class SessionFeedbackTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'inactive']);
         $this->actingAs($admin)->getJson('/raw-materials/options?search=paper')->assertUnauthorized()
-            ->assertJsonPath('login_url', route('login.admin'));
+            ->assertJsonPath('login_url', route('login'));
         $this->assertGuest();
         Route::middleware('web')->get('/feedback-expired-form', fn () => abort(419));
         $this->withSession(['login_route' => 'https://untrusted.example'])->getJson('/feedback-expired-form')

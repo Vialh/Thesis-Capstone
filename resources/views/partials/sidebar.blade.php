@@ -11,6 +11,7 @@
             ['admin.dashboard', 'admin.dashboard*', 'home', 'Overview'],
             ['products.index', 'products.*', 'package', 'Products'],
             ['raw-materials.index', 'raw-materials.*', 'layers', 'Raw Materials'],
+            ['purchase-orders.index', 'purchase-orders.*', 'file', 'Purchase Orders'],
             ['sales.index', 'sales.*', 'wallet', 'Orders'],
             ['reports.index', 'reports.*', 'chart', 'Reports'],
         ] as [$route, $pattern, $icon, $label])

@@ -9,7 +9,7 @@ class ProductInventorySummary
 {
     public function flagsQuery(): \Illuminate\Database\Eloquent\Builder
     {
-        return Product::whereNull('products.archived_at')
+        return Product::physical()->whereNull('products.archived_at')
             ->select(['products.id', 'products.stock', 'products.low_stock_threshold'])
             ->withExists([
                 'rawMaterials as has_materials',

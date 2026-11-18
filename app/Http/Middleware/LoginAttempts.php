@@ -11,7 +11,7 @@ class LoginAttempts
 {
     public function handle(Request $request, Closure $next)
     {
-        $scope = $request->route()->getName();
+        $scope = 'login.submit';
         $network = 'login-network:'.hash('sha256', $scope.'|'.$request->ip());
         $email = $request->input('email');
         $account = 'login-account:'.hash('sha256', $scope.'|'.mb_strtolower(trim(is_string($email) ? $email : '')));

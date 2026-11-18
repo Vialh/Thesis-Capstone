@@ -46,7 +46,7 @@ class IdleSessionTest extends TestCase
         $user = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         $this->actingAs($user)->withSession(['user_last_activity' => now()->timestamp - 181])
             ->get('/')
-            ->assertRedirect(route('login.admin'));
+            ->assertRedirect(route('login'));
         $this->assertGuest();
     }
 }

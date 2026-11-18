@@ -17,11 +17,9 @@ class SingleDeviceLoginTest extends TestCase
         $this->app['auth']->forgetGuards();
     }
 
-    public function test_normal_login_pages_do_not_show_the_account_in_use_modal(): void
+    public function test_normal_login_page_does_not_show_the_account_in_use_modal(): void
     {
-        foreach (['/login', '/login/admin'] as $url) {
-            $this->get($url)->assertOk()->assertDontSee('data-account-in-use-dialog', false);
-        }
+        $this->get('/login')->assertOk()->assertDontSee('data-account-in-use-dialog', false);
     }
 
     public function test_a_second_device_is_blocked_for_every_role_without_ending_the_first_login(): void
@@ -29,7 +27,7 @@ class SingleDeviceLoginTest extends TestCase
         foreach (['employee', 'admin', 'super_admin'] as $role) {
             $this->anotherDevice();
             $user = User::factory()->create(['role' => $role, 'status' => 'active', 'password' => 'Original123!']);
-            $url = $role === 'employee' ? '/login' : '/login/admin';
+            $url = '/login';
             $credentials = ['email' => $user->email, 'password' => 'Original123!'];
             $this->post($url, $credentials)->assertSessionHasNoErrors()->assertRedirect();
             $first = session()->all();

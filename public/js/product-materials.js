@@ -149,6 +149,7 @@
         applySelection(prefix, selected);
         if (submit) submit.disabled = false;
         picker.querySelector('[data-material-status]').textContent = '';
+        picker.dispatchEvent(new Event('product-materials-updated', {bubbles: true}));
     };
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-material-picker]').forEach(picker => {
@@ -158,6 +159,7 @@
                 const category = picker.closest('form').elements.category_id;
                 category.addEventListener('change', () => {
                     picker.querySelector('.material-options').replaceChildren();
+                    picker.dispatchEvent(new Event('product-materials-updated', {bubbles: true}));
                     loadOptions(picker);
                 });
                 if (category.value) loadOptions(picker);

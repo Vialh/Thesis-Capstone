@@ -10,19 +10,17 @@ class AuthLoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_employee_and_admin_login_limits_last_five_minutes(): void
+    public function test_login_limits_last_five_minutes_and_apply_to_the_legacy_endpoint(): void
     {
         $this->travelTo(now()->startOfSecond());
-        foreach (['/login', '/login/admin'] as $path) {
-            $data = ['email' => 'lockout@example.test', 'password' => 'incorrect'];
-            for ($attempt = 0; $attempt < 6; $attempt++) $this->postJson($path, $data)->assertSessionHasErrors('email');
-            $this->postJson($path, $data)->assertStatus(429)->assertHeader('Retry-After', '300')
-                ->assertJsonPath('retry_after', 300);
-            $this->travel(61)->seconds();
-            $this->postJson($path, $data)->assertStatus(429)->assertHeader('Retry-After', '239');
-            $this->travel(239)->seconds();
-            $this->postJson($path, $data)->assertStatus(302)->assertSessionHasErrors('email');
-        }
+        $data = ['email' => 'lockout@example.test', 'password' => 'incorrect'];
+        for ($attempt = 0; $attempt < 6; $attempt++) $this->postJson('/login', $data)->assertSessionHasErrors('email');
+        $this->postJson('/login/admin', $data)->assertStatus(429)->assertHeader('Retry-After', '300')
+            ->assertJsonPath('retry_after', 300);
+        $this->travel(61)->seconds();
+        $this->postJson('/login', $data)->assertStatus(429)->assertHeader('Retry-After', '239');
+        $this->travel(239)->seconds();
+        $this->postJson('/login', $data)->assertStatus(302)->assertSessionHasErrors('email');
     }
 
     public function test_admin_can_log_in_with_email(): void
@@ -36,7 +34,7 @@ class AuthLoginTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->post('/login/admin', [
+        $this->post('/login', [
             'email' => 'admin@camayo.com',
             'password' => '321admin',
         ])->assertRedirect('/dashboard');
@@ -59,24 +57,21 @@ class AuthLoginTest extends TestCase
             ->assertSessionHasErrors('email')->assertSessionHasInput('email', 'unknown@example.test');
         $this->assertGuest();
     }
-    public function test_each_login_page_posts_to_its_own_endpoint(): void
+    public function test_the_legacy_admin_link_redirects_to_the_shared_page(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Employee sign in')->assertSee(route('login.submit'));
-        $this->get('/login/admin')->assertOk()->assertSee('Admin sign in')->assertSee(route('login.admin.submit'));
+        $this->get('/login')->assertOk()->assertSee('Sign in')->assertSee(route('login.submit'));
+        $this->get('/login/admin')->assertRedirect('/login');
     }
 
-    public function test_accounts_cannot_use_the_other_roles_login_even_with_a_forged_role(): void
+    public function test_dashboard_and_permissions_use_the_saved_role(): void
     {
-        foreach (['admin' => '/login', 'employee' => '/login/admin'] as $role => $path) {
-            $user = User::factory()->create(['role' => $role, 'status' => 'active', 'password' => 'Password123!']);
-            $this->post($path, ['email' => $user->email, 'password' => 'Password123!', 'role' => $role])
-                ->assertSessionHasErrors('email');
-            $this->assertGuest();
-        }
-        $this->assertDatabaseCount('login_logs', 0);
+        $user = User::factory()->create(['role' => 'employee', 'status' => 'active', 'password' => 'Password123!']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'Password123!', 'role' => 'admin'])
+            ->assertRedirect(route('employee.dashboard'));
+        $this->get(route('admin.accounts.index'))->assertForbidden();
     }
 
-    public function test_employee_can_sign_in_and_admin_signs_out_to_admin_login(): void
+    public function test_employee_and_admin_sign_out_to_the_same_page(): void
     {
         $employee = User::factory()->create(['role' => 'employee', 'status' => 'active', 'password' => 'Password123!']);
         $this->post('/login', ['email' => $employee->email, 'password' => 'Password123!'])
@@ -85,8 +80,8 @@ class AuthLoginTest extends TestCase
         $this->post('/logout')->assertRedirect('/login');
 
         $admin = User::factory()->create(['role' => 'admin', 'status' => 'active', 'password' => 'Password123!']);
-        $this->post('/login/admin', ['email' => $admin->email, 'password' => 'Password123!'])
+        $this->post('/login', ['email' => $admin->email, 'password' => 'Password123!'])
             ->assertRedirect(route('admin.dashboard'));
-        $this->post('/logout')->assertRedirect('/login/admin');
+        $this->post('/logout')->assertRedirect('/login');
     }
 }

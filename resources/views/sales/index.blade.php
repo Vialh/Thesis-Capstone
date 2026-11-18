@@ -36,6 +36,17 @@
         .stock { color: #5f6c80; font-size: 0.9375rem; }
         .item .add-to-cart { grid-column: 1 / -1; width: 100%; }
         .item .add-to-cart:disabled { background: #aab3c2; cursor: not-allowed; }
+        .catalog .stock small { display: block; }
+        .order-options-dialog { width: min(440px, calc(100% - 32px)); border: 1px solid #dce7f2; border-radius: 16px; padding: 22px; color: #172033; }
+        .order-options-dialog::backdrop { background: #17203366; }
+        .order-options-dialog h2 { margin: 0; }
+        .order-options-dialog form { display: grid; gap: 12px; }
+        .order-options-dialog label { display: grid; gap: 4px; }
+        .order-options-dialog .actions { justify-content: flex-end; }
+        .photocopy-settings { margin-top: 16px; padding-top: 12px; border-top: 1px solid #dce7f2; }
+        .photocopy-settings summary { cursor: pointer; font-weight: 600; }
+        .photocopy-settings .toolbar { display: grid; gap: 10px; margin: 10px 0 0; }
+        .photocopy-settings button { justify-self: end; }
         .empty-catalog { grid-column: 1 / -1; padding: 24px; color: #6b7280; text-align: center; }
         .order-list { list-style: none; padding: 0; margin: 0; }
         .order-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0f4; }
@@ -112,6 +123,120 @@
             <div id="checkoutItems"></div>
         </form>
     </main>
+    <dialog id="orderOptionsDialog" class="order-options-dialog" aria-labelledby="orderOptionsTitle">
+        <form id="orderOptionsForm">
+            <h2 id="orderOptionsTitle"></h2>
+            <label id="orderSizeField" hidden><span id="orderSizeLabel">Size</span>
+                <select id="orderSize"></select>
+            </label>
+            <label id="orderPrintTypeField" hidden>Print Type
+                <select id="orderPrintType"></select>
+            </label>
+            <p id="orderVariantDescription" hidden></p>
+            <div aria-live="polite">
+                <div id="orderVariantPrice" class="price"></div>
+                <div id="orderVariantStock" class="stock"></div>
+            </div>
+            <label><span id="orderVariantQuantityLabel">Quantity</span>
+                <input id="orderVariantQuantity" type="number" min="1" step="1" required value="1">
+            </label>
+            <div class="actions">
+                <button id="cancelOrderOptions" type="button" class="button secondary">Cancel</button>
+                <button id="confirmOrderOptions" type="submit">Add to Order</button>
+            </div>
+        </form>
+        @if(auth()->user()->isAdmin())
+            <details id="dialogPhotocopySettings" class="photocopy-settings" hidden @if($errors->hasAny(['paper_size', 'print_type', 'variant_price'])) open @endif>
+                <summary>Configure Photocopy Prices</summary>
+                <form class="toolbar" method="POST" action="{{ route('sales.photocopy-prices.update') }}">
+                    @csrf
+                    @method('PUT')
+                    <label>Paper Size
+                        <select name="paper_size" required>
+                            @foreach(\App\Services\PhotocopyVariants::SIZES as $optionSize)
+                                <option @selected(old('paper_size') === $optionSize)>{{ $optionSize }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Print Type
+                        <select name="print_type" required>
+                            @foreach(\App\Services\PhotocopyVariants::TYPES as $type => $label)
+                                <option value="{{ $type }}" @selected(old('print_type') === $type)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>Price per Copy (&#8369;)
+                        <input name="variant_price" type="number" min="0" max="999999.99" step="0.01" required value="{{ old('variant_price') }}">
+                    </label>
+                    <button type="submit">Save Price</button>
+                </form>
+            </details>
+            @if(isset($sizedGroups['tarpaulin']) || $tarpaulinRolls->isNotEmpty())
+                <details id="dialogTarpaulinSettings" class="photocopy-settings" hidden @if($errors->hasAny(['tarpaulin_roll', 'starting_price'])) open @endif>
+                    <summary>Configure Tarpaulin Sizes</summary>
+                    @if($tarpaulinRolls->isEmpty())
+                        <p>Enter the roll width in Raw Materials to enable the sizes that fit it.</p>
+                    @else
+                        <form class="toolbar" method="POST" action="{{ route('sales.tarpaulin-sizes.update') }}">
+                            @csrf
+                            @method('PUT')
+                            <label>Tarpaulin Roll
+                                <select name="tarpaulin_roll" required>
+                                    @foreach($tarpaulinRolls as $roll)
+                                        <option value="{{ $roll->id }}" @selected((string) old('tarpaulin_roll') === (string) $roll->id)>{{ $roll->name }} ({{ (float) $roll->roll_width_ft }} ft wide)</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label>Smallest Size Price (&#8369;)
+                                <input name="starting_price" type="number" min="0" max="999999.99" step="0.01" required value="{{ old('starting_price', $tarpaulinStartingPrice) }}">
+                            </label>
+                            <button type="submit">Save Sizes and Prices</button>
+                        </form>
+                    @endif
+                </details>
+            @endif
+        @endif
+        @if(auth()->user()->isAdmin())
+            <details id="dialogPhotoPrintingSettings" class="photocopy-settings" hidden @if($errors->has('photo_paper')) open @endif>
+                <summary>Configure Photo Printing Sizes</summary>
+                @if($photoPaper->isEmpty())
+                    <p>Add photo paper in Raw Materials with sheets as the unit.</p>
+                @else
+                    <form class="toolbar" method="POST" action="{{ route('sales.photo-printing-sizes.update') }}">
+                        @csrf
+                        @method('PUT')
+                        <label>Photo Paper
+                            <select name="photo_paper" required>
+                                @foreach($photoPaper as $paper)
+                                    <option value="{{ $paper->id }}" @selected((string) old('photo_paper') === (string) $paper->id)>{{ $paper->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button type="submit">Save Sizes and Prices</button>
+                    </form>
+                @endif
+            </details>
+            <details id="dialogRushIdSettings" class="photocopy-settings" hidden @if($errors->has('rush_id_paper')) open @endif>
+                <summary>Configure Rush ID Sets</summary>
+                @if($photoPaper->isEmpty())
+                    <p>Add photo paper in Raw Materials with sheets as the unit.</p>
+                @else
+                    <form class="toolbar" method="POST" action="{{ route('sales.rush-id-sets.update') }}">
+                        @csrf
+                        @method('PUT')
+                        <label>Photo Paper
+                            <select name="rush_id_paper" required>
+                                @foreach($photoPaper as $paper)
+                                    <option value="{{ $paper->id }}" @selected((string) old('rush_id_paper') === (string) $paper->id)>{{ $paper->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button type="submit">Save Sets and Prices</button>
+                    </form>
+                @endif
+            </details>
+        @endif
+    </dialog>
     <script>
         const productSearch = document.getElementById('productSearch');
         const catalog = document.getElementById('salesCatalog');
@@ -196,13 +321,92 @@
             const cartEntry = cart.get(productId);
             const stock = Number(item.dataset.stock);
             const remainingStock = stock - (cartEntry?.quantity ?? 0);
+            const belowMinimum = stock < Number(item.dataset.minimum);
 
-            button.disabled = restoringDraft || remainingStock <= 0;
-            button.textContent = stock <= 0 ? 'Out of Stock' : remainingStock > 0 ? 'Add to Order' : 'Stock limit reached';
-            item.querySelector('.stock').textContent = stock > 0
-                ? `In stock: ${stock}`
-                : 'Out of stock';
+            button.disabled = restoringDraft || belowMinimum || remainingStock <= 0;
+            button.textContent = stock <= 0 ? 'Out of Stock' : belowMinimum ? 'Below Order Minimum' : remainingStock > 0 ? 'Add to Order' : 'Stock limit reached';
+            item.querySelector('.stock').textContent = item.dataset.productType === 'service'
+                ? (stock > 0 ? 'Service available' : 'Materials unavailable')
+                : (stock > 0 ? `In stock: ${stock}` : 'Out of stock');
         };
+
+        const optionsDialog = document.getElementById('orderOptionsDialog');
+        const photocopySettings = document.getElementById('dialogPhotocopySettings');
+        const tarpaulinSettings = document.getElementById('dialogTarpaulinSettings');
+        const photoPrintingSettings = document.getElementById('dialogPhotoPrintingSettings');
+        const rushIdSettings = document.getElementById('dialogRushIdSettings');
+        const optionsForm = document.getElementById('orderOptionsForm');
+        const orderSize = document.getElementById('orderSize');
+        const orderPrintType = document.getElementById('orderPrintType');
+        const orderQuantity = document.getElementById('orderVariantQuantity');
+        const confirmOptions = document.getElementById('confirmOrderOptions');
+        const paperSizes = @js(\App\Services\PhotocopyVariants::SIZES);
+        const printTypes = @js(\App\Services\PhotocopyVariants::TYPES);
+        const tarpaulinSizes = @js(array_column(\App\Services\TarpaulinPriceList::sizes(), 'label'));
+        const photoPrintSizes = @js(\App\Services\PhotoPrintPriceList::SIZES);
+        const rushIdSets = @js(\App\Services\RushIdPriceList::SETS);
+        const invalidPhotocopySettings = @js($errors->hasAny(['paper_size', 'print_type', 'variant_price']));
+        const invalidTarpaulinSettings = @js($errors->hasAny(['tarpaulin_roll', 'starting_price']));
+        const invalidPhotoPrintingSettings = @js($errors->has('photo_paper'));
+        const invalidRushIdSettings = @js($errors->has('rush_id_paper'));
+        const reopenOptions = @js(session('reopen_order_options'));
+        let photocopyOptions, sizeOptions, selectedVariant, isPhotoPrinting, isRushId;
+
+        function refreshOptionPreview() {
+            const copies = isPhotoPrinting ? (selectedVariant?.copies ?? photoPrintSizes[orderSize.value.slice('unconfigured:'.length)]?.copies ?? 1) : 1;
+            document.getElementById('orderVariantQuantityLabel').textContent = isRushId ? 'Number of sets' : copies > 1 ? `Sets of ${copies} prints` : 'Quantity';
+            if (!selectedVariant) {
+                const preset = isPhotoPrinting && photoPrintSizes[orderSize.value.slice('unconfigured:'.length)];
+                const rushId = isRushId && rushIdSets[orderSize.value.slice('unconfigured:'.length)];
+                document.getElementById('orderVariantPrice').textContent = rushId ? formatPrice(rushId.price * 100) + ' per set'
+                    : preset ? formatPrice(preset.each * 100) + ' per print' : 'Price not configured';
+                document.getElementById('orderVariantStock').textContent = photocopyOptions
+                    ? 'Ask an administrator to configure this size and print type.' : isRushId ? 'Ask an administrator to configure this set.' : 'Ask an administrator to configure this size.';
+                const description = document.getElementById('orderVariantDescription');
+                description.textContent = rushId ? rushId.contents : '';
+                description.hidden = !rushId;
+                orderQuantity.disabled = confirmOptions.disabled = true;
+                return;
+            }
+            const existing = cart.get(selectedVariant.id);
+            const priceInCents = existing?.priceInCents ?? Math.round(Number(selectedVariant.price) * 100);
+            const remaining = Math.max(0, selectedVariant.stock - (existing?.quantity ?? 0));
+            const minimum = Math.max(1, selectedVariant.minimum - (existing?.quantity ?? 0));
+            document.getElementById('orderVariantPrice').textContent = formatPrice(priceInCents) + (copies > 1
+                ? ` per set · ${formatPrice(Math.round(priceInCents / copies))} per print` : photocopyOptions ? ' per copy' : isPhotoPrinting ? ' per print' : isRushId ? ' per set' : '');
+            const unlimited = selectedVariant.type === 'service' && selectedVariant.stock === @js(\App\Models\Product::UNLIMITED_SERVICE_QUANTITY);
+            document.getElementById('orderVariantStock').textContent = (unlimited ? 'Service available' : remaining ? `${remaining} available to add` : 'No stock available to add')
+                + (selectedVariant.minimum > 1 ? ` · Minimum order: ${selectedVariant.minimum}` : '');
+            const description = document.getElementById('orderVariantDescription');
+            description.textContent = selectedVariant.description ?? '';
+            description.hidden = !selectedVariant.description;
+            orderQuantity.min = String(minimum);
+            orderQuantity.max = String(remaining);
+            orderQuantity.disabled = confirmOptions.disabled = remaining < minimum;
+            orderQuantity.value = String(Math.max(minimum, Math.min(remaining, Number(orderQuantity.value))));
+        }
+
+        function updateOrderSize() {
+            if (photocopyOptions) {
+                const variants = photocopyOptions[orderSize.value] ?? {};
+                const prior = orderPrintType.value;
+                orderPrintType.replaceChildren(...Object.entries(printTypes).map(([type, label]) => {
+                    return new Option(variants[type] ? label : label + ' (not configured)', type);
+                }));
+                orderPrintType.value = prior || Object.keys(printTypes).find(type => variants[type]) || 'bw';
+                selectedVariant = variants[orderPrintType.value];
+            } else {
+                selectedVariant = sizeOptions.find(option => option.id === orderSize.value);
+            }
+            refreshOptionPreview();
+        }
+
+        orderSize.addEventListener('change', updateOrderSize);
+        orderPrintType.addEventListener('change', () => {
+            selectedVariant = photocopyOptions[orderSize.value]?.[orderPrintType.value];
+            refreshOptionPreview();
+        });
+        document.getElementById('cancelOrderOptions').addEventListener('click', () => optionsDialog.close());
 
         const renderOrder = () => {
             const previousScrollTop = orderList.scrollTop;
@@ -262,7 +466,7 @@
                     decrease.addEventListener('click', () => {
                         if (entry.quantity === 1) {
                             cart.delete(productId);
-                        } else {
+                        } else if (entry.quantity > entry.minimum) {
                             entry.quantity--;
                         }
                         updateProductButton(productId);
@@ -271,14 +475,14 @@
 
                     const quantity = document.createElement('input');
                     quantity.type = 'number';
-                    quantity.min = '1';
+                    quantity.min = String(entry.minimum);
                     quantity.max = String(entry.stock);
                     quantity.step = '1';
                     quantity.value = String(entry.quantity);
                     quantity.setAttribute('aria-label', `Quantity for ${entry.name}`);
                     quantity.addEventListener('change', () => {
                         const value = Number(quantity.value);
-                        entry.quantity = Number.isFinite(value) ? Math.max(1, Math.min(entry.stock, Math.floor(value))) : 1;
+                        entry.quantity = Math.min(entry.stock, Math.max(entry.minimum, Number.isFinite(value) ? Math.floor(value) : entry.minimum));
                         updateProductButton(productId);
                         renderOrder();
                     });
@@ -345,6 +549,7 @@
                 else if (entry.unavailable) issues.push(`${entry.name} is no longer available. Remove it from this order.`);
                 else if (entry.priceChanged) issues.push(`${entry.name} has a new price. Remove and re-add it to accept the updated price.`);
                 else if (entry.quantity > entry.stock) issues.push(`${entry.name}: only ${entry.stock} available. Reduce the quantity or remove it.`);
+                else if (entry.quantity < entry.minimum) issues.push(`${entry.name}: minimum order is ${entry.minimum}.`);
             });
             const notice = document.getElementById('orderAvailability');
             notice.textContent = issues.join(' ');
@@ -392,10 +597,14 @@
                 const product = products.get(id);
                 entry.unavailable = !product;
                 entry.stock = product ? Number(product.stock) : 0;
+                entry.minimum = product?.minimum ?? entry.minimum;
                 entry.priceChanged = !!product && Math.round(Number(product.price) * 100) !== entry.defaultPriceInCents;
                 const row = [...orderList.children].find(row => row.dataset.orderProductId === id);
                 const input = row?.querySelector('.qty-box input');
-                if (input) input.max = String(entry.stock);
+                if (input) {
+                    input.max = String(entry.stock);
+                    input.min = String(entry.minimum);
+                }
                 const increase = row?.querySelector('.qty-box button:last-child');
                 if (increase) increase.disabled = entry.quantity >= entry.stock || entry.unavailable;
             });
@@ -428,7 +637,7 @@
                         const product = available.get(productId);
                         const amount = Number(saved.quantity);
                         if (!product || !Number.isFinite(amount) || product.stock < 1) return;
-                        cart.set(productId, {name: product.name, editablePrice: !!product.editable_price, defaultPriceInCents: Math.round(Number(product.price) * 100), priceInCents: product.editable_price && typeof saved.unitPrice === 'number' && Number.isFinite(saved.unitPrice) && saved.unitPrice >= 0 && saved.unitPrice <= 999999.99 ? Math.round(saved.unitPrice * 100) : Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock});
+                        cart.set(productId, {name: product.name, editablePrice: !!product.editable_price, defaultPriceInCents: Math.round(Number(product.price) * 100), priceInCents: product.editable_price && typeof saved.unitPrice === 'number' && Number.isFinite(saved.unitPrice) && saved.unitPrice >= 0 && saved.unitPrice <= 999999.99 ? Math.round(saved.unitPrice * 100) : Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock, minimum: product.minimum});
                     });
                     customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
                 }
@@ -442,20 +651,98 @@
             }
         };
         document.getElementById('retryDraft').addEventListener('click', restoreDraft);
-        document.addEventListener('DOMContentLoaded', restoreDraft, {once: true});
+        document.addEventListener('DOMContentLoaded', async () => {
+            await restoreDraft();
+            const product = reopenOptions?.product ?? (invalidPhotocopySettings ? 'photocopy' : invalidTarpaulinSettings ? 'tarpaulin' : invalidPhotoPrintingSettings ? 'photo-printing' : invalidRushIdSettings ? 'rush-id' : null);
+            const selector = ({photocopy: '[data-photocopy-options]', tarpaulin: '[data-product-family="tarpaulin"]', 'photo-printing': '[data-product-family="photo-printing"]', 'rush-id': '[data-product-family="rush-id"]'})[product];
+            const item = selector && catalog.querySelector(selector);
+            if (item && !optionsDialog.open) openOrderOptions(item, reopenOptions);
+        }, {once: true});
         window.addEventListener('pageshow', event => {
             if (event.persisted) { restoreDraft(); checkoutButton.textContent = 'Review Sale'; }
         });
         catalog.addEventListener('click', event => {
             const button = event.target.closest('.add-to-cart');
             if (!button || button.disabled || restoringDraft) return;
-            const item = button.closest('.item');
-            const productId = item.dataset.productId;
-            const stock = Number(item.dataset.stock);
-            const entry = cart.get(productId) ?? {name: item.dataset.productName, editablePrice: item.dataset.editablePrice === 'true', defaultPriceInCents: Math.round(Number(item.dataset.price) * 100), priceInCents: Math.round(Number(item.dataset.price) * 100), quantity: 0, stock};
-            if (entry.quantity >= stock) return;
-            entry.quantity++;
+            openOrderOptions(button.closest('.item'));
+        });
+
+        function openOrderOptions(item, preferred = null) {
+            const data = item.dataset;
+            photocopyOptions = data.photocopyOptions ? JSON.parse(data.photocopyOptions) : null;
+            sizeOptions = data.sizedProductOptions ? JSON.parse(data.sizedProductOptions) : null;
+            isPhotoPrinting = data.productFamily === 'photo-printing';
+            isRushId = data.productFamily === 'rush-id';
+            if (photocopySettings) photocopySettings.hidden = !photocopyOptions;
+            if (tarpaulinSettings) tarpaulinSettings.hidden = data.productFamily !== 'tarpaulin';
+            if (photoPrintingSettings) photoPrintingSettings.hidden = !isPhotoPrinting;
+            if (rushIdSettings) rushIdSettings.hidden = !isRushId;
+            document.getElementById('orderOptionsTitle').textContent = item.querySelector('.product-name').textContent.trim();
+            document.getElementById('orderSizeField').hidden = !(photocopyOptions || sizeOptions);
+            document.getElementById('orderSizeLabel').textContent = photocopyOptions ? 'Paper Size' : isRushId ? 'Rush ID Set' : 'Size';
+            document.getElementById('orderPrintTypeField').hidden = !photocopyOptions;
+            orderQuantity.value = '1';
+            orderPrintType.replaceChildren();
+            if (photocopyOptions || sizeOptions) {
+                const choices = photocopyOptions
+                    ? paperSizes.map(size => new Option(size, size))
+                    : sizeOptions.map(option => new Option(
+                        sizeOptions.some(other => other.id !== option.id && other.size === option.size)
+                            ? `${option.size} · ${option.name}` : option.size, option.id
+                    ));
+                if (data.productFamily === 'tarpaulin' || isPhotoPrinting || isRushId) {
+                    const available = new Map(choices.map(option => [option.textContent, option]));
+                    const sizes = isRushId ? Object.keys(rushIdSets) : isPhotoPrinting ? Object.keys(photoPrintSizes) : tarpaulinSizes;
+                    const presets = sizes.map(label => {
+                        const configured = available.get(label);
+                        if (configured) {
+                            available.delete(label);
+                            if (isPhotoPrinting) {
+                                const variant = sizeOptions.find(option => option.id === configured.value);
+                                if (variant.copies > 1) configured.textContent += ` (${variant.copies}-print set)`;
+                            }
+                            return configured;
+                        }
+                        return new Option(label + ' (not configured)', 'unconfigured:' + label);
+                    });
+                    choices.splice(0, choices.length, ...presets, ...available.values());
+                }
+                orderSize.replaceChildren(...choices);
+                if (photocopyOptions) orderSize.value = preferred?.size ?? paperSizes.find(size => photocopyOptions[size]) ?? paperSizes[0];
+                else if (data.productFamily === 'tarpaulin' || isPhotoPrinting || isRushId) {
+                    const firstConfigured = choices.find(option => !option.value.startsWith('unconfigured:'));
+                    if (firstConfigured) orderSize.value = firstConfigured.value;
+                }
+                updateOrderSize();
+                if (photocopyOptions && preferred?.type && photocopyOptions[orderSize.value]?.[preferred.type]) {
+                    orderPrintType.value = preferred.type;
+                    orderPrintType.dispatchEvent(new Event('change'));
+                }
+            } else {
+                selectedVariant = {id: data.productId, name: data.productName, type: data.productType, price: data.price, stock: Number(data.stock), editable: data.editablePrice === 'true', minimum: Number(data.minimum)};
+                refreshOptionPreview();
+            }
+            optionsDialog.showModal();
+            if (photocopyOptions && photocopySettings && !invalidPhotocopySettings) {
+                const form = photocopySettings.querySelector('form');
+                form.elements.paper_size.value = orderSize.value;
+                form.elements.print_type.value = orderPrintType.value;
+                form.elements.variant_price.value = selectedVariant?.price ?? '';
+            }
+            (photocopyOptions || sizeOptions ? orderSize : orderQuantity).focus();
+        }
+
+        optionsForm.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!optionsDialog.open || confirmOptions.disabled) return;
+            const {id: productId, name, price, stock, editable, minimum} = selectedVariant;
+            const defaultPriceInCents = Math.round(Number(price) * 100);
+            const entry = cart.get(productId) ?? {name, editablePrice: editable, defaultPriceInCents, priceInCents: defaultPriceInCents, quantity: 0, stock, minimum};
+            const quantity = Number(orderQuantity.value);
+            if (!Number.isInteger(quantity) || quantity < 1 || entry.quantity + quantity < minimum || entry.quantity + quantity > stock) return;
+            entry.quantity += quantity;
             cart.set(productId, entry);
+            optionsDialog.close();
             updateProductButton(productId);
             renderOrder();
         });

@@ -3,6 +3,7 @@
 @section('heading', 'Raw Materials')
 @section('content')
 @include('partials.stock-feedback')
+@include('raw-materials.inventory-valuation')
 <div class="toolbar">
     <p data-live-region="material-counts"><span data-stock-total>{{ $totalMaterials }}</span> materials &middot; <span data-stock-low-count>{{ $lowStockCount }}</span> low stock (including out of stock)</p>
     <div class="actions"><button type="button" data-bulk-restock-open aria-haspopup="dialog" aria-controls="bulkRestockDialog">Bulk Restock</button><a class="button secondary" href="{{ route('raw-materials.create') }}">Add Material</a></div>

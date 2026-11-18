@@ -197,7 +197,7 @@ class ThirdPenetrationAssessmentTest extends TestCase
         $this->withCookie($cookieName, $newCookie)->get('/dashboard')->assertOk();
         $this->assertAuthenticatedAs($user);
         $this->resetClient();
-        $this->withCookie($cookieName, $oldCookie)->get('/dashboard')->assertRedirect(route($driver === 'database' ? 'login' : 'login.admin'));
+        $this->withCookie($cookieName, $oldCookie)->get('/dashboard')->assertRedirect(route('login'));
         $this->assertGuest();
     }
 

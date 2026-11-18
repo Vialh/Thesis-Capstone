@@ -21,8 +21,7 @@ class AuthController extends Controller
             return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'employee.dashboard');
         }
 
-        $request->session()->put('login_route', $request->routeIs('login.admin') ? 'login.admin' : 'login');
-        return view('login', ['loginRole' => $request->routeIs('login.admin') ? 'admin' : 'employee']);
+        return view('login');
     }
 
     public function login(Request $request)
@@ -31,7 +30,6 @@ class AuthController extends Controller
             return $this->showLogin($request);
         }
 
-        $loginRole = $request->routeIs('login.admin.submit') ? 'admin' : 'employee';
         $credentials = $request->validate([
             'email' => 'required|string|email|max:254',
             'password' => ['required', 'string', PasswordPolicy::inputRule()],
@@ -40,7 +38,7 @@ class AuthController extends Controller
         if (Auth::attempt([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
-            'role' => $loginRole === 'admin' ? ['admin', 'super_admin'] : 'employee',
+            'role' => ['admin', 'super_admin', 'employee'],
         ])) {
             $request->session()->regenerate();
 
@@ -82,7 +80,6 @@ class AuthController extends Controller
             $request->session()->put('login_log_id', $login->id);
             $request->session()->put('account_session_epoch', AccountSessions::epoch($user));
             $request->session()->put('user_last_activity', now()->timestamp);
-            $request->session()->put('login_route', $user->isAdmin() ? 'login.admin' : 'login');
             $request->session()->put('shop_session_epoch', \Illuminate\Support\Facades\DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial');
 
             // Redirect based on the user's role
@@ -135,15 +132,12 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $loginRoute = $request->user()?->isAdmin() ? 'login.admin' : 'login';
         \App\Models\LoginLog::closeForRequest($request);
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $request->session()->put('login_route', $loginRoute);
-
-        return redirect()->route($loginRoute);
+        return redirect()->route('login');
     }
 }

@@ -18,7 +18,7 @@ class StockMovementController extends Controller
 
     public function createIn()
     {
-        $products = Product::whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
+        $products = Product::physical()->whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
 
         return view('stock.in', compact('products'));
     }
@@ -44,7 +44,7 @@ class StockMovementController extends Controller
 
     public function createOut()
     {
-        $products = Product::whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
+        $products = Product::physical()->whereNull('archived_at')->whereDoesntHave('rawMaterials')->orderBy('name')->get();
 
         return view('stock.out', compact('products'));
     }
@@ -72,6 +72,9 @@ class StockMovementController extends Controller
     {
         DB::transaction(function () use ($data, $type) {
             $product = Product::whereKey($data['product_id'])->whereNull('archived_at')->lockForUpdate()->firstOrFail();
+            if ($product->isService()) {
+                throw ValidationException::withMessages(['product_id' => 'Services do not have physical stock.']);
+            }
             if ($product->rawMaterials()->exists()) {
                 throw ValidationException::withMessages(['product_id' => 'This product uses raw materials. Adjust its materials in Raw Materials instead.']);
             }

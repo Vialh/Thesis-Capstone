@@ -21,6 +21,7 @@ class RestockReport
             $sales->where('customer_type', $filters['customer_type']);
         }
         $costed = (clone $sales)->whereNotNull('material_cost');
+        $servicesPerformed = (clone $sales)->where('product_type', 'service')->sum('quantity');
         $revenue = (clone $costed)->sum('total_price');
         $cost = (clone $costed)->sum('material_cost');
         $financial = [
@@ -35,6 +36,6 @@ class RestockReport
         $restocks = $printing ? $batches->get() : $batches->paginate(5, ['*'], 'restock_page')->withQueryString();
         $sales->with('product:id,name')->latest('sold_at')->orderByDesc('id');
         $salesHistory = $printing ? $sales->get() : $sales->paginate(5, ['*'], 'sales_page')->withQueryString();
-        return compact('financial', 'restocks', 'salesHistory');
+        return compact('financial', 'restocks', 'salesHistory', 'servicesPerformed');
     }
 }

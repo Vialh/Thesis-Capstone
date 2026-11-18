@@ -1,4 +1,4 @@
-            <div class="material-option" data-material-id="{{ $material->id }}" data-roll-width="{{ $material->roll_width_ft }}">
+            <div class="material-option" data-material-id="{{ $material->id }}" data-roll-width="{{ $material->roll_width_ft }}" data-unit-cost="{{ $material->unit_cost }}">
                 <label class="material-choice" for="{{ $prefix }}_material_{{ $material->id }}">
                     <input type="checkbox" id="{{ $prefix }}_material_{{ $material->id }}" name="materials[{{ $material->id }}][raw_material_id]" value="{{ $material->id }}" @checked($selected)>
                     <span>{{ $material->name }}<small>{{ \App\Services\MaterialQuantity::format($material->quantity) }} {{ $material->unit }} available</small></span>

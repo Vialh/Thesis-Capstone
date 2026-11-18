@@ -30,7 +30,7 @@ class DashboardController extends Controller
 
     protected function dashboard(string $view)
     {
-        $productCount = Product::whereNull('archived_at')->count();
+        $productCount = Product::physical()->whereNull('archived_at')->count();
         extract(app(\App\Services\MaterialStockOverview::class)->data());
 
         $monthStart = now()->startOfMonth();

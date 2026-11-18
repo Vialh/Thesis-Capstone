@@ -22,6 +22,7 @@ class Sale extends Model
         'total_price' => 'decimal:2',
         'material_cost' => 'decimal:2',
         'sold_at' => 'datetime',
+        'product_specifications' => 'array',
     ];
 
     public function product(): BelongsTo
@@ -54,11 +55,14 @@ class Sale extends Model
                 }
             }
             $sale->product_name = $sale->product?->name;
+            $sale->product_type = $sale->product?->product_type ?? 'product';
+            $sale->product_description = $sale->product?->description;
+            $sale->product_specifications = $sale->product?->orderSpecifications();
             $sale->transaction_reference ??= (string) \Illuminate\Support\Str::uuid();
         });
 
         static::created(function (self $sale) {
-            if (! $sale->product->rawMaterials()->exists()) {
+            if ($sale->product?->usesDirectStock()) {
                 $sale->product()->decrement('stock', $sale->quantity);
             }
         });

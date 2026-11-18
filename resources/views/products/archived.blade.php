@@ -1,12 +1,12 @@
 @extends('admin.accounts.layout')
 
-@section('title', 'Archived Products')
-@section('heading', 'Archived Products')
+@section('title', $typeFilter === 'service' ? 'Archived Services' : 'Archived Products')
+@section('heading', $typeFilter === 'service' ? 'Archived Services' : 'Archived Products')
 
 @section('content')
 <div class="panel">
     <div class="toolbar">
-        <a class="button secondary" href="{{ route('products.index') }}">View Active Products</a>
+        <a class="button secondary" href="{{ route('products.index', $typeFilter === 'service' ? ['type' => 'service'] : []) }}">View Active Catalog</a>
     </div>
     <table class="archived-products-table centered-details-table">
         <thead>

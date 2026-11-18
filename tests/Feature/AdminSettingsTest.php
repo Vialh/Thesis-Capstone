@@ -73,7 +73,7 @@ class AdminSettingsTest extends TestCase
         $this->assertNull($log->changes);
         $this->assertStringNotContainsString('Original123!', $log->toJson());
         $this->assertStringNotContainsString('Different123!', $log->toJson());
-        $this->post('/logout')->assertRedirect('/login/admin');
+        $this->post('/logout')->assertRedirect('/login');
         $this->post('/login/admin', ['email' => 'updated-admin@example.test', 'password' => 'Different123!'])
             ->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($admin);

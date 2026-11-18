@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $loginRole === 'admin' ? 'Admin' : 'Employee' }} sign in | Camayo Magic Touch</title>
+    <title>Sign in | Camayo Magic Touch</title>
     @include('partials.theme')
     <link rel="stylesheet" href="{{ asset('css/login.css') }}?v={{ filemtime(public_path('css/login.css')) }}">
 </head>
@@ -53,19 +53,17 @@
         <section class="login-form-side">
             <div class="login-mobile-brand studio-brand"><span class="brand-mark" aria-hidden="true">cm<span>t</span></span><span class="brand-name">Camayo Magic Touch<small>PRINTING SERVICES</small></span></div>
             <div class="login-box">
-                <h1>{{ $loginRole === 'admin' ? 'Admin sign in' : 'Employee sign in' }}</h1>
+                <h1>Sign in</h1>
 
                 @if(session('success'))<p class="login-intro" role="status">{{ session('success') }}</p>@endif
                 @if($errors->any())<div class="login-error" role="alert" data-login-error>{{ $errors->first() }}</div>@endif
-                <form method="POST" action="{{ route($loginRole === 'admin' ? 'login.admin.submit' : 'login.submit') }}">
+                <form method="POST" action="{{ route('login.submit') }}">
                     @csrf
                     <div class="login-field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email address" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required autofocus></div>
                     <div class="login-field"><label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="password" aria-pressed="false" aria-label="Show password" title="Show password" id="togglePassword"><span data-password-show><x-icon name="eye" /></span><span data-password-hide hidden><x-icon name="eye-off" /></span></button></div></div>
                     <button class="login-submit" type="submit"><span>Sign in</span><x-icon name="arrow-left" /></button>
                 </form>
-                @if($loginRole === 'employee')
                 <p class="login-help"><a class="admin-contact-trigger" href="{{ route('password.request') }}">Forgot password?</a></p>
-                @endif
             </div>
         </section>
     </main>

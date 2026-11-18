@@ -23,7 +23,8 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware(\App\Http\Middleware\LoginAttempts::class)->name('login.submit');
 
-Route::get('/login/admin', [AuthController::class, 'showLogin'])->name('login.admin');
+// Preserve old bookmarks and submissions while presenting a single sign-in page.
+Route::get('/login/admin', fn () => redirect()->route('login'))->name('login.admin');
 Route::post('/login/admin', [AuthController::class, 'login'])
     ->middleware(\App\Http\Middleware\LoginAttempts::class)->name('login.admin.submit');
 
@@ -98,13 +99,29 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/raw-materials/restock/options', [\App\Http\Controllers\BulkRestockController::class, 'options'])->name('raw-materials.restock.options');
     Route::post('/raw-materials/restock', [\App\Http\Controllers\BulkRestockController::class, 'store'])->name('raw-materials.restock');
     Route::get('/raw-materials/options', [RawMaterialController::class, 'options'])->name('raw-materials.options');
+    Route::put('/raw-materials/valuation', [RawMaterialController::class, 'updateValuation'])
+        ->middleware('admin')->name('raw-materials.valuation.update');
     Route::resource('raw-materials', RawMaterialController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::get('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stockDetails'])->name('raw-materials.stock.details');
     Route::post('/raw-materials/{raw_material}/stock', [RawMaterialController::class, 'stock'])->name('raw-materials.stock');
     Route::get('/raw-materials/{raw_material}/history', [RawMaterialController::class, 'history'])->name('raw-materials.history');
 
+    Route::get('/purchase-orders/{purchase_order}/print', [\App\Http\Controllers\PurchaseOrderController::class, 'print'])->name('purchase-orders.print');
+    Route::patch('/purchase-orders/{purchase_order}/status', [\App\Http\Controllers\PurchaseOrderController::class, 'status'])->name('purchase-orders.status');
+    Route::post('/purchase-orders/{purchase_order}/receive', [\App\Http\Controllers\PurchaseOrderController::class, 'receive'])->name('purchase-orders.receive');
+    Route::post('/purchase-orders/{purchase_order}/complete', [\App\Http\Controllers\PurchaseOrderController::class, 'complete'])->name('purchase-orders.complete');
+    Route::resource('purchase-orders', \App\Http\Controllers\PurchaseOrderController::class)->except('destroy');
+
     // Sales
     Route::get('/sales/products', [SalesController::class, 'products'])->name('sales.products');
+    Route::put('/sales/photocopy-prices', [SalesController::class, 'configurePhotocopy'])
+        ->middleware('admin')->name('sales.photocopy-prices.update');
+    Route::put('/sales/tarpaulin-sizes', [SalesController::class, 'configureTarpaulin'])
+        ->middleware('admin')->name('sales.tarpaulin-sizes.update');
+    Route::put('/sales/photo-printing-sizes', [SalesController::class, 'configurePhotoPrinting'])
+        ->middleware('admin')->name('sales.photo-printing-sizes.update');
+    Route::put('/sales/rush-id-sets', [SalesController::class, 'configureRushId'])
+        ->middleware('admin')->name('sales.rush-id-sets.update');
     Route::get('/sales', [SalesController::class, 'index'])
         ->name('sales.index');
     Route::post('/sales/checkout', [SalesController::class, 'checkout'])
@@ -119,6 +136,8 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/reports/print', [ReportController::class, 'index'])->name('reports.print');
 
     // Products
+    Route::put('/products/markup', [ProductController::class, 'updateMarkup'])
+        ->middleware('admin')->name('products.markup.update');
     Route::get('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
     Route::get('/products/archived', [ProductController::class, 'archived'])
         ->name('products.archived');

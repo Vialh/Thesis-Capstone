@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\ProductActivity;
 use App\Models\RawMaterial;
+use App\Services\InventoryValuation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RawMaterialController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, InventoryValuation $valuation)
     {
         $filters = $request->validate([
             'search' => 'nullable|string|max:255',
@@ -36,7 +37,20 @@ class RawMaterialController extends Controller
         $totalMaterials = RawMaterial::whereNull('archived_at')->count();
         $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
 
-        return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount'));
+        $inventoryValues = $valuation->summary();
+
+        return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount', 'inventoryValues'));
+    }
+
+    public function updateValuation(Request $request, InventoryValuation $valuation)
+    {
+        $values = $request->validate([
+            'planning_value' => 'nullable|numeric|min:0|max:999999999999.99|decimal:0,2',
+            'ceiling_value' => 'required|numeric|min:0|max:999999999999.99|decimal:0,2',
+        ]);
+        $valuation->save($values);
+
+        return redirect()->route('raw-materials.index')->with('success', 'Inventory values updated.');
     }
 
     public function options(Request $request)

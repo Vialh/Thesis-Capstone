@@ -11,6 +11,11 @@
             <h1>Welcome Back, {{ auth()->user()->name }}!</h1>
 
         </div>
+        @php($dashboardNow = now('Asia/Manila'))
+        <time class="dashboard-clock" data-dashboard-clock data-time-zone="{{ $dashboardNow->timezoneName }}" datetime="{{ $dashboardNow->toIso8601String() }}">
+            <span data-dashboard-date>{{ $dashboardNow->format('F j, Y') }}</span>
+            <strong data-dashboard-time>{{ $dashboardNow->format('g:i:s A') }}</strong>
+        </time>
     </div>
 
     <div class="dashboard-metrics" data-live-region="dashboard-metrics">
@@ -40,6 +45,7 @@
         </a>
     </div>
 </section>
+<script src="{{ asset('js/dashboard-clock.js') }}" defer></script>
 
 <section class="dashboard-main-grid" aria-label="Sales and material stock">
     <div class="dashboard-panel dashboard-sales-overview">

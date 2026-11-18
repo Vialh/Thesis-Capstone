@@ -1,0 +1,53 @@
+(() => {
+    const integerFormatter = new Intl.NumberFormat('en-PH');
+
+    function scaled(value, precision) {
+        if (!/^\d*(?:\.\d+)?$/.test(value ?? '') || !value) return null;
+        const [whole, fraction = ''] = value.split('.');
+        if (fraction.length > precision) return null;
+        return BigInt(whole + fraction.padEnd(precision, '0'));
+    }
+
+    function productCost(form) {
+        const ingredients = [...form.querySelectorAll('.material-option')].filter(row => !row.closest('fieldset').disabled && row.querySelector('[type=checkbox]').checked);
+        if (!ingredients.length) {
+            const purchaseCost = form.elements.purchase_cost;
+            return purchaseCost && !purchaseCost.disabled ? scaled(purchaseCost.value, 2) : null;
+        }
+
+        let total = 0n;
+        for (const ingredient of ingredients) {
+            const rate = scaled(ingredient.dataset.unitCost, 2);
+            const quantity = scaled(ingredient.querySelector('.material-amount > input[type=number]').value, 3);
+            if (rate === null || quantity === null || quantity === 0n) return null;
+            total += rate * quantity;
+        }
+        return (total + 500n) / 1000n;
+    }
+
+    function money(cents) {
+        return cents === null ? 'Unavailable' : `₱ ${integerFormatter.format(cents / 100n)}.${String(cents % 100n).padStart(2, '0')}`;
+    }
+
+    function update(form, preview) {
+        const cost = productCost(form);
+        const markup = scaled(preview.dataset.markup, 2);
+        const suggested = cost === null || markup === null ? null : (cost * (10000n + markup) + 5000n) / 10000n;
+        preview.querySelector('[data-pricing-cost]').textContent = money(cost);
+        preview.querySelector('[data-pricing-suggestion]').textContent = money(suggested);
+
+        const useSuggestion = form.elements.use_suggested_price;
+        const price = form.elements.price;
+        price.disabled = Boolean(useSuggestion?.checked);
+        price.readOnly = suggested !== null && preview.dataset.admin !== 'true';
+    }
+
+    for (const preview of document.querySelectorAll('[data-pricing-preview]')) {
+        const form = preview.closest('form');
+        const refresh = () => update(form, preview);
+        for (const eventName of ['input', 'change', 'product-materials-updated']) {
+            form.addEventListener(eventName, () => queueMicrotask(refresh));
+        }
+        document.addEventListener('DOMContentLoaded', refresh);
+    }
+})();

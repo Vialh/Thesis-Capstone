@@ -34,6 +34,7 @@ class ImportShopProducts extends Command
                 }
                 $product = Product::create([
                     'name' => $name, 'price' => $price, 'stock' => 0, 'low_stock_threshold' => 0,
+                    'product_type' => Product::inferLegacyType($name),
                     'category_id' => Category::firstOrCreate(['name' => $category])->id,
                     'description' => $description,
                 ]);

@@ -3,10 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Category;
+use App\Models\RawMaterial;
 use App\Models\Sale;
 use App\Models\StockMovement;
+use App\Services\PhotocopyVariants;
+use App\Services\PhotoPrintPriceList;
+use App\Services\RushIdPriceList;
 use App\Services\ProductInventorySummary;
 use App\Services\ProductMaterials;
+use App\Services\ProductRecipe;
+use App\Services\SizedProductVariants;
+use App\Services\TarpaulinPriceList;
 use Brick\Math\BigInteger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,24 +31,79 @@ class SalesController extends Controller
     private const MAX_TOTAL_CENTS = 9999999999;
     private const MAX_SUBTOTAL_CENTS = 999999999999;
 
-    public function index(Request $request): View|\Illuminate\Http\JsonResponse
+    public function index(Request $request, PhotocopyVariants $photocopy, SizedProductVariants $sized): View|\Illuminate\Http\JsonResponse
     {
         $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
         $searchTerm = trim($filters['search'] ?? '');
         $size = $filters['size'] ?? '';
+        $photocopyProducts = $photocopy->products();
+        $basePhotocopies = Product::with('rawMaterials')->whereNull('archived_at')->whereRaw('LOWER(TRIM(name)) = ?', ['photocopy'])->orderBy('id')->get();
+        $photocopyCardProducts = $basePhotocopies->all();
+        $photocopyOptions = [];
+        foreach ($photocopyProducts as $product) {
+            $variant = PhotocopyVariants::identify($product->name);
+            if (($size !== '' && $size !== $variant['size']) || ($searchTerm !== ''
+                && ! str_contains(mb_strtolower($product->name.' '.PhotocopyVariants::TYPES[$variant['type']]), mb_strtolower($searchTerm)))) {
+                continue;
+            }
+            $photocopyOptions[$variant['size']][$variant['type']] ??= [
+                'id' => (string) $product->id, 'name' => $product->name, 'price' => $product->price,
+                'stock' => $product->availableQuantity(), 'editable' => $product->hasEditableSalePrice(),
+                'minimum' => $product->minimumOrderQuantity(),
+                'type' => $product->product_type,
+                'description' => $product->description,
+            ];
+            $photocopyCardProducts[] = $product;
+        }
+        $sizedProducts = $sized->products();
+        $sizedGroups = [];
+        foreach ($sizedProducts as $product) {
+            $variant = SizedProductVariants::identify($product);
+            if ($searchTerm !== '' && ! str_contains(mb_strtolower($product->name.' '.$variant['family'].' '.$variant['size']), mb_strtolower($searchTerm))) {
+                continue;
+            }
+            $key = match ($variant['family']) {
+                'Tarpaulin' => 'tarpaulin',
+                'Photo Printing' => 'photo-printing',
+                'Rush ID' => 'rush-id',
+                default => $product->category_id.':'.mb_strtolower($variant['family']),
+            };
+            $sizedGroups[$key]['name'] ??= $variant['family'];
+            $sizedGroups[$key]['products'][] = $product;
+            $sizedGroups[$key]['options'] ??= [];
+            $photoPreset = PhotoPrintPriceList::SIZES[$variant['size']] ?? null;
+            if ($key === 'photo-printing' && $photoPreset === null) continue;
+            $rushIdPreset = RushIdPriceList::SETS[$variant['size']] ?? null;
+            if ($key === 'rush-id' && $rushIdPreset === null) continue;
+            $sizedGroups[$key]['options'][] = [
+                'id' => (string) $product->id, 'name' => $product->name, 'size' => $variant['size'],
+                'price' => $product->price, 'stock' => $product->availableQuantity(), 'editable' => $product->hasEditableSalePrice(),
+                'description' => $key === 'rush-id' ? $rushIdPreset['contents'] : $product->description,
+                'copies' => $key === 'photo-printing' ? $photoPreset['copies'] : 1,
+                'minimum' => $product->minimumOrderQuantity(),
+                'type' => $product->product_type,
+            ];
+        }
+        $showPhotocopy = $photocopyOptions || ($basePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
         $availableIds = app(ProductInventorySummary::class)->matchingIds('available');
         $products = Product::with('rawMaterials')->whereNull('archived_at')
+            ->whereNotIn('id', [...$photocopyProducts->modelKeys(), ...$basePhotocopies->modelKeys(), ...$sizedProducts->modelKeys()])
             ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
             ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
-            ->orderByRaw('CASE WHEN products.id IN ('.$availableIds->toSql().') THEN 0 ELSE 1 END', $availableIds->getBindings())
+            ->orderByRaw('CASE WHEN products.product_type = ? OR products.id IN ('.$availableIds->toSql().') THEN 0 ELSE 1 END', ['service', ...$availableIds->getBindings()])
             ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
+        $catalog = compact('products', 'photocopyOptions', 'photocopyCardProducts', 'showPhotocopy', 'sizedGroups');
         if ($request->expectsJson()) {
-            return response()->json(['html' => view('sales.catalog', compact('products'))->render()])
+            return response()->json(['html' => view('sales.catalog', $catalog)->render()])
                 ->header('Cache-Control', 'no-store, private');
         }
 
         $resellerDiscount = \App\Services\ShopSettings::discount();
-        return view('sales.index', compact('products', 'searchTerm', 'size', 'resellerDiscount'));
+        $tarpaulinRolls = $request->user()->isAdmin() ? $this->tarpaulinRolls()->orderBy('name')->get(['id', 'name', 'roll_width_ft']) : collect();
+        $photoPaper = $request->user()->isAdmin() ? $this->photoPaper()->orderBy('name')->get(['id', 'name']) : collect();
+        $tarpaulinStartingPrice = $sizedProducts->first(fn ($product) => strtolower(trim($product->name)) === 'tarpaulin')?->price ?? '200.00';
+
+        return view('sales.index', $catalog + compact('searchTerm', 'size', 'resellerDiscount', 'tarpaulinRolls', 'tarpaulinStartingPrice', 'photoPaper'));
     }
 
     public function products(Request $request): \Illuminate\Http\JsonResponse
@@ -50,7 +113,151 @@ class SalesController extends Controller
 
         return response()->json(['products' => $products->map(fn ($product) => [
             'id' => $product->id, 'name' => $product->name, 'price' => $product->price, 'stock' => $product->availableQuantity(), 'editable_price' => $product->hasEditableSalePrice(),
+            'minimum' => $product->minimumOrderQuantity(),
         ])->values()])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function configurePhotocopy(Request $request, PhotocopyVariants $photocopy): RedirectResponse
+    {
+        $data = $request->validate([
+            'paper_size' => ['required', Rule::in(PhotocopyVariants::SIZES)],
+            'print_type' => ['required', Rule::in(array_keys(PhotocopyVariants::TYPES))],
+            'variant_price' => 'required|numeric|min:0|max:999999.99|decimal:0,2',
+        ]);
+        $anchor = $photocopy->products()->first(fn ($product) => PhotocopyVariants::identify($product->name)['size'] === $data['paper_size']);
+        DB::transaction(function () use ($anchor, $data, $photocopy) {
+            $paper = RawMaterial::whereNull('archived_at')->where('name', $data['paper_size'].' Bond Paper')
+                ->where('unit', 'sheet')->lockForUpdate()->first();
+            if (! $paper && $anchor) Product::whereKey($anchor->id)->lockForUpdate()->firstOrFail();
+            $sameSize = $photocopy->products()->filter(fn ($product) => PhotocopyVariants::identify($product->name)['size'] === $data['paper_size']);
+            $existing = $sameSize->first(fn ($product) => PhotocopyVariants::identify($product->name)['type'] === $data['print_type']);
+            if ($existing) {
+                $existing->update(['price' => $data['variant_price']]);
+                return;
+            }
+
+            $source = $sameSize->first(fn ($product) => $product->rawMaterials->isNotEmpty()
+                && $product->rawMaterials->every(fn ($material) => ! $material->archived_at && $material->pivot->quantity_per_unit > 0));
+            if (! $source && ! $paper) {
+                throw ValidationException::withMessages(['paper_size' => 'Add '.$data['paper_size'].' Bond Paper in Raw Materials using sheets as the unit.']);
+            }
+
+            $label = PhotocopyVariants::TYPES[$data['print_type']];
+            $variant = Product::create([
+                'name' => 'Photocopy - '.$label.' - '.$data['paper_size'],
+                'product_type' => 'service',
+                'price' => $data['variant_price'], 'category_id' => $source?->category_id ?? Category::firstOrCreate(['name' => 'Photocopying'])->id,
+            ]);
+            $recipe = $source ? $source->rawMaterials->mapWithKeys(fn ($material) => [
+                $material->id => $material->pivot->only(['quantity_per_unit', 'print_width_ft', 'print_height_ft', 'allowance_cm']),
+            ])->all() : [$paper->id => ['quantity_per_unit' => 1]];
+            $variant->rawMaterials()->attach($recipe);
+        }, 3);
+
+        return redirect()->route('sales.index')->with('success', 'Photocopy price saved.')
+            ->with('reopen_order_options', ['product' => 'photocopy', 'size' => $data['paper_size'], 'type' => $data['print_type']]);
+    }
+
+    public function configureTarpaulin(Request $request, ProductRecipe $recipes): RedirectResponse
+    {
+        $data = $request->validate([
+            'tarpaulin_roll' => 'required|integer|min:1',
+            'starting_price' => 'required|numeric|min:0|max:999999.99|decimal:0,2',
+        ]);
+        $count = DB::transaction(function () use ($data, $recipes) {
+            $roll = $this->tarpaulinRolls()->whereKey($data['tarpaulin_roll'])->lockForUpdate()->first();
+            if (! $roll) {
+                throw ValidationException::withMessages(['tarpaulin_roll' => 'Choose an active tarpaulin roll with a recorded width.']);
+            }
+            $category = Category::firstOrCreate(['name' => 'Tarpaulin']);
+            $count = 0;
+            foreach (TarpaulinPriceList::sizes((string) $data['starting_price']) as $size) {
+                $name = 'Tarpaulin '.$size['label'];
+                $names = [$name, 'Tarpaulin - '.$size['label']];
+                $product = Product::whereNull('archived_at')->whereIn('name', [...$names, ...str_replace(' x ', ' × ', $names)])->orderBy('id')->first();
+                if (! $product && min($size['width'], $size['height']) > (float) $roll->roll_width_ft) continue;
+                if ($product) {
+                    $product->update(['price' => $size['price']]);
+                } else {
+                    $product = Product::create(['name' => $name, 'price' => $size['price'], 'category_id' => $category->id, 'product_type' => 'service']);
+                    $product->rawMaterials()->attach($recipes->make([[
+                        'raw_material_id' => $roll->id, 'mode' => 'size',
+                        'print_width_ft' => $size['width'], 'print_height_ft' => $size['height'],
+                    ]]));
+                }
+                $count++;
+            }
+
+            return $count;
+        }, 3);
+
+        return redirect()->route('sales.index')->with('success', "{$count} compatible tarpaulin sizes priced.")
+            ->with('reopen_order_options', ['product' => 'tarpaulin']);
+    }
+
+    private function tarpaulinRolls(): \Illuminate\Database\Eloquent\Builder
+    {
+        return RawMaterial::whereNull('archived_at')->where('unit', 'meter')->where('roll_width_ft', '>=', 2)
+            ->where(fn ($query) => $query->where('category', 'Banners & Flexible Signage')->orWhere('name', 'like', '%tarpaulin%'));
+    }
+
+    public function configurePhotoPrinting(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['photo_paper' => 'required|integer|min:1']);
+        DB::transaction(function () use ($data) {
+            $paper = $this->photoPaper()->whereKey($data['photo_paper'])->lockForUpdate()->first();
+            if (! $paper) {
+                throw ValidationException::withMessages(['photo_paper' => 'Choose active photo paper recorded in sheets.']);
+            }
+
+            $category = Category::firstOrCreate(['name' => 'Photo Printing']);
+            foreach (PhotoPrintPriceList::SIZES as $size => $preset) {
+                $name = PhotoPrintPriceList::productName($size);
+                $price = $preset['each'] * $preset['copies'];
+                $product = Product::whereNull('archived_at')->where('name', $name)->orderBy('id')->first();
+                if ($product) {
+                    $product->update(['price' => $price]);
+                } else {
+                    $product = Product::create(['name' => $name, 'price' => $price, 'category_id' => $category->id, 'product_type' => 'service']);
+                    $product->rawMaterials()->attach($paper->id, ['quantity_per_unit' => $preset['sheets']]);
+                }
+            }
+        }, 3);
+
+        return redirect()->route('sales.index')->with('success', 'Photo printing sizes and prices saved.')
+            ->with('reopen_order_options', ['product' => 'photo-printing']);
+    }
+
+    private function photoPaper(): \Illuminate\Database\Eloquent\Builder
+    {
+        return RawMaterial::whereNull('archived_at')->where('unit', 'sheet')->where('name', 'like', '%photo%paper%');
+    }
+
+    public function configureRushId(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['rush_id_paper' => 'required|integer|min:1']);
+        DB::transaction(function () use ($data) {
+            $paper = $this->photoPaper()->whereKey($data['rush_id_paper'])->lockForUpdate()->first();
+            if (! $paper) {
+                throw ValidationException::withMessages(['rush_id_paper' => 'Choose active photo paper recorded in sheets.']);
+            }
+
+            $category = Category::firstOrCreate(['name' => 'Rush ID Pictures']);
+            foreach (RushIdPriceList::SETS as $set => $preset) {
+                $packageName = str_replace('Set', 'Package', $set);
+                $product = Product::whereNull('archived_at')->whereIn('name', ['Rush ID - '.$set, 'Rush ID - '.$packageName])->orderBy('id')->first();
+                if (! $product) {
+                    $product = new Product(['name' => 'Rush ID - '.$packageName, 'category_id' => $category->id]);
+                }
+                $product->fill(['product_type' => 'service', 'price' => $preset['price'], 'description' => $preset['contents']])->save();
+                if (! $product->rawMaterials()->exists()) {
+                    $product->rawMaterials()->attach($paper->id, ['quantity_per_unit' => 1]);
+                }
+            }
+        }, 3);
+
+        return redirect()->route('sales.index')->with('success', 'Rush ID sets and prices saved.')
+            ->with('reopen_order_options', ['product' => 'rush-id']);
     }
 
     public function checkout(Request $request): RedirectResponse
@@ -76,6 +283,7 @@ class SalesController extends Controller
 
         foreach ($validated['items'] as $index => $item) {
             $product = $products->get($item['product_id']);
+            $this->validateMinimumOrder($product, $item['quantity']);
 
             if (array_key_exists('unit_price', $item) && ! $product->hasEditableSalePrice()) {
                 throw ValidationException::withMessages([
@@ -202,6 +410,7 @@ class SalesController extends Controller
 
             foreach ($cart['items'] as $item) {
                 $product = $products->get($item['product_id']);
+                $this->validateMinimumOrder($product, $item['quantity']);
 
                 if ($item['quantity'] > $product->availableQuantity()) {
                     throw ValidationException::withMessages([
@@ -249,7 +458,7 @@ class SalesController extends Controller
                     'material_cost' => $materialCostCents === null ? null : number_format($materialCostCents / 100, 2, '.', ''),
                 ]);
 
-                if (! $usesRawMaterials) {
+                if ($product->usesDirectStock()) {
                     StockMovement::create([
                         'product_id' => $product->id,
                         'type' => 'out',
@@ -284,6 +493,14 @@ class SalesController extends Controller
         }
 
         return false;
+    }
+
+    private function validateMinimumOrder(Product $product, int $quantity): void
+    {
+        $minimum = $product->minimumOrderQuantity();
+        if ($quantity < $minimum) {
+            throw ValidationException::withMessages(['items' => "{$product->name} has a minimum order of {$minimum}."]);
+        }
     }
 
     private function pricesChanged(array $cart, Collection $products): bool

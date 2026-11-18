@@ -10,7 +10,11 @@
             <div>
                 @foreach ($items as $item)
                     <div class="item">
-                        <span>{{ $item['product']->name }} × {{ $item['quantity'] }}<small style="display:block">&#8369; {{ number_format((float) $item['unit_price'], 2) }} each</small></span>
+                        <div>{{ $item['product']->name }} × {{ $item['quantity'] }}
+                            <small style="display:block">&#8369; {{ number_format((float) $item['unit_price'], 2) }} each</small>
+                            <small>{{ \App\Models\Product::TYPES[$item['product']->product_type ?? 'product'] }}</small>
+                            @include('partials.product-specifications', ['specifications' => $item['product']->orderSpecifications()])
+                        </div>
                         <strong>₱ {{ number_format((float) $item['line_total'], 2) }}</strong>
                     </div>
                 @endforeach

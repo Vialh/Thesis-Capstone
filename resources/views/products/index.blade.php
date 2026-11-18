@@ -107,7 +107,7 @@
 
     <main class="content">
         <header class="topbar">
-            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">Product Inventory</h1></div>
+            <div><p class="eyebrow">PRINT SHOP / WORKSPACE</p><h1 class="page-title">{{ $typeFilter === 'service' ? 'Services' : 'Product Inventory' }}</h1></div>
             @include('partials.account-header')
         </header>
 
@@ -126,6 +126,11 @@
             </div>
         @endif
 
+<nav class="toolbar" aria-label="Catalog type" style="justify-content: flex-start">
+    <a class="button {{ $typeFilter === 'product' ? '' : 'secondary' }}" href="{{ route('products.index') }}" @if($typeFilter === 'product') aria-current="page" @endif>Products</a>
+    <a class="button {{ $typeFilter === 'service' ? '' : 'secondary' }}" href="{{ route('products.index', ['type' => 'service']) }}" @if($typeFilter === 'service') aria-current="page" @endif>Services</a>
+</nav>
+@if($typeFilter === 'product')
 <div class="stat-grid" data-live-region="product-counts">
     @foreach ([
         'all' => ['Products', 'total'],
@@ -142,6 +147,25 @@
         </a>
     @endforeach
 </div>
+@endif
+
+@if(auth()->user()->isAdmin())
+    <section class="panel product-markup-settings" aria-label="Product mark-up settings">
+        <details @error('markup_percentage') open @enderror>
+            <summary>Default product mark-up · {{ $markup === null ? 'Not configured' : $markup.'%' }}</summary>
+            <form class="toolbar" method="POST" action="{{ route('products.markup.update') }}">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label for="markup_percentage">Default Mark-up (%)</label>
+                    <input id="markup_percentage" name="markup_percentage" type="number" min="0" max="99999.99" step="0.01" required value="{{ old('markup_percentage', $markup) }}">
+                    @error('markup_percentage')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                </div>
+                <button type="submit">Save Mark-up</button>
+            </form>
+        </details>
+    </section>
+@endif
 
 <div class="panel">
     <div class="toolbar product-toolbar">
@@ -151,6 +175,7 @@
                    placeholder="Search print products..."
                    aria-label="Search print item" value="{{ $searchTerm }}">
             @if($statusFilter !== 'all')<input type="hidden" name="status" value="{{ $statusFilter }}">@endif
+            @if($typeFilter === 'service')<input type="hidden" name="type" value="service">@endif
             <select name="category" aria-label="Product category" onchange="this.form.requestSubmit()">
                 <option value="">All categories</option>
                 @foreach ($categories as $category)
@@ -161,14 +186,19 @@
         </form>
 
         <div class="product-toolbar-actions">
-            <a href="{{ route('products.archived') }}" class="button secondary">Archived Products</a>
+            @if($typeFilter === 'product')
+                <a href="{{ route('stock.in') }}" class="button secondary">Stock In</a>
+                <a href="{{ route('stock.out') }}" class="button secondary">Stock Out</a>
+                <a href="{{ route('stock.index') }}" class="button secondary">Stock History</a>
+            @endif
+            <a href="{{ route('products.archived', $typeFilter === 'service' ? ['type' => 'service'] : []) }}" class="button secondary">{{ $typeFilter === 'service' ? 'Archived Services' : 'Archived Products' }}</a>
             <button type="button" class="button" id="openAddItemModal" aria-haspopup="dialog" aria-controls="addItemModal" aria-expanded="false">
                 + Add Item
             </button>
         </div>
     </div>
 
-    @if($statusFilter !== 'all')<p>Showing {{ match ($statusFilter) { 'available', 'in_stock' => 'available', 'low_stock' => 'limited stock', 'out_of_stock' => 'unavailable' } }} products. <a href="{{ route('products.index') }}">Show all products</a></p>@endif
+    @if($typeFilter === 'product' && $statusFilter !== 'all')<p>Showing {{ match ($statusFilter) { 'available', 'in_stock' => 'available', 'low_stock' => 'limited stock', 'out_of_stock' => 'unavailable' } }} products. <a href="{{ route('products.index') }}">Show all products</a></p>@endif
 
     <div data-live-region="products">
     <table class="products-table centered-details-table">
@@ -177,7 +207,7 @@
                 <th>Item</th>
                 <th>Price</th>
 
-                <th>Material Availability</th>
+                <th>{{ $typeFilter === 'service' ? 'Service Availability' : 'Stock Availability' }}</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -199,12 +229,21 @@
                         </div>
                     </td>
 
-                    <td>
-                        ₱ {{ number_format($product->price, 2) }}
+                    <td class="product-price-summary">
+                        @php
+                            $cost = $pricing->cost($product, purchaseCost: $product->purchase_cost);
+                            $suggested = $pricing->suggested($cost, $markup);
+                        @endphp
+                        <strong>₱ {{ number_format($product->price, 2) }}</strong>
+                        <small>Cost {{ $cost === null ? 'unavailable' : '₱ '.number_format((string) $cost, 2) }}</small>
+                        <small>Mark-up {{ $markup === null ? 'not configured' : $markup.'%' }}</small>
+                        <small>Suggested {{ $suggested === null ? 'unavailable' : '₱ '.number_format((string) $suggested, 2) }}</small>
                     </td>
 
                     <td>
-                        @if($product->availableQuantity() <= 0)
+                        @if($product->usesDirectStock())
+                            <span class="stock-pill {{ $product->stock <= 0 ? 'out-stock' : ($product->hasLowStock() ? 'low-stock' : 'in-stock') }}">{{ $product->stock }} in stock</span>
+                        @elseif($product->availableQuantity() <= 0)
                             <span class="stock-pill out-stock">
                                 Materials Unavailable
                             </span>
@@ -226,7 +265,10 @@
                                     data-name="{{ e($product->name) }}"
                                     data-category-id="{{ $product->category_id ?? '' }}"
                                     data-description="{{ e($product->description ?? '') }}"
+                                    data-specifications="{{ json_encode($product->specifications ?? []) }}"
                                     data-price="{{ $product->price }}"
+                                    data-purchase-cost="{{ $product->purchase_cost }}"
+                                    data-product-type="{{ $product->product_type }}"
                                     data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->toJson() }}"
 
                                     data-image="{{ $product->image ? route('products.image', $product, false) : '' }}">
@@ -313,13 +355,22 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="modal_price">Price</label>
+                            <label for="modal_price" data-product-price-label>Selling Price (&#8369;)</label>
                             <input type="number" id="modal_price" name="price" value="{{ old('price') }}" step="0.01" min="0" placeholder="0.00" required>
                             @if(old('_product_form', 'create') === 'create') @error('price')<p class="field-error" id="modal_price_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
+                        @include('products.type-field', ['typePrefix' => 'modal', 'selectedType' => old('_product_form', 'create') === 'create' ? old('product_type', $typeFilter) : $typeFilter])
+                        <div class="form-group" data-physical-fields>
+                            <label for="opening_quantity">Opening Stock</label>
+                            <input id="opening_quantity" name="stock" type="number" min="0" max="2147483647" step="1" value="{{ old('stock', 0) }}">
+                            <label for="opening_purchase_cost">Unit Purchase Cost (&#8369;)</label>
+                            <input id="opening_purchase_cost" name="purchase_cost" type="number" min="0" max="9999999999.99" step="0.01" value="{{ old('purchase_cost') }}">
+                        </div>
+                        @include('products.specification-fields', ['specificationRows' => old('_product_form', 'create') === 'create' ? old('specifications', []) : []])
                         @include('products.tarpaulin-preset', ['prefix' => 'modal'])
                         @include('products.material-fields', ['prefix' => 'modal', 'formContext' => 'create', 'selectedMaterials' => old('_product_form', 'create') === 'create' ? old('materials', []) : []])
+                        @include('products.pricing-preview', ['useSuggestion' => old('_product_form') === 'create' ? old('use_suggested_price', false) : $markup !== null])
                     </div>
 
                     <div class="modal-actions">
@@ -382,12 +433,20 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="edit_price">Price</label>
+                            <label for="edit_price" data-product-price-label>Selling Price (&#8369;)</label>
                             <input type="number" id="edit_price" name="price" step="0.01" min="0" required>
                             @if(old('_product_form', 'create') === 'edit') @error('price')<p class="field-error" id="edit_price_error" role="alert">{{ $message }}</p>@enderror @endif
                         </div>
 
-                        @include('products.material-fields', ['prefix' => 'edit', 'formContext' => 'edit', 'selectedMaterials' => old('_product_form', 'create') === 'edit' ? old('materials', []) : []])
+                        @include('products.type-field', ['typePrefix' => 'edit', 'selectedType' => old('_product_form') === 'edit' ? old('product_type', $typeFilter) : $typeFilter])
+                        <div class="form-group" id="editPurchaseCostGroup" data-physical-fields data-has-recipe="{{ old('_product_form') === 'edit' && old('materials') ? 'true' : 'false' }}">
+                            <label for="edit_purchase_cost">Unit Purchase Cost (&#8369;)</label>
+                            <input type="number" id="edit_purchase_cost" name="purchase_cost" step="0.01" min="0" max="9999999999.99" @disabled(! array_key_exists('purchase_cost', old()))>
+                            @error('purchase_cost')<p class="field-error" id="edit_purchase_cost_error" role="alert">{{ $message }}</p>@enderror
+                        </div>
+                        @include('products.specification-fields', ['specificationRows' => old('_product_form') === 'edit' ? old('specifications', []) : []])
+                        @include('products.material-fields', ['prefix' => 'edit', 'formContext' => 'edit', 'hasExistingRecipe' => old('_product_form') === 'edit' && old('materials'), 'standaloneProduct' => array_key_exists('purchase_cost', old()), 'selectedMaterials' => old('_product_form', 'create') === 'edit' ? old('materials', []) : []])
+                        @include('products.pricing-preview', ['useSuggestion' => old('_product_form') === 'edit' && old('use_suggested_price', false)])
                     </div>
 
                     <div class="modal-actions">
@@ -589,8 +648,22 @@
                 document.getElementById('edit_name').value = button.dataset.name;
                 document.getElementById('edit_category_id').value = button.dataset.categoryId || '';
                 document.getElementById('edit_description').value = button.dataset.description || '';
+                editProductForm.querySelector('[data-specification-editor]').dispatchEvent(new CustomEvent('product-specifications-reset', {
+                    detail: JSON.parse(button.dataset.specifications || '[]'),
+                }));
                 document.getElementById('edit_price').value = button.dataset.price;
-                setProductMaterials('edit', JSON.parse(button.dataset.materials || '[]'));
+                const suggestion = editProductForm.elements.use_suggested_price;
+                if (suggestion) suggestion.checked = false;
+                const materials = JSON.parse(button.dataset.materials || '[]');
+                const hasRecipe = materials.length > 0;
+                document.getElementById('editPurchaseCostGroup').dataset.hasRecipe = String(hasRecipe);
+                editProductForm.querySelector('[data-material-picker]').dataset.hasRecipe = String(hasRecipe);
+                const purchaseCost = document.getElementById('edit_purchase_cost');
+                purchaseCost.value = button.dataset.purchaseCost;
+                const type = editProductForm.elements.product_type;
+                type.value = button.dataset.productType;
+                type.dispatchEvent(new Event('change', {bubbles: true}));
+                setProductMaterials('edit', materials);
                 editImageInput.value = '';
                 editImageInput.dataset.savedImage = currentImage;
                 setSavedPhotoRemoval(false);
@@ -601,7 +674,7 @@
         });
 
         @if($errors->any() && old('_product_form') === 'edit')
-        const failedEdit = @js(collect(old())->only(['name', 'category_id', 'description', 'price'])->all());
+        const failedEdit = @js(collect(old())->only(['name', 'category_id', 'description', 'price', 'purchase_cost', 'product_type'])->all());
         editProductForm.action = @js(route('products.update', ['product' => old('_product_id', 0)]));
         Object.entries(failedEdit).forEach(([field, value]) => {
             const input = document.getElementById(`edit_${field}`);

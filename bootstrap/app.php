@@ -21,9 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO
         );
 
-        $middleware->redirectGuestsTo(fn (\Illuminate\Http\Request $request) => route(
-            $request->hasSession() && $request->session()->get('login_route') === 'login.admin' ? 'login.admin' : 'login'
-        ));
+        $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->web(append: [
             \App\Http\Middleware\PreserveBackgroundFlash::class,
             EnsureActiveAccount::class,

@@ -17,7 +17,7 @@ class RawMaterialCatalogSeeder extends Seeder
             ],
             'Inks' => [
                 'unit' => 'liter',
-                'names' => ['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)', 'Konika ink', 'Solvent ink'],
+                'names' => ['Cyan Ink (C)', 'Magenta Ink (M)', 'Yellow Ink (Y)', 'Black Ink (K)', 'Konika ink', 'Solvent ink', 'Sublimation ink'],
                 'description' => 'Stock and unit cost are recorded per liter. Deduct manually only when a bottle is empty.',
             ],
             'Paper' => [
@@ -31,6 +31,22 @@ class RawMaterialCatalogSeeder extends Seeder
             'Laminating Films' => [
                 'unit' => 'sheet',
                 'names' => ['Laminating Film (ID size)', 'Laminating Film (A4 size)'],
+            ],
+            'Sticker Sheets' => [
+                'unit' => 'sheet',
+                'names' => ['Printable Vinyl Sticker Sheet'],
+            ],
+            'Finishing Supplies' => [
+                'unit' => 'piece',
+                'names' => ['Tarpaulin Eyelet'],
+            ],
+            'Sublimation Supplies' => [
+                'unit' => 'sheet',
+                'names' => ['Sublimation Transfer Paper', 'Heat Transfer Paper'],
+            ],
+            'Printing Blanks' => [
+                'unit' => 'piece',
+                'names' => ['Blank Sublimation Mug', 'Blank T-shirt', 'Blank Acrylic Keychain'],
             ],
         ];
 

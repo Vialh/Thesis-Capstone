@@ -31,7 +31,12 @@
                 <tr>
                     <td><strong>#{{ $sale->id }}</strong></td>
                     <td><strong>{{ $sale->cashier_name ?? 'Not recorded' }}</strong></td>
-                    <td>{{ $sale->product_name ?? $sale->product?->name ?? 'Removed product' }}</td>
+                    <td>
+                        {{ $sale->product_name ?? $sale->product?->name ?? 'Removed product' }}
+                        <div>{{ \App\Models\Product::TYPES[$sale->product_type] }}</div>
+                        @if(filled($sale->product_description))<div class="product-sale-description">{{ $sale->product_description }}</div>@endif
+                        @include('partials.product-specifications', ['specifications' => $sale->product_specifications])
+                    </td>
                     <td>{{ $sale->quantity }}</td>
                     <td class="backlog-amount">&#8369; {{ number_format((float) $sale->total_price, 2) }}</td>
                     <td>{{ $sale->sold_at?->timezone('Asia/Manila')->format('M d, Y h:i A') ?? 'Not recorded' }}</td>

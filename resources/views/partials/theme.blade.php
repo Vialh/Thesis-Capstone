@@ -26,7 +26,7 @@
 @auth
 <script src="{{ asset('js/idle-session.js') }}?v={{ filemtime(public_path('js/idle-session.js')) }}"
     data-activity-url="{{ route('session.activity') }}" data-logout-url="{{ route('logout') }}"
-    data-login-url="{{ route(auth()->user()->isAdmin() ? 'login.admin' : 'login') }}"
+    data-login-url="{{ route('login') }}"
     data-session-key="{{ session('login_log_id', auth()->id()) }}" data-csrf="{{ csrf_token() }}"
     data-idle-seconds="{{ max(0, now()->timestamp - (int) session('user_last_activity', now()->timestamp)) }}" defer></script>
 @endauth

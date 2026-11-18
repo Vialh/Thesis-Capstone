@@ -37,7 +37,7 @@ const response = (status, data = {}, type = 'application/json') => ({
     await assert.rejects(parse(response(419)), /form expired/);
     await assert.rejects(parse(response(500, {}, 'text/html')), /Check the relevant history/);
     await assert.rejects(parse(response(422, {errors: {quantity: ['Not enough stock.']}})), /Not enough stock/);
-    await assert.rejects(parse({...response(200), redirected: true, url: 'http://localhost/login/admin'}), error => error.kind === 'session' && error.loginUrl === 'http://localhost/login/admin');
+    await assert.rejects(parse({...response(200), redirected: true, url: 'http://localhost/login/admin'}), error => error.kind === 'session' && error.loginUrl === 'http://localhost/login');
     await assert.rejects(parse(response(401, {login_url: 'https://untrusted.example/login/admin'})), error => error.loginUrl === 'http://localhost/login');
     await assert.rejects(parse(response(500, {errors: {debug: ['PRIVATE DATABASE ERROR']}})), error => !error.message.includes('PRIVATE'));
     const networkContext = {...context, window: {}, fetch: async () => { throw new TypeError('Failed to fetch: INTERNAL NETWORK DETAIL'); }};

@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 
+use App\Models\Product;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -14,7 +15,14 @@ class ShopBackup
     // Parents precede children. Sessions, app keys, queues, and cache are not shop data.
     private const TABLES = ['users', 'categories', 'raw_materials', 'products', 'printing_jobs', 'login_logs',
         'product_raw_material', 'raw_material_usages', 'restock_batches', 'raw_material_movements', 'stock_movements',
-        'sales', 'product_activities', 'product_activity_reads', 'shop_settings'];
+        'sales', 'product_activities', 'product_activity_reads', 'shop_settings', 'purchase_orders', 'purchase_order_events'];
+
+    private const PURCHASE_ORDER_TABLES = ['purchase_orders', 'purchase_order_events'];
+    private const SPECIFICATION_COLUMNS = [
+        'products' => ['specifications'],
+        'sales' => ['product_description', 'product_specifications'],
+        'purchase_orders' => ['product_specifications'],
+    ];
 
     private const ADDITIONAL_TABLES = ['notifications', 'password_recovery_requests'];
 
@@ -62,14 +70,40 @@ class ShopBackup
             $json = $compressed === false ? false : @gzdecode($compressed, 40 * 1024 * 1024 + 1);
             if ($json === false || strlen($json) > 40 * 1024 * 1024) throw new \RuntimeException();
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ($data['schema'] ?? null) !== $this->schema()) throw new \RuntimeException();
-            if (array_keys($data['tables'] ?? []) !== self::TABLES) throw new \RuntimeException();
+            $schema = $this->schema();
+            $preClassificationSchema = $schema;
+            foreach (['products', 'sales'] as $table) {
+                $preClassificationSchema[$table] = array_values(array_diff($schema[$table], ['product_type']));
+            }
+            $preSpecificationSchema = $preClassificationSchema;
+            foreach (self::SPECIFICATION_COLUMNS as $table => $columns) {
+                $preSpecificationSchema[$table] = array_values(array_diff($preClassificationSchema[$table], $columns));
+            }
+            $previousSchema = array_diff_key($preSpecificationSchema, array_flip(self::PURCHASE_ORDER_TABLES));
+            $legacySchema = $previousSchema;
+            $legacySchema['products'] = array_values(array_diff($previousSchema['products'], ['purchase_cost']));
+            $backupSchema = $data['schema'] ?? null;
+            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ! in_array($backupSchema, [$schema, $preClassificationSchema, $preSpecificationSchema, $previousSchema, $legacySchema], true)) throw new \RuntimeException();
+            if (array_keys($data['tables'] ?? []) !== array_keys($backupSchema)) throw new \RuntimeException();
             foreach ($data['tables'] as $table => $rows) {
                 if (! is_array($rows)) throw new \RuntimeException();
                 foreach ($rows as $row) {
                     $keys = array_keys($row); sort($keys);
                     if ($keys !== $data['schema'][$table]) throw new \RuntimeException();
                 }
+            }
+            if ($backupSchema !== $schema) {
+                $data['schema'] = $schema;
+                $data['tables']['products'] = array_map(fn ($product) => $product + ['purchase_cost' => null], $data['tables']['products']);
+                $data['tables'] += array_fill_keys(self::PURCHASE_ORDER_TABLES, []);
+                foreach (self::SPECIFICATION_COLUMNS as $table => $columns) {
+                    $defaults = array_fill_keys($columns, null);
+                    $data['tables'][$table] = array_map(fn ($row) => $row + $defaults, $data['tables'][$table]);
+                }
+                $data['tables']['products'] = array_map(fn ($row) => $row + ['product_type' => Product::inferLegacyType($row['name'])], $data['tables']['products']);
+                $productTypes = array_column($data['tables']['products'], 'product_type', 'id');
+                $data['tables']['sales'] = array_map(fn ($row) => $row + ['product_type' => filled($row['product_name'] ?? null)
+                    ? Product::inferLegacyType($row['product_name']) : ($productTypes[$row['product_id']] ?? 'product')], $data['tables']['sales']);
             }
             foreach ($data['images'] ?? [] as $path => $image) {
                 if (! str_starts_with($path, 'products/') || str_contains($path, '..') || base64_decode($image, true) === false) throw new \RuntimeException();

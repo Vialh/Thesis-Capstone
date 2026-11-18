@@ -14,17 +14,15 @@ class ExpireIdleSession
         if ($request->user()) {
             $lastActivity = (int) $request->session()->get('user_last_activity', now()->timestamp);
             if (now()->timestamp - $lastActivity >= 180) {
-                $loginRoute = $request->user()->isAdmin() ? 'login.admin' : 'login';
                 LoginLog::closeForRequest($request);
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
-                $request->session()->put('login_route', $loginRoute);
                 if ($request->expectsJson()) {
-                    return response()->json(['message' => 'Your session expired after 3 minutes of inactivity.', 'login_url' => route($loginRoute)], 401);
+                    return response()->json(['message' => 'Your session expired after 3 minutes of inactivity.', 'login_url' => route('login')], 401);
                 }
 
-                return redirect()->route($loginRoute)->with('success', 'Your session expired after 3 minutes of inactivity. Please sign in again.');
+                return redirect()->route('login')->with('success', 'Your session expired after 3 minutes of inactivity. Please sign in again.');
             }
 
             // Automatic refreshes and image requests must not extend the idle timer.

@@ -19,18 +19,7 @@
         }
     }
     const failure = (message, kind = 'request', loginUrl = null) => Object.assign(new Error(message), {userMessage: message, kind, loginUrl});
-    const loginUrl = data => {
-        const origin = location.origin;
-        const hint = document.querySelector('script[data-login-url]')?.dataset?.loginUrl;
-        for (const value of [hint?.endsWith('/login/admin') ? hint : null, data?.login_url, hint, '/login']) {
-            if (!value) continue;
-            try {
-                const url = new URL(value, origin);
-                if (url.origin === origin && ['/login', '/login/admin'].includes(url.pathname)) return url.href;
-            } catch {}
-        }
-        return `${origin}/login`;
-    };
+    const loginUrl = () => `${location.origin}/login`;
     const message = (error, fallback = 'The request could not be completed. Please try again.') => error?.userMessage || fallback;
     window.RequestErrors = {
         failure, message,
@@ -55,7 +44,7 @@
             }
         },
         async json(response) {
-            if (response.redirected) throw failure('Your session ended. Sign in again before continuing. Your entries have been kept on this screen.', 'session', loginUrl({login_url: response.url}));
+            if (response.redirected) throw failure('Your session ended. Sign in again before continuing. Your entries have been kept on this screen.', 'session', loginUrl());
             const isJson = (response.headers.get('content-type') || '').includes('json');
             let data = {};
             if (isJson) {
@@ -75,7 +64,7 @@
                 };
                 const detail = response.status === 422 ? Object.values(data.errors || {}).flat().filter(value => typeof value === 'string').join(' ') : '';
                 const session = [401, 419].includes(response.status);
-                throw failure(detail || messages[response.status] || 'The request could not be completed. Please reload the page.', session ? 'session' : 'request', session ? loginUrl(data) : null);
+                throw failure(detail || messages[response.status] || 'The request could not be completed. Please reload the page.', session ? 'session' : 'request', session ? loginUrl() : null);
             }
             return data;
         }

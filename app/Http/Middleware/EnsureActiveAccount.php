@@ -16,15 +16,13 @@ class EnsureActiveAccount
         $revoked = $user && ! hash_equals(AccountSessions::epoch($user), (string) $request->session()->get('account_session_epoch', 'initial'));
         if ($inactive || $revoked) {
             $message = $inactive ? 'This account has been archived. Contact your administrator.' : 'Your account access changed. Please sign in again.';
-            $loginRoute = $user->isAdmin() ? 'login.admin' : 'login';
             \App\Models\LoginLog::closeForRequest($request);
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            $request->session()->put('login_route', $loginRoute);
-            if ($request->expectsJson()) return response()->json(['message' => $message, 'login_url' => route($loginRoute)], 401);
+            if ($request->expectsJson()) return response()->json(['message' => $message, 'login_url' => route('login')], 401);
 
-            return redirect()->route($loginRoute)->withErrors(['email' => $message]);
+            return redirect()->route('login')->withErrors(['email' => $message]);
         }
 
         return $next($request);

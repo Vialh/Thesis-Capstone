@@ -15,13 +15,11 @@ class ShopDataProtection
         $epoch = DB::table('shop_settings')->where('key', 'session_epoch')->value('value') ?? 'initial';
         $previous = $request->session()->get('shop_session_epoch', 'initial');
         if ($request->user() && $previous !== $epoch) {
-            $loginRoute = $request->user()->isAdmin() ? 'login.admin' : 'login';
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            $request->session()->put('login_route', $loginRoute);
-            if ($request->expectsJson()) return response()->json(['message' => 'Shop data was restored. Please sign in again.', 'login_url' => route($loginRoute)], 401);
-            return redirect()->route($loginRoute)->withErrors(['email' => 'Shop data was restored. Please sign in again.']);
+            if ($request->expectsJson()) return response()->json(['message' => 'Shop data was restored. Please sign in again.', 'login_url' => route('login')], 401);
+            return redirect()->route('login')->withErrors(['email' => 'Shop data was restored. Please sign in again.']);
         }
         $request->session()->put('shop_session_epoch', $epoch);
         }

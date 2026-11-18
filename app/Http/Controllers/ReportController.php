@@ -28,7 +28,7 @@ class ReportController extends Controller
             $service = app(\App\Services\ProductInventorySummary::class);
             $counts = $service->counts();
             $summary = ['total' => $counts['total'], 'quantity' => $counts['available'], 'low' => $counts['limited'], 'out' => $counts['unavailable']];
-            $inventory = Product::with(['category:id,name', 'rawMaterials'])->whereNull('archived_at');
+            $inventory = Product::physical()->with(['category:id,name', 'rawMaterials'])->whereNull('archived_at');
             if ($filters['status'] !== 'all') $inventory->whereIn('id', $service->matchingIds($filters['status']));
             $mapRow = fn ($product) => [
                 'name' => $product->name, 'category' => $product->category?->name ?? 'Uncategorized',

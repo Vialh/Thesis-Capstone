@@ -62,3 +62,7 @@
 
 .report-financial-grid > div { display:flex; flex-direction:column; }
 .report-financial-grid > div > strong { margin-top:auto; padding-top:10px; }
+.report-print .product-specification-list { margin: 6px 0 0; }
+.report-print .product-specification-list dt, .report-print .product-specification-list dd { display: inline; margin: 0; }
+.report-print .product-specification-list dt::after { content: ": "; }
+.report-print .product-sale-description { white-space: pre-wrap; overflow-wrap: anywhere; }
