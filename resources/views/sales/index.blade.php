@@ -42,6 +42,8 @@
         .order-options-dialog h2 { margin: 0; }
         .order-options-dialog form { display: grid; gap: 12px; }
         .order-options-dialog label { display: grid; gap: 4px; }
+        .photocopy-availability { margin: 0; font-weight: 600; color: #166534; }
+        .photocopy-availability.is-unavailable { color: #b91c1c; }
         .order-options-dialog .actions { justify-content: flex-end; }
         .photocopy-settings { margin-top: 16px; padding-top: 12px; border-top: 1px solid #dce7f2; }
         .photocopy-settings summary { cursor: pointer; font-weight: 600; }
@@ -138,8 +140,9 @@
                 <div id="orderVariantStock" class="stock"></div>
             </div>
             <label><span id="orderVariantQuantityLabel">Quantity</span>
-                <input id="orderVariantQuantity" type="number" min="1" step="1" required value="1">
+                <input id="orderVariantQuantity" aria-describedby="photocopyAvailability" type="number" min="1" step="1" required value="1">
             </label>
+            <p id="photocopyAvailability" class="photocopy-availability" role="status" hidden></p>
             <div class="actions">
                 <button id="cancelOrderOptions" type="button" class="button secondary">Cancel</button>
                 <button id="confirmOrderOptions" type="submit">Add to Order</button>
@@ -352,7 +355,77 @@
         const reopenOptions = @js(session('reopen_order_options'));
         let photocopyOptions, sizeOptions, selectedVariant, isPhotoPrinting, isRushId;
 
+        const photocopyAvailability = document.getElementById('photocopyAvailability');
+
+        function photocopyCapacity(variant, reserved) {
+            const existing = cart.get(variant.id);
+            let remaining = Math.max(0, variant.stock - (existing?.quantity ?? 0));
+            let limitingMaterial;
+            for (const material of variant.materials) {
+                const available = Math.max(0, material.stock - (reserved.get(material.id) ?? 0));
+                const count = material.perUnit > 0 ? Math.floor(available / material.perUnit) : 0;
+                if (count <= remaining) {
+                    remaining = count;
+                    limitingMaterial = material;
+                }
+            }
+            return { remaining, limitingMaterial };
+        }
+
+        function photocopyStockLabel(variant, remaining) {
+            if (!variant) return 'Price not configured';
+            if (!remaining) return 'Out of stock';
+            if (remaining < variant.minimum - (cart.get(variant.id)?.quantity ?? 0)) return 'Below order minimum';
+            if (variant.type === 'service' && variant.stock === @js(\App\Models\Product::UNLIMITED_SERVICE_QUANTITY)) return 'Available';
+            return remaining === 1 ? '1 copy available' : `${remaining} copies available`;
+        }
+
+        function refreshPhotocopyAvailability() {
+            const reserved = new Map();
+            for (const entry of cart.values()) {
+                if (entry.unavailable) continue;
+                for (const material of entry.materials) {
+                    reserved.set(material.id, (reserved.get(material.id) ?? 0) + material.perUnit * entry.quantity);
+                }
+            }
+            for (const option of orderSize.options) {
+                const variant = photocopyOptions[option.value]?.[orderPrintType.value];
+                const remaining = variant ? photocopyCapacity(variant, reserved).remaining : 0;
+                const label = `${option.value} · ${photocopyStockLabel(variant, remaining)}`;
+                if (option.textContent !== label) option.textContent = label;
+                option.style.color = variant && remaining >= Math.max(1, variant.minimum - (cart.get(variant.id)?.quantity ?? 0))
+                    ? '#166534' : variant ? '#b91c1c' : '';
+            }
+
+            const quantity = orderQuantity.valueAsNumber;
+            const { remaining, limitingMaterial } = selectedVariant ? photocopyCapacity(selectedVariant, reserved) : { remaining: 0 };
+            const minimum = Math.max(1, (selectedVariant?.minimum ?? 1) - (cart.get(selectedVariant?.id)?.quantity ?? 0));
+            orderQuantity.min = String(minimum);
+            orderQuantity.max = String(Math.max(minimum, remaining));
+            orderQuantity.disabled = !selectedVariant || remaining < minimum;
+            confirmOptions.disabled = orderQuantity.disabled || !Number.isInteger(quantity) || quantity < minimum || quantity > remaining;
+
+            let message = photocopyStockLabel(selectedVariant, remaining);
+            if (!selectedVariant) {
+                message = 'Ask an administrator to configure this size and print type.';
+            } else if (!remaining) {
+                if (limitingMaterial?.stock === 0) message = `${limitingMaterial.name} is out of stock.`;
+                else if (limitingMaterial) message = `Insufficient ${limitingMaterial.name} for another copy.`;
+                else message = 'No copies available to add.';
+            } else if (remaining < minimum) {
+                message = `Only ${remaining} available. Minimum additional quantity is ${minimum}.`;
+            } else if (quantity > remaining) {
+                message = `Only ${remaining} ${remaining === 1 ? 'copy is' : 'copies are'} available to add.`;
+            } else if (!Number.isInteger(quantity) || quantity < minimum) {
+                message = `Enter a whole quantity of at least ${minimum}.`;
+            }
+            if (photocopyAvailability.textContent !== message) photocopyAvailability.textContent = message;
+            photocopyAvailability.classList.toggle('is-unavailable', confirmOptions.disabled);
+        }
+
         function refreshOptionPreview() {
+            document.getElementById('orderVariantStock').hidden = !!photocopyOptions;
+            photocopyAvailability.hidden = !photocopyOptions;
             const copies = isPhotoPrinting ? (selectedVariant?.copies ?? photoPrintSizes[orderSize.value.slice('unconfigured:'.length)]?.copies ?? 1) : 1;
             document.getElementById('orderVariantQuantityLabel').textContent = isRushId ? 'Number of sets' : copies > 1 ? `Sets of ${copies} prints` : 'Quantity';
             if (!selectedVariant) {
@@ -366,6 +439,7 @@
                 description.textContent = rushId ? rushId.contents : '';
                 description.hidden = !rushId;
                 orderQuantity.disabled = confirmOptions.disabled = true;
+                if (photocopyOptions) refreshPhotocopyAvailability();
                 return;
             }
             const existing = cart.get(selectedVariant.id);
@@ -380,6 +454,10 @@
             const description = document.getElementById('orderVariantDescription');
             description.textContent = selectedVariant.description ?? '';
             description.hidden = !selectedVariant.description;
+            if (photocopyOptions) {
+                refreshPhotocopyAvailability();
+                return;
+            }
             orderQuantity.min = String(minimum);
             orderQuantity.max = String(remaining);
             orderQuantity.disabled = confirmOptions.disabled = remaining < minimum;
@@ -401,6 +479,9 @@
             refreshOptionPreview();
         }
 
+        orderQuantity.addEventListener('input', () => {
+            if (photocopyOptions) refreshPhotocopyAvailability();
+        });
         orderSize.addEventListener('change', updateOrderSize);
         orderPrintType.addEventListener('change', () => {
             selectedVariant = photocopyOptions[orderSize.value]?.[orderPrintType.value];
@@ -586,9 +667,10 @@
             const freshProducts = {products: productBatches.flatMap(batch => batch.products)};
             if (signal.aborted || document.hidden || version !== catalogVersion || location.href !== url || catalog.hasAttribute('aria-busy') || checkoutForm.dataset.submitting === 'true') return;
             // Replace only catalog results; never rebuild or clear the current order.
+            const template = document.createElement('template');
+            template.innerHTML = freshCatalog.html;
+            const freshPhotocopy = template.content.querySelector('[data-photocopy-options]');
             if (!catalog.contains(document.activeElement) && !document.querySelector('.floating-description-panel:not([hidden])')) {
-                const template = document.createElement('template');
-                template.innerHTML = freshCatalog.html;
                 catalog.replaceChildren(template.content);
             }
             const products = new Map(freshProducts.products.map(product => [String(product.id), product]));
@@ -598,6 +680,7 @@
                 entry.unavailable = !product;
                 entry.stock = product ? Number(product.stock) : 0;
                 entry.minimum = product?.minimum ?? entry.minimum;
+                entry.materials = product?.materials ?? entry.materials;
                 entry.priceChanged = !!product && Math.round(Number(product.price) * 100) !== entry.defaultPriceInCents;
                 const row = [...orderList.children].find(row => row.dataset.orderProductId === id);
                 const input = row?.querySelector('.qty-box input');
@@ -610,6 +693,11 @@
             });
             catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
             updateOrderAvailability();
+            if (optionsDialog.open && photocopyOptions && freshPhotocopy) {
+                photocopyOptions = JSON.parse(freshPhotocopy.dataset.photocopyOptions);
+                selectedVariant = photocopyOptions[orderSize.value]?.[orderPrintType.value];
+                refreshOptionPreview();
+            }
         }));
 
         const restoreDraft = async () => {
@@ -637,7 +725,7 @@
                         const product = available.get(productId);
                         const amount = Number(saved.quantity);
                         if (!product || !Number.isFinite(amount) || product.stock < 1) return;
-                        cart.set(productId, {name: product.name, editablePrice: !!product.editable_price, defaultPriceInCents: Math.round(Number(product.price) * 100), priceInCents: product.editable_price && typeof saved.unitPrice === 'number' && Number.isFinite(saved.unitPrice) && saved.unitPrice >= 0 && saved.unitPrice <= 999999.99 ? Math.round(saved.unitPrice * 100) : Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock, minimum: product.minimum});
+                        cart.set(productId, {name: product.name, editablePrice: !!product.editable_price, defaultPriceInCents: Math.round(Number(product.price) * 100), priceInCents: product.editable_price && typeof saved.unitPrice === 'number' && Number.isFinite(saved.unitPrice) && saved.unitPrice >= 0 && saved.unitPrice <= 999999.99 ? Math.round(saved.unitPrice * 100) : Math.round(Number(product.price) * 100), quantity: Math.min(product.stock, Math.floor(amount)), stock: product.stock, minimum: product.minimum, materials: product.materials});
                     });
                     customerType.value = draft.customerType === 'reseller' ? 'reseller' : 'regular';
                 }
@@ -719,7 +807,7 @@
                     orderPrintType.dispatchEvent(new Event('change'));
                 }
             } else {
-                selectedVariant = {id: data.productId, name: data.productName, type: data.productType, price: data.price, stock: Number(data.stock), editable: data.editablePrice === 'true', minimum: Number(data.minimum)};
+                selectedVariant = {id: data.productId, name: data.productName, type: data.productType, price: data.price, stock: Number(data.stock), editable: data.editablePrice === 'true', minimum: Number(data.minimum), materials: JSON.parse(data.materials)};
                 refreshOptionPreview();
             }
             optionsDialog.showModal();
@@ -735,11 +823,12 @@
         optionsForm.addEventListener('submit', event => {
             event.preventDefault();
             if (!optionsDialog.open || confirmOptions.disabled) return;
-            const {id: productId, name, price, stock, editable, minimum} = selectedVariant;
+            const {id: productId, name, price, stock, editable, minimum, materials} = selectedVariant;
             const defaultPriceInCents = Math.round(Number(price) * 100);
-            const entry = cart.get(productId) ?? {name, editablePrice: editable, defaultPriceInCents, priceInCents: defaultPriceInCents, quantity: 0, stock, minimum};
+            const entry = cart.get(productId) ?? {name, editablePrice: editable, defaultPriceInCents, priceInCents: defaultPriceInCents, quantity: 0, stock, minimum, materials};
             const quantity = Number(orderQuantity.value);
             if (!Number.isInteger(quantity) || quantity < 1 || entry.quantity + quantity < minimum || entry.quantity + quantity > stock) return;
+            entry.materials = materials;
             entry.quantity += quantity;
             cart.set(productId, entry);
             optionsDialog.close();

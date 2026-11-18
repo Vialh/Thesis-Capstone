@@ -122,6 +122,16 @@ class Product extends Model
         return $this->belongsToMany(RawMaterial::class)->automaticConsumption()->withPivot('quantity_per_unit', 'print_width_ft', 'print_height_ft', 'allowance_cm')->withTimestamps();
     }
 
+    public function orderMaterialRequirements(): array
+    {
+        return $this->rawMaterials->map(fn ($material) => [
+            'id' => $material->id,
+            'name' => $material->name,
+            'stock' => $material->archived_at ? 0 : (int) round((float) $material->quantity * 1000),
+            'perUnit' => (int) round((float) $material->pivot->quantity_per_unit * 1000),
+        ])->all();
+    }
+
     public function availableQuantity(): int
     {
         if ($this->rawMaterials->isEmpty()) {

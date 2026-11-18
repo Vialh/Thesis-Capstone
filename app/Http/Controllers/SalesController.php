@@ -40,11 +40,13 @@ class SalesController extends Controller
         $basePhotocopies = Product::with('rawMaterials')->whereNull('archived_at')->whereRaw('LOWER(TRIM(name)) = ?', ['photocopy'])->orderBy('id')->get();
         $photocopyCardProducts = $basePhotocopies->all();
         $photocopyOptions = [];
+        $matchingPhotocopies = false;
         foreach ($photocopyProducts as $product) {
             $variant = PhotocopyVariants::identify($product->name);
-            if (($size !== '' && $size !== $variant['size']) || ($searchTerm !== ''
-                && ! str_contains(mb_strtolower($product->name.' '.PhotocopyVariants::TYPES[$variant['type']]), mb_strtolower($searchTerm)))) {
-                continue;
+            if (($size === '' || $size === $variant['size']) && ($searchTerm === ''
+                || str_contains(mb_strtolower($product->name.' '.PhotocopyVariants::TYPES[$variant['type']]), mb_strtolower($searchTerm)))) {
+                $matchingPhotocopies = true;
+                $photocopyCardProducts[] = $product;
             }
             $photocopyOptions[$variant['size']][$variant['type']] ??= [
                 'id' => (string) $product->id, 'name' => $product->name, 'price' => $product->price,
@@ -52,8 +54,8 @@ class SalesController extends Controller
                 'minimum' => $product->minimumOrderQuantity(),
                 'type' => $product->product_type,
                 'description' => $product->description,
+                'materials' => $product->orderMaterialRequirements(),
             ];
-            $photocopyCardProducts[] = $product;
         }
         $sizedProducts = $sized->products();
         $sizedGroups = [];
@@ -79,12 +81,13 @@ class SalesController extends Controller
                 'id' => (string) $product->id, 'name' => $product->name, 'size' => $variant['size'],
                 'price' => $product->price, 'stock' => $product->availableQuantity(), 'editable' => $product->hasEditableSalePrice(),
                 'description' => $key === 'rush-id' ? $rushIdPreset['contents'] : $product->description,
+                'materials' => $product->orderMaterialRequirements(),
                 'copies' => $key === 'photo-printing' ? $photoPreset['copies'] : 1,
                 'minimum' => $product->minimumOrderQuantity(),
                 'type' => $product->product_type,
             ];
         }
-        $showPhotocopy = $photocopyOptions || ($basePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
+        $showPhotocopy = $matchingPhotocopies || ($basePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
         $availableIds = app(ProductInventorySummary::class)->matchingIds('available');
         $products = Product::with('rawMaterials')->whereNull('archived_at')
             ->whereNotIn('id', [...$photocopyProducts->modelKeys(), ...$basePhotocopies->modelKeys(), ...$sizedProducts->modelKeys()])
@@ -114,6 +117,7 @@ class SalesController extends Controller
         return response()->json(['products' => $products->map(fn ($product) => [
             'id' => $product->id, 'name' => $product->name, 'price' => $product->price, 'stock' => $product->availableQuantity(), 'editable_price' => $product->hasEditableSalePrice(),
             'minimum' => $product->minimumOrderQuantity(),
+            'materials' => $product->orderMaterialRequirements(),
         ])->values()])->header('Cache-Control', 'no-store, private');
     }
 
