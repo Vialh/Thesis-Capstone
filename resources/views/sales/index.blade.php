@@ -353,7 +353,7 @@
         const invalidPhotoPrintingSettings = @js($errors->has('photo_paper'));
         const invalidRushIdSettings = @js($errors->has('rush_id_paper'));
         const reopenOptions = @js(session('reopen_order_options'));
-        let photocopyOptions, sizeOptions, selectedVariant, productFamily, isPhotoPrinting, isRushId;
+        let photocopyOptions, sizeOptions, selectedVariant, productFamily, showOptionAvailability, isPhotoPrinting, isRushId;
 
         const orderOptionAvailability = document.getElementById('orderOptionAvailability');
 
@@ -439,9 +439,9 @@
         }
 
         function refreshOptionPreview() {
-            const hasOptions = !!(photocopyOptions || sizeOptions);
-            document.getElementById('orderVariantStock').hidden = hasOptions;
-            orderOptionAvailability.hidden = !hasOptions;
+            const stock = document.getElementById('orderVariantStock');
+            stock.hidden = showOptionAvailability;
+            orderOptionAvailability.hidden = !showOptionAvailability;
             const copies = isPhotoPrinting ? (selectedVariant?.copies ?? photoPrintSizes[orderSize.value.slice('unconfigured:'.length)]?.copies ?? 1) : 1;
             document.getElementById('orderVariantQuantityLabel').textContent = isRushId ? 'Number of sets' : copies > 1 ? `Sets of ${copies} prints` : 'Quantity';
             if (!selectedVariant) {
@@ -452,7 +452,12 @@
                 const description = document.getElementById('orderVariantDescription');
                 description.textContent = rushId ? rushId.contents : '';
                 description.hidden = !rushId;
-                refreshOptionAvailability();
+                if (showOptionAvailability) {
+                    refreshOptionAvailability();
+                } else {
+                    stock.textContent = 'Ask an administrator to configure this size.';
+                    orderQuantity.disabled = confirmOptions.disabled = true;
+                }
                 return;
             }
             const existing = cart.get(selectedVariant.id);
@@ -462,14 +467,14 @@
             const description = document.getElementById('orderVariantDescription');
             description.textContent = selectedVariant.description ?? '';
             description.hidden = !selectedVariant.description;
-            if (hasOptions) {
+            if (showOptionAvailability) {
                 refreshOptionAvailability();
                 return;
             }
             const remaining = Math.max(0, selectedVariant.stock - (existing?.quantity ?? 0));
             const minimum = Math.max(1, selectedVariant.minimum - (existing?.quantity ?? 0));
             const unlimited = selectedVariant.type === 'service' && selectedVariant.stock === @js(\App\Models\Product::UNLIMITED_SERVICE_QUANTITY);
-            document.getElementById('orderVariantStock').textContent = (unlimited ? 'Service available' : remaining ? `${remaining} available to add` : 'No stock available to add')
+            stock.textContent = (unlimited ? 'Service available' : remaining ? `${remaining} available to add` : 'No stock available to add')
                 + (selectedVariant.minimum > 1 ? ` · Minimum order: ${selectedVariant.minimum}` : '');
             orderQuantity.min = String(minimum);
             orderQuantity.max = String(remaining);
@@ -493,7 +498,7 @@
         }
 
         orderQuantity.addEventListener('input', () => {
-            if (photocopyOptions || sizeOptions) refreshOptionAvailability();
+            if (showOptionAvailability) refreshOptionAvailability();
         });
         orderSize.addEventListener('change', updateOrderSize);
         orderPrintType.addEventListener('change', () => {
@@ -683,7 +688,7 @@
             const template = document.createElement('template');
             template.innerHTML = freshCatalog.html;
             const freshPhotocopy = template.content.querySelector('[data-photocopy-options]');
-            const freshSizedProduct = optionsDialog.open && sizeOptions
+            const freshSizedProduct = optionsDialog.open && showOptionAvailability && sizeOptions
                 ? [...template.content.querySelectorAll('[data-sized-product-options]')].find(item => item.dataset.productFamily === productFamily)
                 : null;
             if (!catalog.contains(document.activeElement) && !document.querySelector('.floating-description-panel:not([hidden])')) {
@@ -779,10 +784,12 @@
             photocopyOptions = data.photocopyOptions ? JSON.parse(data.photocopyOptions) : null;
             sizeOptions = data.sizedProductOptions ? JSON.parse(data.sizedProductOptions) : null;
             productFamily = data.productFamily;
+            const isTarpaulin = productFamily === 'tarpaulin';
+            showOptionAvailability = !isTarpaulin && !!(photocopyOptions || sizeOptions);
             isPhotoPrinting = productFamily === 'photo-printing';
             isRushId = productFamily === 'rush-id';
             if (photocopySettings) photocopySettings.hidden = !photocopyOptions;
-            if (tarpaulinSettings) tarpaulinSettings.hidden = data.productFamily !== 'tarpaulin';
+            if (tarpaulinSettings) tarpaulinSettings.hidden = !isTarpaulin;
             if (photoPrintingSettings) photoPrintingSettings.hidden = !isPhotoPrinting;
             if (rushIdSettings) rushIdSettings.hidden = !isRushId;
             document.getElementById('orderOptionsTitle').textContent = item.querySelector('.product-name').textContent.trim();
@@ -798,7 +805,7 @@
                         sizeOptions.some(other => other.id !== option.id && other.size === option.size)
                             ? `${option.size} · ${option.name}` : option.size, option.id
                     ));
-                if (data.productFamily === 'tarpaulin' || isPhotoPrinting || isRushId) {
+                if (isTarpaulin || isPhotoPrinting || isRushId) {
                     const available = new Map(choices.map(option => [option.textContent, option]));
                     const sizes = isRushId ? Object.keys(rushIdSets) : isPhotoPrinting ? Object.keys(photoPrintSizes) : tarpaulinSizes;
                     const presets = sizes.map(label => {
@@ -811,14 +818,14 @@
                             }
                             return configured;
                         }
-                        return new Option(label, 'unconfigured:' + label);
+                        return new Option(isTarpaulin ? label + ' (not configured)' : label, 'unconfigured:' + label);
                     });
                     choices.splice(0, choices.length, ...presets, ...available.values());
                 }
-                choices.forEach(option => { option.dataset.label = option.textContent; });
+                if (showOptionAvailability) choices.forEach(option => { option.dataset.label = option.textContent; });
                 orderSize.replaceChildren(...choices);
                 if (photocopyOptions) orderSize.value = preferred?.size ?? paperSizes.find(size => photocopyOptions[size]) ?? paperSizes[0];
-                else if (data.productFamily === 'tarpaulin' || isPhotoPrinting || isRushId) {
+                else if (isTarpaulin || isPhotoPrinting || isRushId) {
                     const firstConfigured = choices.find(option => !option.value.startsWith('unconfigured:'));
                     if (firstConfigured) orderSize.value = firstConfigured.value;
                 }
@@ -831,7 +838,7 @@
                 selectedVariant = {id: data.productId, name: data.productName, type: data.productType, price: data.price, stock: Number(data.stock), editable: data.editablePrice === 'true', minimum: Number(data.minimum), materials: JSON.parse(data.materials)};
                 refreshOptionPreview();
             }
-            if (sizeOptions && selectedVariant && !orderQuantity.disabled && orderQuantity.valueAsNumber < Number(orderQuantity.min)) {
+            if (showOptionAvailability && sizeOptions && selectedVariant && !orderQuantity.disabled && orderQuantity.valueAsNumber < Number(orderQuantity.min)) {
                 orderQuantity.value = orderQuantity.min;
                 refreshOptionAvailability();
             }
