@@ -24,7 +24,6 @@
         .admin-menu form { margin: 0; }
         .pos-layout { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 20px; }
         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
-        .search-wrap { display: flex; gap: 10px; margin-bottom: 18px; }
         input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 1rem; background: white; }
         .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .item { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px 14px; align-items: center; padding: 18px; border: 1px solid #e4e8ef; border-radius: 12px; background: #f9fbff; }
@@ -85,10 +84,19 @@
         <div class="pos-layout">
             <section class="panel">
                 <form class="search-wrap search-control" id="salesSearchForm" role="search" method="GET" action="{{ route('sales.index') }}">
-                    <input type="search" id="productSearch" name="search" value="{{ $searchTerm }}" placeholder="Search products..." aria-label="Search item">
+                    <input type="search" id="productSearch" name="search" value="{{ $searchTerm }}" placeholder="Search items..." aria-label="Search item">
+                    <input type="hidden" name="product_type" value="{{ $productType }}">
+                    @if($size !== '')<input type="hidden" name="size" value="{{ $size }}">@endif
                     <button type="submit" id="searchProducts">Search</button>
                 </form>
 
+                <form class="catalog-type-filters" id="catalogTypeFilters" method="GET" action="{{ route('sales.index') }}" aria-label="Filter catalog by item type">
+                    <input type="hidden" name="search" value="{{ $searchTerm }}">
+                    @if($size !== '')<input type="hidden" name="size" value="{{ $size }}">@endif
+                    @foreach(['product' => 'Products', 'service' => 'Services'] as $type => $label)
+                        <button type="submit" name="product_type" data-type="{{ $type }}" value="{{ $productType === $type ? '' : $type }}" aria-pressed="{{ $productType === $type ? 'true' : 'false' }}" aria-controls="salesCatalog" @class(['secondary' => $productType !== $type])>{{ $label }}</button>
+                    @endforeach
+                </form>
                 <div id="salesCatalog" aria-live="polite">@include('sales.catalog')</div>
                 <p id="catalogStatus" role="status"></p>
             </section>
@@ -244,6 +252,18 @@
         const productSearch = document.getElementById('productSearch');
         const catalog = document.getElementById('salesCatalog');
         const catalogStatus = document.getElementById('catalogStatus');
+        const typeFilters = document.getElementById('catalogTypeFilters');
+        const typeButtons = typeFilters.querySelectorAll('button[data-type]');
+        let productType = @js($productType);
+        const setProductType = (type) => {
+            productType = type;
+            typeButtons.forEach(button => {
+                const active = button.dataset.type === type;
+                button.setAttribute('aria-pressed', String(active));
+                button.classList.toggle('secondary', !active);
+                button.value = active ? '' : button.dataset.type;
+            });
+        };
         let catalogController;
         let catalogVersion = 0;
         let searchTimer;
@@ -256,20 +276,34 @@
             try {
                 const response = await window.RequestErrors.fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
                 const result = await window.RequestErrors.json(response);
+                if (catalogController !== controller) return;
                 catalog.innerHTML = result.html;
                 catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
+                setProductType(new URL(url).searchParams.get('product_type') || '');
                 if (updateHistory) history.pushState({}, '', url);
                 catalogStatus.textContent = '';
             } catch (error) {
-                if (error.name !== 'AbortError') window.RequestErrors.show(catalogStatus, error, 'Could not load products. Please search again or retry the page link.');
+                if (catalogController === controller && error.name !== 'AbortError') {
+                    setProductType(new URLSearchParams(location.search).get('product_type') || '');
+                    window.RequestErrors.show(catalogStatus, error, 'Could not load items. Please try again.');
+                }
             } finally { if (catalogController === controller) catalog.removeAttribute('aria-busy'); }
         };
         const filterProducts = () => {
             clearTimeout(searchTimer);
             const url = new URL(@js(route('sales.index')));
             if (productSearch.value.trim()) url.searchParams.set('search', productSearch.value.trim());
+            if (productType) url.searchParams.set('product_type', productType);
+            const size = new URLSearchParams(location.search).get('size');
+            if (size) url.searchParams.set('size', size);
             loadCatalog(url);
         };
+        typeFilters.addEventListener('submit', event => {
+            if (!event.submitter) return;
+            event.preventDefault();
+            setProductType(event.submitter.value);
+            filterProducts();
+        });
         productSearch.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(filterProducts, 300); });
         document.getElementById('salesSearchForm').addEventListener('submit', event => { event.preventDefault(); filterProducts(); });
         catalog.addEventListener('click', event => {
@@ -281,6 +315,7 @@
             clearTimeout(searchTimer);
             const url = new URL(location.href);
             productSearch.value = url.searchParams.get('search') || '';
+            setProductType(url.searchParams.get('product_type') || '');
             loadCatalog(url, false);
         });
 

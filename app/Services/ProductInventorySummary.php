@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class ProductInventorySummary
 {
-    public function flagsQuery(): \Illuminate\Database\Eloquent\Builder
+    public function flagsQuery(string $type = 'product'): \Illuminate\Database\Eloquent\Builder
     {
-        return Product::physical()->whereNull('products.archived_at')
-            ->select(['products.id', 'products.stock', 'products.low_stock_threshold'])
+        return Product::where('products.product_type', $type)->whereNull('products.archived_at')
+            ->select(['products.id', 'products.product_type', 'products.stock', 'products.low_stock_threshold'])
             ->withExists([
                 'rawMaterials as has_materials',
                 'rawMaterials as missing_materials' => fn ($query) => $query->where(function ($query) {
@@ -25,11 +25,14 @@ class ProductInventorySummary
             ]);
     }
 
-    public function matchingIds(string $status): \Illuminate\Database\Query\Builder
+    private const AVAILABLE = "(CASE WHEN has_materials = TRUE THEN missing_materials = FALSE ELSE stock > 0 OR product_type = 'service' END)";
+    private const LOW = "(CASE WHEN has_materials = TRUE THEN low_materials = TRUE ELSE stock <= low_stock_threshold AND product_type = 'product' END)";
+
+    public function matchingIds(string $status, string $type = 'product'): \Illuminate\Database\Query\Builder
     {
-        $available = '(CASE WHEN has_materials = TRUE THEN missing_materials = FALSE ELSE stock > 0 END)';
-        $low = '(CASE WHEN has_materials = TRUE THEN low_materials = TRUE ELSE stock <= low_stock_threshold END)';
-        $query = DB::query()->fromSub($this->flagsQuery(), 'inventory')->select('id');
+        $available = self::AVAILABLE;
+        $low = self::LOW;
+        $query = DB::query()->fromSub($this->flagsQuery($type), 'inventory')->select('id');
         return match ($status) {
             'out_of_stock' => $query->whereRaw('NOT '.$available),
             'available' => $query->whereRaw($available),
@@ -39,11 +42,11 @@ class ProductInventorySummary
         };
     }
 
-    public function counts(): array
+    public function counts(string $type = 'product'): array
     {
-        $flags = $this->flagsQuery();
-        $available = '(CASE WHEN has_materials = TRUE THEN missing_materials = FALSE ELSE stock > 0 END)';
-        $low = '(CASE WHEN has_materials = TRUE THEN low_materials = TRUE ELSE stock <= low_stock_threshold END)';
+        $flags = $this->flagsQuery($type);
+        $available = self::AVAILABLE;
+        $low = self::LOW;
         $row = DB::query()->fromSub($flags, 'inventory')->selectRaw("COUNT(*) AS total,
             COALESCE(SUM(CASE WHEN {$available} THEN 1 ELSE 0 END), 0) AS available,
             COALESCE(SUM(CASE WHEN {$available} AND {$low} THEN 1 ELSE 0 END), 0) AS limited")->first();

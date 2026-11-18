@@ -1,0 +1,2649 @@
+=== PDF PAGE 1 ===
+ 
+DigitalShift: An Innovative Inventory System for Camayo MagicTouch 
+Computer Services 
+A Capstone Project 
+Presented to the Faculty of the 
+Information and Communications Technology Program 
+STI College Santa Rosa 
+ 
+In Partial Fulfilment 
+of the Requirements for the Degree 
+Bachelor of Science in Information Technology 
+Marc Erick Neil Celestino  
+Vialh D. Gonzales 
+Keith Andrew G. Halili  
+Kim Andrew M. Tuazon 
+ 
+NOVEMBER 2026 
+ 
+=== PDF PAGE 2 ===
+ 
+ 
+STI College Santa Rosa ii  
+   
+ 
+ENDORSEMENT FORM FOR ORAL DEFENSE 
+ 
+ 
+TITLE OF RESEARCH:   DigitalShift: An innovative Inventory System for 
+Camayo MagicTouch Computer Services 
+ 
+ 
+NAME OF PROPONENTS: Marc Erick Neil Celestino  
+Vialh D. Gonzales 
+Keith Andrew G. Halili  
+Kim Andrew M. Tuazon    
+ 
+ 
+In Partial Fulfilment of the Requirements  
+for the degree Bachelor of Science in Information Technology 
+has been examined and is recommended for Oral Defense. 
+ 
+ 
+ 
+ENDORSED BY: 
+ 
+ 
+Jhon Wayne Carzon 
+Capstone Project Adviser 
+ 
+ 
+APPROVED FOR ORAL DEFENSE: 
+ 
+ 
+ 
+Meljoi L. Retita 
+Capstone Project Coordinator 
+ 
+ 
+ 
+NOTED BY: 
+ 
+ 
+ 
+Mr. Rostelito N. Lazaga 
+Program Head 
+ 
+ 
+NOVEMBER 2026 
+=== PDF PAGE 3 ===
+ 
+ 
+STI College Santa Rosa iii  
+   
+ 
+APPROVAL SHEET 
+This capstone project proposal titled DigitalShift: An Innovative Inventory System for 
+Camayo MagicTouch Computer Services, prepared and submitted by Marc Erick Neil 
+Celestino, Vialh D. Gonzales, Keith Andrew G. Halili , and Kim Andrew M. Tuazon , 
+in partial fulfillment of the requirements for the degree of Bachelor of Science in 
+Information Technology, has been examined and is recommended for acceptance and 
+approval. 
+Jhon Wayne Carzon 
+Capstone Project Adviser 
+Accepted and approved by the Capstone Project Review Panel 
+in partial fulfillment of the requirements for the degree of  
+Bachelor of Science in Information Technology 
+ 
+Ms. Meljoi L. Retita Mr. Jaycey Velandres 
+Panel Member Panel Member 
+  
+Ms. Madelyn Navallo 
+Lead Panelist 
+ 
+Noted: 
+Ms. Meljoi L. Retita Mr. Rostelito N. Lazaga 
+Capstone Project Coordinator Program Head 
+ 
+  NOVEMBER 2026 
+=== PDF PAGE 4 ===
+ 
+ 
+STI College Santa Rosa iv  
+   
+ 
+ACKNOWLEDGEMENTS 
+The researchers would like to thank the following:   
+Capstone Project Coordinator, Meljoi L. Retita 
+Capstone Project Adviser, <state his/her contributions to your research>;   
+Capstone Project Review Panel, <state their contributions to your research>; 
+Parents and/or Guardian, <state their contributions to your research>;   
+Friends and inspirations, <state their contributions to your research>; and 
+Others <state his/her contributions to your research>. 
+=== PDF PAGE 5 ===
+ 
+ 
+STI College Santa Rosa v  
+   
+ 
+ABSTRACT 
+Title of research: DigitalShift: An innovative Inventory System for 
+Camayo MagicTouch Computer Services 
+ 
+Researchers:  Marc Erick Neil Celestino  
+Vialh D. Gonzales 
+Keith Andrew G. Halili  
+Kim Andrew M. Tuazon 
+ 
+Degree:  Bachelor of Science in Information Technology 
+ 
+Date of Completion: NOVEMBER 2026 
+ 
+Keywords: Inventory Management System, Sales Management, Web-Based 
+application, Laravel, raw material monitoring, role-based access 
+control, Agile methodology, printing business 
+ 
+This capstone project focuses on the development of a web-based sales and inventory management 
+system for Camayo Magic Touch Printing Services. The project addresses the need to organize 
+product records, monitor printing materials, record sales transaction s, and provide accessible 
+information for daily business operations. Its primary objective is to integrate these activities into 
+a centralized platform that supports inventory monitoring, transaction recording, and managerial 
+decision-making. 
+ 
+The system was developed using PHP and the Laravel framework, with a database supporting 
+interconnected records for products, raw materials, sales, stock movements, and user accounts. Its 
+implementation includes product categorization, material requirements for printing products, stock 
+adjustments, bulk restocking, sales processing, and report generation. Role -based access controls 
+assign permissions to authorized users, while activity histories support accountability and 
+transaction traceability. Automated  test cases cover key workflows, including sales checkout, 
+material consumption, inventory updates, account access, and reporting. 
+ 
+The resulting application brings sales and inventory information together in a single workspace. It 
+provides stock warnings, records material usage associated with applicable products, and presents 
+summaries that help users review sales and replenishment needs. Account management and backup 
+and restoration features provide additional support for maintaining business records. 
+ 
+=== PDF PAGE 6 ===
+ 
+ 
+STI College Santa Rosa vi  
+   
+ 
+The project demonstrates how an integrated web application can support the operational 
+requirements of a printing business. By connecting sales transactions with product and material 
+records, the system provides a foundation for more organized monitoring a nd informed planning. 
+Further evaluation during actual shop operations is recommended to determine its usability, 
+reliability, and effect on operational efficiency. 
+ 
+=== PDF PAGE 7 ===
+ 
+ 
+STI College Santa Rosa vii  
+   
+ 
+TABLE OF CONTENTS 
+ Page 
+Title Page i 
+Endorsement form for Oral Defense ii 
+Abstract iii 
+Approval Sheet iv 
+Acknowledgments v 
+Table of Contents vi  
+List of Figures vii  
+List of Tables viii 
+List of Notations Ix 
+Introduction  
+ Project Context 1 
+ Purpose and Description 3 
+ Objectives 5 
+ Scope and Limitations 
+Review of Related Literature/Studies/Systems 
+7 
+ 9 
+Methodology  
+ Technical Background 14 
+ Requirements Analysis 20 
+ Requirements Documentation 23 
+ Design of Software, System, Product, and/or Processes 23 
+ Development  
+Results and Discussion  
+ Testing  
+ Description of Prototype  
+ Implementation Plan  
+ Implementation Results  
+Conclusion  
+References  
+Appendices  
+=== PDF PAGE 8 ===
+ 
+ 
+STI College Santa Rosa viii  
+   
+ 
+ Resource Persons  
+ Relevant Source Code  
+ Evaluation Tool/Test Documents  
+ Sample Input/Output/Reports  
+ User’s Guide  
+ Personal Technical Vitae  
+  
+ 
+=== PDF PAGE 9 ===
+ 
+STI College Santa Rosa 1  
+   
+ 
+INTRODUCTION 
+Project Context 
+In the current landscape of rapid technological growth, local enterprises are increasingly pivoting 
+toward automated platforms to optimize their output and expand their service range. This transition 
+is a vital step in upgrading traditional business proces ses, allowing for a more professional and 
+seamless customer journey. Consequently, small scale service providers are migrating to these 
+digital tools to address the growing necessity for rapid transaction speeds, dependable data 
+management, and overall functional efficiency. 
+Camayo Magic Touch Computer Services is a local business established in 2007, owned and 
+operated by Juanito Farraga. Inspired by the owner’s personal venture, it began as a small operation 
+at Target Mall, which served as its original location. While the sh op initially offered localized 
+services like ID pictures, photo editing, and pictorials, it has significantly expanded over the years. 
+Today, it offers a wide range of products including photocopying, souvenirs, invitation cards, 
+signage making, subdivisio n stickers, vehicle sticker printing, and custom tarpaulin printing. 
+Through its continuous growth, the business permanently established its storefront operations at 
+Super 8 Balibago Complex, Santa Rosa, Laguna. 
+The shop operates daily from 8:00 AM to 8:00 PM, serving an average of more than 100 customers 
+per day. Production volume is substantial, with total daily tasks reaching up to 50 customers for 
+standard photocopying services alone. While the business accept s specific payment methods 
+including cash and bank transfers it currently relies on manual and conventional methods for its 
+core operations. Sales transactions are recorded through handwritten logbooks and handbooks, and 
+inventory is monitored through physical counting and informal Excel methods. 
+This manual approach often leads to operational challenges, such as delays in transaction 
+processing during peak hours, difficulties in retrieving past sales records, and uncertainty in 
+tracking material consumption. Relying on physical records for high vo lume daily tasks increases 
+the risk of human error and inconsistent financial reporting. As the business continues to grow, 
+these limitations become more apparent, highlighting the need for a structured digital solution. 
+The implementation of a digital system will help Camayo MagicTouch Computer Services manage 
+=== PDF PAGE 10 ===
+ 
+ 
+STI College Santa Rosa 2 
+ 
+orders more effectively, update material inventory in real time, and maintain accurate sales records. 
+By digitizing these processes, the business can improve service efficiency, organize its daily 
+operations, and provide customers with a more reliable and professional experience. Furthermore, 
+an automated system will provide the owner with clear sales summaries and inventory status, 
+supporting better decision-making and long-term sustainability. 
+In the context of local commerce, the transition from manual record -keeping to automated 
+processing is no longer just an advantage but a necessity for sustainable growth. For specialized 
+service providers like printing shops, managing a diverse inventory of sublimation blanks and paper 
+stocks while simultaneously handling high-volume daily transactions requires a level of precision 
+that physical logbooks often fail to provide. By adopting a dedicated digital infrastructure, 
+businesses can minimize the risks  of data loss and financial discrepancies, allowing the 
+management to focus more on creative expansion and service quality rather than administrative 
+troubleshooting. 
+ 
+Purpose and Description 
+The purpose of DigitalShift: An Innovative Inventory System for Camayo MagicTouch Computer 
+Services was to improve the daily operations of the business by replacing manual processes with a 
+simple and organized digital system. The project was developed to make sales transactions faster, 
+inventory monitoring easier, and report generation  more accurate. It served as a practical solution 
+that helped the business manage its services, materials, and financial records in a more efficient 
+and reliable manner. 
+DigitalShift functioned as a combined sales and inventory management system. It automatically 
+recorded every transaction whenever a service was completed, calculated transaction totals, and 
+securely stored the information for future reference. At the same time, the sy stem monitored 
+printing materials such as paper, ink, tarpaulin sheets, and other supplies. Whenever materials were 
+used, the system updated the remaining stock to help prevent shortages or overstocking. It also 
+generated daily, weekly, and monthly summaries that allowed the business owner to monitor sales 
+performance and inventory status more effectively. 
+One of the strengths of the project was its user -friendly design. The system was developed to be 
+=== PDF PAGE 11 ===
+ 
+ 
+STI College Santa Rosa 3 
+ 
+easy to understand and operate, even for users with limited technical knowledge. Its layout was 
+simple, organized, and based on the actual workflow of Camayo MagicTouch Computer Services. 
+This made the system practical for everyday use and minimized the ne ed for complicated training 
+or extensive technical knowledge. 
+What made DigitalShift unique was that it was customized specifically for the needs of a printing 
+service business. Unlike general inventory systems that primarily focused on retail products, 
+DigitalShift considered service -based transactions and the specific materials required  in printing 
+operations. The system tracked various printing supplies, managed customized stock levels, and 
+monitored essential resources needed to complete customer orders efficiently. 
+The project was innovative because it transformed the business's fully manual processes into a 
+digital system capable of providing real -time information. Instead of relying on handwritten 
+receipts and manual stock counting, the business was able to access organized records and more 
+accurate data through the system. This reduced recording errors, saved time, and improved the 
+overall workflow. The integration of sales and inventory management into a single system also 
+eliminated the need to maintain separate records, resulting in more streamlined and consistent 
+operations. 
+The project was relevant because many small printing businesses continued to rely on traditional 
+methods of recording sales and monitoring supplies. As customer demand increased and 
+competition became greater, businesses needed efficient tools to maintain productivity and provide 
+better services. DigitalShift addressed this need by providing a practical and affordable solution 
+that supported smoother transactions, better monitoring of materials, and clearer financial tracking. 
+Overall, DigitalShift was developed and implemented as a reliable operational tool for Camayo 
+MagicTouch Computer Services. Its main functions were to simplify daily tasks, improve accuracy, 
+and support better management of sales and inventory. Through the implementation of the system, 
+the business was able to transition from manual record-keeping to a more organized, efficient, and 
+reliable method of operation. 
+For the business owner, DigitalShift  included a centralized management module that provided 
+overall control of printing services and financial records. Through this interface, the owner was 
+able to update the service list, such as adding new layout services or tarpaulin sizes, and adjust 
+pricing based on current material costs. To support modern and secure transactions, the system 
+=== PDF PAGE 12 ===
+ 
+ 
+STI College Santa Rosa 4 
+ 
+accommodated various payment channels, including cash and mobile wallets commonly used in 
+the Philippines, such as GCash and Maya. When customers selected digital payment methods, the 
+system provided a streamlined process for recording transactions, including the input of reference 
+numbers and the recording of successful QR-based payments for verification. This process ensured 
+that transactions involving custom jobs, including those requiring down payments or deposits, were 
+properly recorded and tracked. As a result, the system provided a reliable audit trail that simplified 
+daily financial reconciliation and improved overall business monitoring. 
+ 
+Objectives 
+The primary objective of this study was to design and develop DigitalShift: An Innovative 
+Inventory System for Camayo MagicTouch Computer Services to improve the efficiency and 
+accuracy of its daily operations. 
+Specifically, this study aimed to: 
+● To develop a system that recorded and processed sales transactions quickly and accurately. 
+● To design an inventory monitoring feature that updated stock levels in real time whenever 
+materials are used or replenished. 
+● To create an automated report generation function that summarized daily, weekly, and 
+monthly sales and inventory data. 
+● To implement a low -stock pop-up alert mechanism to help prevent shortages of essential 
+printing materials. 
+● To establish a secure user access feature to protect business data from unauthorized access. 
+● To test and evaluate the system to determine whether it met the operational needs of 
+Camayo MagicTouch Computer Services. 
+The importance of this capstone project was reflected in its rationale, timeliness, and relevance to 
+the current needs of small businesses transitioning from manual processes to digital systems. As 
+=== PDF PAGE 13 ===
+ 
+ 
+STI College Santa Rosa 5 
+ 
+customer demand increased and competition became more challenging, reliance on manual 
+recording methods became inefficient and more prone to errors. The development and 
+implementation of DigitalShift were timely because the system directly addressed the op erational 
+difficulties experienced by Camayo MagicTouch Computer Services, particularly in sales tracking, 
+inventory management, and report preparation. 
+The project provided a practical solution to existing problems such as inaccurate record -keeping, 
+delayed transaction processing, and difficulty in monitoring supplies. By automating these 
+processes, the system improved workflow, reduced human error, and p rovided more reliable 
+information for decision -making. It transformed inefficient manual procedures into a more 
+organized, streamlined, and accessible digital process. 
+The primary beneficiary of this project was Camayo MagicTouch Computer Services. The business 
+owner benefited from clearer financial records, faster access to reports, and improved monitoring 
+of printing materials. The system also simplified daily tasks and reduced the workload associated 
+with manually computing transaction totals and monitoring stock levels. Customers also benefited 
+from faster and more accurate service during transactions due to the improved efficiency of the 
+sales process. 
+In terms of contribution, this project served as a practical reference for other small printing 
+businesses that planned to adopt similar digital solutions. It demonstrated how technology could be 
+applied to improve operational management in small enterpris es. The implementation of 
+DigitalShift contributed to improved business processes, increased potential for customer 
+satisfaction, and greater readiness for future technological advancements. 
+ 
+Scope and Limitations 
+Camayo MagicTouch Computer Services previously maintained a logbook for recording its daily 
+transactions. Thus, this study modernized the manual process by implementing a digital system 
+with additional capabilities achieved through digital transformation. The developed web -based 
+system was optimized specifically for the operational needs of Camayo MagicTouch Computer 
+Services. 
+=== PDF PAGE 14 ===
+ 
+ 
+STI College Santa Rosa 6 
+ 
+Scope  
+Front End 
+Log-in – The system provided a secure login page to protect data and limit access to authorized 
+users. 
+Dashboard Interface  - The system provided a dashboard displaying daily sales, recent 
+transactions, low-stock materials, and completed orders in one interface. 
+Products Inventory - The system included an inventory page that tracked printing materials and 
+updated stock levels based on usage and replenishment. 
+Reports - The system included a digital logbook that centralized past transactions, allowing the 
+business owner to view and track transaction details. 
+Back End 
+Database Management - The system used a centralized database to store and manage transaction 
+records, user accounts, and inventory data. 
+Sales Reporting - The system included a secure login page that protected data and restricted access 
+to authorized users. 
+Inventory Monitoring - The system updated printing material stock levels after each completed 
+transaction to help prevent shortages and maintain accurate inventory records.   
+Transaction Processing  - The system processed orders and payments, storing reference IDs, 
+payment methods, timestamps, and total costs in the database. 
+Data Filtering and Search  - The system allowed users to search and filter transactions, product 
+inventory, raw materials, account management, activity history, and all reports. 
+Limitation 
+No Automated Restocking of Inventory  – The system did not support automatic restocking; 
+authorized users manually monitored inventory and updated stock quantities when supplies arrived. 
+=== PDF PAGE 15 ===
+ 
+ 
+STI College Santa Rosa 7 
+ 
+Limited Accounting Features - The system supported basic sales recording, transaction tracking, 
+and sales reporting but excluded tax computation, payroll management, and full financial 
+statements. 
+No OTP Authentication  – The system does not support one -time password (OTP) verification 
+through Gmail or SMS. 
+Review of Related Literature/Studies/Systems 
+Foreign Literature 
+The power of information sharing: evaluating POS and order data for hierarchical 
+forecasting in multi-echelon supply chains 
+A study by Abolghasemi (2025) examined the role of point -of-sale (POS) data and order 
+information in improving forecasting accuracy within multi -echelon supply chains. The research 
+demonstrated that sharing POS transaction data across different levels of the supply chain 
+significantly enhances forecasting accuracy and reduces inventory holding costs. The study further 
+highlights that integrating POS data with inventory systems can improve operational efficiency and 
+enable better inventory planning for businesses. This research s upports the development of 
+integrated POS and inventory systems that allow businesses to monitor transactions and inventory 
+levels simultaneously for improved decision-making. 
+However, a pivotal finding of this research is the decoupling of forecast accuracy and operational 
+efficiency: higher accuracy does not always guarantee better service levels or lower costs. While 
+integrating POS data effectively reduces inventory expenses , the study cautions that forecasting 
+methods must be tailored to the specific operational context and supply chain level. Ultimately, 
+while this data provides a significant leap in visibility for manufacturers, future success depends 
+on integrating these statistical forecasts with structural operational factors like lead times and 
+batching policies to bridge the gap between "accurate numbers" and "optimal decisions." 
+Impact of Internet of Things (IoT) on Inventory Management: A Literature Survey 
+According to Mashayekhy et al. (2022), the emergence of Industry 4.0 technologies such as the 
+Internet of Things (IoT) has significantly transformed inventory management systems. IoT-enabled 
+=== PDF PAGE 16 ===
+ 
+ 
+STI College Santa Rosa 8 
+ 
+inventory systems allow businesses to track stock levels in real time, reduce manual errors, and 
+improve supply chain visibility. The authors emphasize that integrating digital technologies into 
+inventory systems enhances operational efficiency and enables organizations to automate inventory 
+tracking and reporting processes. This study highlights the importance of adopting digital solutions 
+such as POS-integrated inventory systems to improve business operations. 
+This study concludes that the digital transformation into Supply Chain 4.0 —driven by the 
+integration of Point-of-Sale (POS) data and Internet of Things (IoT) technologies—is essential for 
+optimizing inventory management across three -echelon networks. This author’s findings 
+demonstrate that combining POS and order data consistently yields superior forecast accuracy 
+compared to traditional single-source approaches, providing critical visibility not only at the retail 
+level but also for distribution centers and manufacturers. 
+Web-based POS and inventory management system for SMEs, retail stores, and restaurants 
+Choudhury (2022) developed a web -based point -of-sale and inventory management system 
+designed for SMEs and retail businesses. The study emphasized the importance of integrating sales 
+and inventory functions into a single platform to improve operational efficiency and reduce manual 
+errors. The system provided real -time inventory tracking, automated reporting, and web -based 
+accessibility, allowing businesses to monitor transactions and stock levels effectively. The findings 
+revealed that digital POS systems s ignificantly enhance transaction accuracy, reduce operational 
+costs, and support better decision-making. This study supports the development of DigitalShift, as 
+it highlights the effectiveness of integrated POS and inventory systems in improving business 
+performance. 
+POSventory – An Integrated Inventory Management and Point of Sale Platform 
+Darekar et al. (2026) developed POSventory, an integrated platform designed to combine point-of-
+sale and inventory management functionalities for small and medium enterprises (SMEs). The 
+study explains that many businesses experience inefficiencies when POS and inventory systems 
+operate separately. By integrating both systems, businesses can reduce manual data entry, avoid 
+inventory discrepancies, and streamline operational processes. The authors concluded that 
+integrated POS systems significantly improve transaction processing, inventory monitorin g, and 
+overall business productivity. 
+=== PDF PAGE 17 ===
+ 
+ 
+STI College Santa Rosa 9 
+ 
+Design and Development of a Web -Based Point of Sale System for Small -Scale Retail 
+Management 
+Ramadhani et al. (2025) developed a web -based point-of-sale (POS) and inventory management 
+system to address operational inefficiencies in small -scale retail businesses caused by manual 
+recording processes. The study identified common issues such as inaccurate stock records, delayed 
+inventory updates, and discrepancies between recorded sales and actual revenue. To solve these 
+problems, the researchers designed an integrated system combining sales processing, inventory 
+tracking, and financial management feat ures. The system was developed using a user -centered 
+approach with iterative prototyping and was evaluated through both qualitative and quantitative 
+methods. Findings revealed that the implementation of the web -based POS system significantly 
+improved data accuracy, reduced operational errors, and streamlined business processes. 
+Additionally, the system enhanced decision -making by providing real -time access to sales and 
+inventory data. The study concluded that adopting integrated digital POS systems is essen tial for 
+improving efficiency, service quality, and competitiveness among small and medium enterprises. 
+An Inventory Management System for Small Businesses 
+A study on the design and implementation of a point -of-sale (POS) system as a digitalization 
+strategy highlighted the limitations of manual business processes in small enterprises. The research 
+found that traditional methods restrict data collection and hi nder effective decision -making. By 
+introducing a POS system, businesses were able to improve sales tracking, enhance data accuracy, 
+and support data -driven decision -making. The study further emphasized that even basic POS 
+systems can significantly improve operational efficiency, especially in low -digital environments. 
+These findings support the development of DigitalShift, as they demonstrate the importance of 
+adopting integrated POS systems to modernize business operations and improve performance 
+(Procedia Computer Science, 2026). 
+Local Literature 
+San Sebastian College -Recoletos. (2023). POS inventory system: Automated inventory 
+module for local stores. 
+San Sebastian College -Recoletos (2023) conducted a study on the development of a POS 
+ainventory system with an automated inventory module for local stores. The research emphasized 
+=== PDF PAGE 18 ===
+ 
+ 
+STI College Santa Rosa 10 
+ 
+that automation reduces manual errors, improves transaction recording, and enhances efficiency in 
+monitoring stock levels. By integrating POS with inventory tracking, the system provides real-time 
+visibility of product movement, supporting better decision -making and operational control for 
+small-scale businesses 
+Tabuk City SME Study. (2023). Efficacy, reliability, and accuracy of inventory system and 
+point-of-sale service for small-medium enterprises in Tabuk City. 
+Tabuk City SME Study (2023) examined the efficacy, reliability, and accuracy of inventory 
+systems and POS services among small-medium enterprises in Tabuk City. Findings revealed that 
+POS integration significantly improved service reliability and transacti on accuracy, while 
+streamlining inventory management. The study highlighted that SMEs adopting POS systems 
+experienced improved customer satisfaction and operational consistency, underscoring the 
+importance of digital tools in sustaining business growth. 
+Toroba, J., et al. (2025). Micro -business owners’ inventory management practices in the 
+Philippines. 
+Toroba et al. (2025) investigated inventory management practices among micro -business owners 
+in the Philippines. Their research found that while many micro -businesses rely on traditional 
+manual methods, the adoption of POS and automated inventory systems led to 
+better stock control and reduced losses. The study emphasized that digital inventory practices are 
+crucial for micro-businesses to remain competitive and efficient in a rapidly evolving market 
+Let’s Print Team. (2025). Let’s print: A digital transformation in the printing industry. 
+Let’s Print Team (2025) explored digital transformation in the printing industry through the 
+implementation of POS -integrated systems. Their findings demonstrated that digitization 
+streamlined inventory and transaction processes, improved customer service,  and enhanced 
+operational scalability. The study concluded that adopting POS technology is a pivotal step for 
+industries seeking modernization and efficiency in service delivery. 
+Bestlink College of the Philippines. (2026). The influence of the point-of-sale (POS) system on 
+the operational performance and financial success of Fiore Petalo flower & cafe. 
+=== PDF PAGE 19 ===
+ 
+ 
+STI College Santa Rosa 11 
+ 
+Bestlink College of the Philippines (2026) analyzed the influence of POS systems on the 
+operational performance and financial success of Fiore Petalo Flower & Café. Results showed that 
+POS adoption enhanced transaction speed, reduced financial discrepancies, and i mproved overall 
+operational performance. The study highlighted that POS systems contribute significantly to both 
+customer satisfaction and financial stability, reinforcing their role as a strategic tool for modern 
+businesses. 
+METHODOLOGY 
+Technical Background 
+● Technologies to be Used 
+The Inventory Management System was developed using modern web and database technologies 
+that supported efficiency, accessibility, and user -friendly operation. The system consisted of both 
+front-end and back -end components that enabled the business owner t o monitor inventory and 
+generate accurate reports for decision-making. 
+For the front -end, the system used PHP together with the Laravel framework. PHP was used to 
+develop the structure and functionality of the web application, while Laravel provided organized 
+tools and templates for developing clear and responsive inventory i nterfaces. This combination 
+allowed users to navigate the system, view inventory details, and manage inventory records 
+efficiently. The interface was also designed to be responsive and accessible across different devices, 
+providing a smooth and user-friendly experience. 
+For the back-end, PHP was utilized to handle the system's core functionalities, including inventory 
+management, user authentication, and data validation. Laravel served as the framework that 
+simplified back-end development by providing features for routing , database handling, security, 
+and system integration. These technologies supported the secure handling of business data, reliable 
+execution of system processes, and communication between the user interface and the database. 
+The system used Microsoft SQL Server as its database, with SQL Server Management Studio 
+(SSMS) as the database management tool. It was used to store and organize necessary business 
+data, including inventory records, transaction information, user accounts, and generated reports. 
+The use of Microsoft SQL Server supported data consistency, reliability, and efficient retrieval of 
+=== PDF PAGE 20 ===
+ 
+ 
+STI College Santa Rosa 12 
+ 
+information required for daily business operations. 
+During the development process, Laravel and PHP development tools were used for coding, 
+debugging, and testing the application. These tools helped make the development process more 
+organized and efficient. The combination of PHP, Laravel, and Microsoft SQL  Server provided a 
+stable and scalable environment that supported the daily operations of Camayo MagicTouch 
+Computer Services. 
+These technologies reflected modern software development practices focused on improving 
+business operations and inventory management. By integrating PHP, Laravel, and Microsoft SQL 
+Server, the system provided efficient inventory monitoring, reduced recording errors, and improved 
+data management. The implemented system enabled Camayo MagicTouch Computer Services to 
+streamline inventory tracking, improve stock management, and provide a more convenient and 
+reliable platform for the business owner. 
+● Calendar of Activities 
+In January, the researchers initiated the project through brainstorming sessions to establish the 
+study's overall objectives and strategic direction. During this initial phase, they focused on securing 
+title approval and consulting potential advisers who p rovided guidance for the proposed system's 
+development. The researchers also identified a suitable client whose operational challenges were 
+aligned with the objectives of the proposed Inventory System. 
+In February, the researchers shifted their focus to the preparation of the project documentation. An 
+online interview was conducted with the client to gather and identify the specific requirements of 
+the proposed system. Beginning in the second week of Feb ruary, the researchers worked closely 
+with their adviser in drafting, revising, and finalizing Chapter 1. 
+During March and April, the researchers focused primarily on the development and completion of 
+Chapter 2. An in-person meeting was conducted with Camayo MagicTouch Computer Services to 
+validate the proposed system design and ensure that the identified features were aligned with the 
+actual operational needs of the business. Throughout this phase, the researchers incorporated 
+continuous feedback and recommendations fr om their adviser to improve and complete the 
+methodology, technical background, and requirements analysis.
+=== PDF PAGE 21 ===
+ 
+STI College Santa Rosa 13  
+   
+ 
+Gantt Chart of Activities 
+ 
+MONTH 
+JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER 
+ACTIVITY 
+Brainstorming                                             
+Finding Client                                             
+Choosing Adviser                                             
+Title Approval                                             
+Discussion of Chapter 1                                             
+Interview Client (Online)                                             
+Starting Chapter 1                                             
+Checking Chapter 1 with Adviser                                             
+Finalizing Chapter 1                                             
+Discussion of Chapter 2                                             
+Meeting with client (In person)                                             
+Starting Chapter 2                                             
+Checking Chapter 2 with Adviser                                             
+Finalizing Papers                                             
+Final Defense (Proposal)                                             
+Summer Break                                             
+ 
+Making of the Website Design                                             
+=== PDF PAGE 22 ===
+ 
+ 
+STI College Santa Rosa 14 
+ 
+Making of the Website’s Functions                                             
+Consulting with Adviser                                             
+Debugging                                             
+Conducting Testing and Evalutation                                             
+Start of Chapter 3                                             
+Finalizing System                                             
+Consulting with Adviser and 
+Coordinator 
+                                            
+Polishing of Paper                                             
+Final Defense                                             
+Revisions                                             
+Website Deployment                                             
+Website Maintenance                                             
+ 
+ Table 1. Gantt Chart of Activities 
+ 
+=== PDF PAGE 23 ===
+ 
+STI College Santa Rosa 15  
+   
+ 
+ 
+● Resources 
+Table 2: Hardware Requirements 
+Component Specifications Purpose 
+DESKTOP 
+AMD A8-7600 
+Radeon R7, 10 Compute 
+Cores (4C + 6G), 3.10 GHz 
+Serves as the main 
+workstation for 
+coding, local 
+database 
+management, and 
+building/running 
+the application. . 
+Memory (RAM) 16GB DDR3 
+Supports 
+multitasking with 
+the Integrated 
+Development 
+Environment (IDE), 
+local database 
+servers, and 
+emulator testing. 
+Storage (System Drive) 
+233 GB SSD 
+(Samsung SSD 850 EVO 
+250GB) 
+Provides fast boot 
+times and efficient 
+access to local 
+project files, 
+software assets, 
+and operating 
+system data. 
+Internet Connectivity High-Speed Fiber Connection 
+Allows the local 
+application to sync 
+=== PDF PAGE 24 ===
+ 
+ 
+STI College Santa Rosa 16 
+ 
+data with a cloud 
+database, handle 
+remote API 
+requests, and 
+download required 
+dependencies or 
+SDK updates. 
+ 
+Table 3: Software Requirements 
+Component Specifications Purpose 
+Operating System Windows 10 (64-bit) Used as the core development 
+environment required for 
+running desktop/mobile 
+integrated development tools 
+and local database 
+environments. 
+Integrated Development 
+Environmental 
+Laravel Provides the complete 
+structural working 
+environment where the 
+application source code can be 
+coded, managed, and 
+compiled into a functional 
+standalone application 
+structure 
+Programming Language 
+(Front End) 
+Php Used in creating the 
+interactive graphical user 
+interface inside the 
+application, enabling users to 
+seamlessly navigate through 
+the item catalog, manage 
+menus, and place customer 
+orders. 
+=== PDF PAGE 25 ===
+ 
+ 
+STI College Santa Rosa 17 
+ 
+Programming Language 
+(Back End) 
+Php Takes care of all application 
+server-side functions, such as 
+processing customer 
+transactions, managing local 
+user authentication, and 
+facilitating the connection 
+between the application 
+interface and the database. 
+Database PostgreSQL Used as the core relational 
+database engine to securely 
+store, maintain, and query 
+structured tables containing 
+product inventories, stock 
+levels, supplier records, and 
+transaction histories for the 
+system application. 
+Browser Google Chrome (Latest 
+Version) 
+Used to run the system. 
+ 
+Requirements Analysis 
+ The developed system, DigitalShift: An Innovative Inventory System for Camayo 
+MagicTouch Computer Services, was designed and implemented to make the shop's operations 
+faster, more accurate, and more efficient. The system involved the business owner as the 
+administrator, who managed transactions, monitored inventory, and generated reports through the 
+system. 
+Prior to the implementation of DigitalShift, Camayo MagicTouch  Computer Services relied on 
+manual methods such as handwritten receipts and physical stock counts. These processes resulted 
+in delays, recording errors, and difficulties in organizing and retrieving business records. Important 
+tasks, including transaction recording, inventory tracking, and report preparation, were performed 
+separately, which contributed to inconsistencies and inefficiencies in daily operations. 
+=== PDF PAGE 26 ===
+ 
+ 
+STI College Santa Rosa 18 
+ 
+To address these challenges, the researchers developed and implemented a digital inventory system 
+that automatically recorded transactions, updated inventory levels, and generated reports based on 
+stored transaction data. Features such as low -stock alerts and secure user access were also 
+implemented to help streamline operations and protect business information. 
+For Camayo MagicTouch  Computer Services, the system centralized sales and inventory 
+management into a single platform. It reduced the need for manual record -keeping, minimized 
+recording errors, and provided clearer access to financial and inventory information. The 
+implementation of DigitalShift enabled the business to transition from traditional paper -based 
+procedures to a more organized and technology-driven approach to managing its daily operations. 
+Overall, DigitalShift provided Camayo MagicTouch  Computer Services with a centralized 
+platform for managing transactions, monitoring printing materials, and generating business reports. 
+The implemented system improved the organization and accessibility of business records and 
+supported more efficient sales and inventory management. 
+People Involved: 
+Shop Owner: 
+Solely manages the system, prepares and processes customer requests, updates services, checks 
+inventory, and views reports. 
+Customers: 
+Place orders and make payments, but do not interact directly with the system 
+Business Activity 
+Inventory Management: 
+Tracks available printing supplies, customized items, and sublimation products. Ensures stock 
+levels are updated and organized. 
+Sales Reporting: 
+Shows total orders and sales. Report Generation: 
+=== PDF PAGE 27 ===
+ 
+ 
+STI College Santa Rosa 19 
+ 
+Provides daily, weekly, and monthly summaries of inventory usage for better planning. Payment 
+Processing: 
+Accepts online payments and verifies proof of payment. Record Maintenance: 
+Keeps all customer and transaction records in one system 
+Environment: 
+Web-Based Application: 
+The system is accessed using phones, laptops, or computers with internet connection. 
+When: 
+Used daily for updating material usage, adjusting inventory, recording replenishment, and 
+generating inventory reports during operating hours. 
+Current Procedures: 
+The shop currently uses Facebook Page, Messenger, calls, and walk-ins to handle orders and pick-
+ups. Payments are accepted through cash, GCash , Maya, or bank transfer. Records are tracked 
+manually, making them hard to organize and prone to errors. 
+ 
+=== PDF PAGE 28 ===
+ 
+ 
+STI College Santa Rosa 20 
+ 
+ 
+Figure 1. Proposed Inventory System for Camayo MagicTouch Computer Services 
+Process Flow 
+ 
+ 
+  
+ 
+Requirements Documentation 
+The system entitled DigitalShift: An Innovative Inventory System for Camayo MagicTouch 
+Computer Services was developed with the acknowledgment and approval of the owner, Allysa G. 
+
+=== PDF PAGE 29 ===
+ 
+ 
+STI College Santa Rosa 21 
+ 
+Fajardo, to address the operational challenges associated with the shop's manual processes. Its 
+primary purpose was to digitize sales transactions, inventory monitoring, and report generation, 
+thereby reducing delays, errors, and inconsistencies caused by handwritten receipts and physical 
+stock counting. 
+Prior to the implementation of DigitalShift, Camayo MagicTouch Computer Services experienced 
+difficulties such as slow transaction processing during peak hours, uncertainty in tracking material 
+usage, and limited access to previous records for financial reporting. These challenges affected the 
+efficiency of daily ope rations and made it more difficult to maintain accurate and organized 
+business records. 
+To address these operational challenges, DigitalShift was developed and implemented to automate 
+sales recording, inventory monitoring, and report generation. The system streamlined daily 
+operations, improved the accuracy and accessibility of business records, and supported more 
+efficient transaction processing. 
+Through the implementation of DigitalShift, Camayo MagicTouch  Computer Services was 
+provided with a more organized approach to managing sales and inventory. The system supported 
+faster customer transactions, improved record -keeping, and more effective monitoring of printing 
+materials. It also provided the business w ith a digital platform that supported its transition from 
+manual processes to a more efficient and technology-driven method of operation. 
+ 
+=== PDF PAGE 30 ===
+ 
+ 
+STI College Santa Rosa 22 
+ 
+ 
+ 
+Figure 2. Inventory Flowchart for Camayo MagicTouch Computer Services 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 31 ===
+ 
+ 
+STI College Santa Rosa 23 
+ 
+Design of Software, System, Product, and/or Processes 
+The design of DigitalShift emphasizes its role as a digital logbook tailored to the workflow of 
+Camayo MagicTouch . The system includes manual transaction entry for customer orders, an 
+inventory management module to track materials like paper and ink, and a centralized dashboard 
+for daily operational views. Automated reporting tools will generate daily, weekly, and mo nthly 
+summaries to support better decision -making. Security will be ensured through user account 
+management, protecting sensitive business information. The interface will be designed to be simple 
+and user-friendly, requiring minimal technical knowledge so the owner can operate it with ease. By 
+digitizing manual recordkeeping into one cohesive platform, DigitalShift transforms the business 
+into a more organized and efficient operation. 
+Figure 3. Use-Case Model of the Proposed System 
+
+=== PDF PAGE 32 ===
+ 
+ 
+STI College Santa Rosa 24 
+ 
+ 
+ 
+ 
+Figure 4. Context-Free Grammar Data Flow Diagram of the 
+proposed system 
+DigitalShift: An 
+Innovative 
+Inventory System 
+LogIn Info 
+ 
+Product Details 
+ 
+Transactions Inventory  
+ 
+Camayo MagicTouch 
+Computer Services 
+Sales Reports 
+ 
+Inventory Status 
+=== PDF PAGE 33 ===
+ 
+ 
+STI College Santa Rosa 25 
+ 
+ Figure 5. Entity Relationship Model of the proposed system 
+ 
+
+=== PDF PAGE 34 ===
+ 
+ 
+STI College Santa Rosa 26 
+ 
+Development 
+Our project uses the Agile methodology to develop the Camayo Magic Touch system through short, 
+iterative cycles. Each cycle involves planning, designing, coding, testing, and reviewing features. 
+Feedback from the shop owner, users, and project adviser guides improvements to sales, inventory, 
+order management, and other functions. This approach allows the team to address issues and adapt 
+to changing requirements throughout development. 
+ 
+ 
+Figure 6: Log in Module 
+ 
+=== PDF PAGE 35 ===
+ 
+ 
+STI College Santa Rosa 27 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 7: Log in Module 
+This module serves as the primary entry portal to the system for authorized personnel. It 
+allows employees and administrators to securely sign in to their respective accounts using 
+their email and password. Through this module, user credentials are verified to grant access 
+to managing products, materials, and sales operations while offering options to recover lost 
+account access. 
+  
+ 
+ 
+
+=== PDF PAGE 36 ===
+ 
+ 
+STI College Santa Rosa 28 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 8: Dashboard Module 
+This module provides a centralized overview of the print shop's daily operations and 
+overall business performance. It displays critical summary metrics such as total active 
+products, low stock alerts, monthly sales figures, and raw material inventory statu s. 
+Through this module, administrators can seamlessly monitor sales trends, review recent 
+transactions, and navigate to various shop management controls. 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 37 ===
+ 
+ 
+STI College Santa Rosa 29 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 9: Manage Products Module 
+This module is responsible for managing the shop's entire print catalog and product 
+inventory. It allows employees and administrators to track key metrics such as total 
+products, available stock, material limitations, and unavailable items. Authorized user s 
+can easily search, filter by category, or create new inventory items using dedicated 
+controls. Through this module, staff can also edit item prices, assess material availability, 
+and archive outdated offerings. 
+ 
+
+=== PDF PAGE 38 ===
+ 
+ 
+STI College Santa Rosa 30 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 10: Raw Materials Management Module 
+This module is responsible for managing the shop's raw material inventory, processing 
+supply additions, and tracking stock movements. It allows employees and administrators 
+to review unit costs, monitor minimum stock levels, and execute bulk restocks with 
+supplier delivery references. Through this module, authorized users can manually adjust 
+stock levels, log specific audit notes, and view a detailed history of every material 
+movement across the system. 
+ 
+
+=== PDF PAGE 39 ===
+ 
+ 
+STI College Santa Rosa 31 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 11: Orders Module 
+This module is responsible for processing walk -in customer orders and managing point -
+of-sale transactions within the print shop. It allows employees and administrators to select 
+products requested by the client, check livestock availability, and build the customer's 
+order directly in the system. The interface automatically calculates subtotals while 
+enabling staff to specify customer types and apply applicable discounts. Through this 
+module, staff can finalize order details and record payments upon completing the 
+transaction. 
+ 
+
+=== PDF PAGE 40 ===
+ 
+ 
+STI College Santa Rosa 32 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 12: Reports Module 
+ 
+This module consolidates comprehensive operational data across stock movements, sales 
+history, estimated gross profit, and restocking purchases. It enables employees and 
+administrators to apply custom filters by date range, inventory type, reseller discoun ts, or 
+movement status to evaluate shop activity. Through dedicated navigation tabs, users can 
+monitor recent inventory changes, track transaction logs, and review overall financial 
+metrics. Additionally, the module allows staff to analyze overall shop per formance and 
+seamlessly export or print full PDF reports for official auditing and record-keeping. 
+ 
+
+=== PDF PAGE 41 ===
+ 
+ 
+STI College Santa Rosa 33 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 13: Manage Shop Module 
+This module is responsible for overseeing user credentials and managing staff access 
+permissions within the system. It allows administrators to edit employee details and view 
+registered user profiles. Through this interface, super administrators can perform restricted 
+actions such as changing user roles, handling password recovery requests, and archiving 
+accounts. While regular employee accounts are designated for daily operational tasks, 
+administrators and super administrators utilize these controls to maintain system security 
+and access control. 
+ 
+
+=== PDF PAGE 42 ===
+ 
+ 
+STI College Santa Rosa 34 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 14: Manage Accounts 
+This figure is responsible for overseeing user credentials and managing staff access 
+permissions within the system. It allows super administrators to view account details, 
+search registered users, and create new employee or administrator profiles. Through this 
+restricted interface, authorized users can handle password recovery requests, monitor 
+account statuses, and edit or archive active accounts. While employee accounts are 
+designated for daily operational tasks, super administrators utilize these controls to 
+maintain strict system security and access control. 
+ 
+
+=== PDF PAGE 43 ===
+ 
+ 
+STI College Santa Rosa 35 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure 15: Activity History 
+ 
+This figure allows super administrators to trace completed sales, review staff sign-ins, and 
+audit modifications made to shop settings. It features dedicated tabs for Sales History, 
+Login History, and Shop Changes to keep operational tracking organized. Users can apply 
+specific filters by cashier, product, reference, or date range to inspect past transactions and 
+system logs. Through this restricted interface, super administrators ensure full 
+accountability and transparency across all sensitive activities performed wi thin the 
+platform. 
+
+=== PDF PAGE 44 ===
+ 
+ 
+STI College Santa Rosa 36 
+ 
+RESULTS AND DISCUSSION 
+Testing 
+Testing of the Camayo Magic Touch system is guided by use cases that describe how 
+employees, administrators, and the super administrator interact with its features. These use 
+cases serve as the basis for test scenarios covering login, viewing the overview dashboard, 
+managing products and raw materials, processing orders and payments, generating reports, 
+and controlling account access. 
+ 
+Each test case specifies the test description, test data, expected result, actual result, and 
+feedback. Testing includes valid inputs, invalid inputs, insufficient stock, and restricted 
+access to verify calculations, inventory updates, input validation, an d role permissions. 
+Actual results are compared with expected results to determine whether each function 
+passes or requires correction. Identified issues are documented, corrected, and retested. 
+ 
+Table #: Test Cases for the Login Page 
+Login Page 
+Test Description Test Data Expected Result Actual 
+Result 
+Feedback 
+Verify login using 
+valid credentials. 
+Active account 
+with correct 
+username and 
+password. 
+The user will 
+successfully log 
+in and reaches the 
+dashboard. 
+The user 
+successfully 
+logs in and 
+reaches the 
+dashboard 
+PASS 
+Verify login using 
+an incorrect 
+password. 
+Valid username 
+with an incorrect 
+password. 
+The system will 
+reject the login 
+and displays an 
+error message. 
+The system 
+displays 
+“Invalid 
+email or 
+password.” 
+Text and 
+rejects the 
+login 
+PASS 
+Verify submission 
+of empty fields. 
+Blank username 
+and password. 
+The system will 
+display required-
+field validation. 
+The system 
+displays 
+“Please fill 
+out this 
+field” 
+PASS 
+=== PDF PAGE 45 ===
+ 
+ 
+STI College Santa Rosa 37 
+ 
+Table #: Test Cases for the Product Management 
+Product Management 
+Test Description Test Data Expected Result Actual 
+Result 
+Feedback 
+Verify adding a 
+product. 
+Product: Test 
+Mug; Price: 
+₱100; other 
+required fields 
+completed. 
+Product will be 
+saved and 
+displayed in the 
+product list. 
+Product is 
+saved and 
+displayed in 
+the product 
+list. 
+PASS 
+Verify archiving a 
+product. 
+Existing sample 
+product. 
+Product will be 
+removed from the 
+active list and 
+appears in 
+Archived 
+Products. 
+Product is 
+removed 
+from the 
+active list 
+and appears 
+in archived 
+products. 
+PASS 
+Verify restoring 
+an archived 
+product. 
+Archived 
+sample product. 
+Product will 
+return to the 
+active product 
+list. 
+Product 
+returns to the 
+active 
+product list 
+PASS 
+ 
+Table #: Test Cases for the Raw Materials Management 
+Raw Materials Management 
+Test Description Test Data Expected Result Actual 
+Result 
+Feedback 
+Verify restocking 
+raw materials. 
+Paper: 20 sheets; 
+restock: 10 
+sheets. 
+Paper quantity 
+will become 30 
+sheets and stock 
+history is updated. 
+Paper 
+quantity 
+becomes 30 
+sheets and 
+stock history 
+is updated. 
+PASS 
+Verify deduction 
+exceeding 
+available stock. 
+Available: 10 
+units; deduction: 
+11 units. 
+System will reject 
+the deduction and 
+retains the 
+original quantity. 
+System 
+rejects the 
+deduction 
+and retains 
+the original 
+quantity. 
+PASS 
+Verify manual ink 
+deduction. 
+Ink: 3 liters; 
+deduct: 1 liter; 
+note: Empty 
+bottle. 
+Ink quantity will 
+become 2 liters 
+and the 
+adjustment is 
+recorded. 
+Ink quantity 
+becomes 2 
+liters and the 
+adjustment is 
+recorded. 
+PASS 
+ 
+=== PDF PAGE 46 ===
+ 
+ 
+STI College Santa Rosa 38 
+ 
+ 
+Table #: Test Cases for the Sales and Payment 
+Sales and Payment 
+Test Description Test Data Expected Result Actual 
+Result 
+Feedback 
+Verify 
+completion of a 
+sale. 
+Stock-based 
+product: ₱50 
+each; quantity: 
+2; available 
+stock: 10. 
+Total is ₱100 and 
+will be 
+completing 
+payment records 
+the sale and 
+reduces stock to 
+8. 
+Total is 
+₱100. 
+Completing 
+payment 
+records the 
+sale and 
+reduces stock 
+to 8. 
+PASS 
+Verify ordering 
+beyond available 
+stock. 
+Available stock: 
+10; order 
+quantity: 11. 
+System will 
+reject the 
+transaction 
+without recording 
+a completed sale 
+or deducting 
+stock. 
+System 
+rejects the 
+transaction 
+without 
+recording a 
+completed 
+sale or 
+deducting 
+stock. 
+PASS 
+Verify editing the 
+photocopy price 
+for the current 
+sale. 
+Default price: 
+₱5; entered 
+price: ₱3; 
+quantity: 10. 
+Sale total will be 
+₱30 while the 
+default product 
+price remains ₱5. 
+Sale totals 
+₱30 while 
+the default 
+product price 
+remains ₱5. 
+PASS 
+Verify automatic 
+paper deduction. 
+Paper: 20 
+sheets; sale: 3 
+copies requiring 
+1 sheet each. 
+Paper quantity 
+will become 17 
+sheets after 
+completing the 
+sale. 
+Paper 
+quantity 
+becomes 17 
+sheets after 
+completing 
+the sale. 
+PASS 
+Verify ink 
+quantity after a 
+printing sale. 
+Ink: 3 liters; 
+completed 
+printing 
+transaction. 
+Ink will remain at 
+3 liters until a 
+manual deduction 
+is recorded. 
+Ink remains 
+at 3 liters 
+until a 
+manual 
+deduction is 
+recorded. 
+PASS 
+ 
+=== PDF PAGE 47 ===
+ 
+ 
+STI College Santa Rosa 39 
+ 
+Description of Prototype 
+The capstone prototype is a web-based sales and inventory management system developed 
+for Camayo Magic Touch, a printing business. It brings product records, raw materials, 
+sales transactions, and stock monitoring into one workspace to support daily shop 
+operations. 
+ 
+The prototype provides a dashboard showing sales summaries, popular products, and 
+inventory status. Users can manage products and categories, record material restocking, 
+and review stock movement history. The sales module allows authorized users to select 
+products, specify quantities, apply applicable reseller discounts, and record payments. 
+Product availability is checked against inventory, and completed transactions update the 
+corresponding stock records. 
+ 
+The system supports Super Administrator, Administrator, and Employee accounts, with 
+access controlled according to assigned roles and permissions. Administrative features 
+include account management, activity records, shop settings, and database backup and 
+restoration. Users can also generate printable reports covering sales, stock movements, and 
+restocking purchases. 
+ 
+The prototype demonstrates how a centralized system can reduce manual recordkeeping, 
+improve inventory visibility, and help the business monitor sales and material usage. It 
+serves as a working model for evaluating the system’s functionality and usability before 
+further refinement and deployment. 
+ 
+Implementation Plan  
+The implementation plan outlines the deployment and transition of the Camayo Magic 
+Touch Sales and Inventory Management System into the shop’s daily operations. It 
+includes system configuration, preparation of product and inventory records, account 
+setup, user training, testing, and pilot operation before full implementation. 
+=== PDF PAGE 48 ===
+ 
+ 
+STI College Santa Rosa 40 
+ 
+ 
+The system will be evaluated through a survey questionnaire using a five-point Likert scale 
+ranging from 1 (Strongly Disagree) to 5 (Strongly Agree). An N/A option will be provided 
+for features respondents have not used or cannot access. Feedback from empl oyees, 
+administrators, and the super administrator will help assess the system’s usability, 
+functionality, perceived accuracy, and overall effectiveness in supporting sales and 
+inventory activities. Survey findings and functional testing results will guide  necessary 
+improvements before full operational use. 
+ 
+Survey Questionnaires for admin/staff: 
+Objective 1: Login and Account Access 
+Table #: Questions for Objective 1 for admin/staff 
+Questions 5 4 3 2 1 
+I can log in using my valid account credentials.      
+The system provides understandable messages when 
+login fails. 
+     
+My account provides access to the functions needed for 
+my role. 
+     
+I can easily log out of the system.      
+ 
+Objective 2: Overview and Navigation 
+Table #: Questions for Objective 2 for admin/staff 
+Questions 5 4 3 2 1 
+The navigation menu makes system features easy to find.      
+The Overview page clearly presents sales and inventory 
+summaries. 
+     
+The charts help me understand sales and raw material 
+stock levels. 
+     
+ 
+Objective 3: Products and Raw Materials 
+Table #: Questions for Objective 3 for admin/staff 
+Questions 5 4 3 2 1 
+Product names, prices, and availability are clearly      
+=== PDF PAGE 49 ===
+ 
+ 
+STI College Santa Rosa 41 
+ 
+displayed. 
+I can easily find the product information I need.      
+Raw material quantities and units are easy to understand.      
+The system clearly identifies materials that need 
+replenishment. 
+     
+Stock movement history helps me track inventory 
+changes. 
+     
+The process for manually recording ink consumption in 
+liters is clear. 
+     
+ 
+=== PDF PAGE 50 ===
+ 
+ 
+STI College Santa Rosa 42 
+ 
+Objective 4: Orders and Payments 
+Table #: Questions for Objective 4 for admin/staff 
+Questions 5 4 3 2 1 
+I can easily select products and enter order quantities.      
+The system calculates order totals accurately in the 
+transactions I checked. 
+     
+I can adjust the photocopy price for the current order 
+when needed. 
+     
+The system clearly warns me when an order exceeds 
+available stock. 
+     
+The payment process is easy to follow.      
+Completed transactions are recorded accurately in the 
+entries I checked. 
+     
+ 
+Objective 5: Reports and Notifications 
+Table #: Questions for Objective 5 for admin/staff 
+Questions 5 4 3 2 1 
+The report filters help me find records for a selected 
+period. 
+     
+Report totals match the transaction records I checked.      
+Notifications provide clear information about events 
+requiring attention. 
+     
+ 
+Objective 6: Overall System Experience 
+Table #: Questions for Objective 6 for admin/staff 
+Questions 5 4 3 2 1 
+System instructions and validation messages are easy to 
+understand. 
+     
+The system responds promptly while I perform routine 
+tasks. 
+     
+The system supports my daily sales and inventory 
+responsibilities. 
+     
+ 
+=== PDF PAGE 51 ===
+ 
+ 
+STI College Santa Rosa 43 
+ 
+Implementation Results  
+Results of DigitalShift System Evaluation Questionnaire 
+ 
+I can log in using my valid account credentials 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+The system provides understandable messages when login fails 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    5 3 
+Percentage    62.5% 37.5% 
+ 
+My account provides access to the functions needed for my role 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+I can easily log out of the system 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    5 3 
+Percentage    62.5% 37.5% 
+ 
+The navigation menu makes system features easy to find 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    3 5 
+Percentage    37.5% 62.5% 
+ 
+=== PDF PAGE 52 ===
+ 
+ 
+STI College Santa Rosa 44 
+ 
+The Overview page clearly presents sales and inventory summaries 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The charts help me understand sales and raw material stock levels 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    1 7 
+Percentage    12.5% 87.5% 
+ 
+Product names, prices, and availability are clearly displayed 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+I can easily find the product information I need 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    3 5 
+Percentage    37.5% 62.5% 
+ 
+Raw material quantities and units are easy to understand 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The system clearly identifies materials that need replenishment 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    5 3 
+Percentage    62.5% 37.5% 
+ 
+=== PDF PAGE 53 ===
+ 
+ 
+STI College Santa Rosa 45 
+ 
+Stock movement history helps me track inventory changes 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    3 5 
+Percentage    37.5% 62.5% 
+ 
+The process for manually recording ink consumption in liters is clear 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    6 2 
+Percentage    75% 25% 
+ 
+I can easily select products and enter order quantities 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The system calculates order totals accurately in the transactions I checked 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+I can adjust the photocopy price for the current order when needed 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The system clearly warns me when an order exceeds available stock 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+=== PDF PAGE 54 ===
+ 
+ 
+STI College Santa Rosa 46 
+ 
+The payment process is easy to follow 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    6 2 
+Percentage    75% 25% 
+ 
+Completed transactions are recorded accurately in the entries I checked 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The report filters help me find records for a selected period 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+Report totals match the transaction records I checked 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+Notifications provide clear information about events requiring attention Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    4 4 
+Percentage    50% 50% 
+ 
+System instructions and validation messages are easy to understand 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    3 5 
+Percentage    37.5% 62.5% 
+ 
+=== PDF PAGE 55 ===
+ 
+ 
+STI College Santa Rosa 47 
+ 
+The system responds promptly while I perform routine tasks 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    2 6 
+Percentage    25% 75% 
+ 
+The system supports my daily sales and inventory responsibilities 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    3 5 
+Percentage    37.5% 62.5% 
+ 
+Super Administrator Functions 
+I can easily create, edit, and archive user accounts 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     1 
+Percentage     100% 
+ 
+I can easily change user roles and handle password recovery requests 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     1 
+Percentage     100% 
+ 
+The Activity History helps me trace sales, logins, and shop changes 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     1 
+Percentage     100% 
+ 
+I can easily download a shop backup 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     1 
+Percentage     100% 
+=== PDF PAGE 56 ===
+ 
+ 
+STI College Santa Rosa 48 
+ 
+The process for recovering data from a backup is clear 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     1 
+Percentage     100% 
+ 
+Administrator Functions 
+I can easily update the reseller discount in Manage Shop 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     2 
+Percentage     100% 
+ 
+I can easily view and edit employee information 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents    1 1 
+Percentage    50% 50% 
+ 
+The system clearly shows which features are limited to Super Administrators 
+Table # 
+Remarks 1 2 3 4 5 
+Number of Respondents     2 
+Percentage     100% 
+ 
+=== PDF PAGE 57 ===
+ 
+ 
+STI College Santa Rosa 49 
+ 
+CONCLUSION 
+The first part of this section is your summary, followed by the conclusion/s, and the last part is/are 
+your recommendation/s.  
+This section summarizes the results based on the results and discussion chapter. There should be 
+no presentation of tables or figures. A good summary should be comprehensive. A summary must 
+be concise. Your summary should be considerably shorter than the source. Avoid repetitive details. 
+A summary must be coherent and independent. You are expected to maintain your own voice 
+throughout the summary. Don’t simply quote other researcher’s works; instead use your own words 
+to express your understanding of what y ou have read. After all, your summary is based on your 
+interpretation of the findings, points, or ideas. However, you should be careful not to create any 
+misinterpretation or distortion by introducing comments or criticisms of your own. 
+Conclusions should unite with the findings and accomplishments of the study. If there are three 
+summaries, there should also be three conclusions. Conclusions are arranged as they appear in the 
+findings. Moreover, rejection and acceptance of the hypotheses, if applicable, are explained under 
+conclusion. Only conclusions which are based definitely on the findings or results should be made. 
+Mere opinions which have no basis in facts and findings have no place in the conclusions of the 
+study. 
+Recommendations are based on the conclusions. It may include further research of the study and/ 
+or enhancement of the developed system. 
+In the succeeding paragraphs, there should be no indentations, paragraphs are justified with left 
+alignment. Delete this highlighted section and replace it with your content . 
+ 
+=== PDF PAGE 58 ===
+ 
+ 
+STI College Santa Rosa 50 
+ 
+REFERENCES 
+Bestlink College of the Philippines. (2026). The influence of point -of-sale (POS) system 
+on the operational performance and financial success of Fiore Petalo flower & cafe. 
+  AASGBCP Journal of Multidisciplinary Research, 5(1). 
+Choudhury, T. M. (2022). A web-based POS and inventory management system for SMEs, 
+retail stores, and restaurants (Undergraduate thesis). 
+  Independent University, Bangladesh. 
+Darekar, M. H., Landge, A. G., Gorade, S. R., & Tupe, A. N. (2026). POSventory – An 
+Integrated Inventory Management and Point of Sale Platform. 
+  International Journal of Sciences and Innovation Engineering. 
+Impact of Internet of Things (IoT) on Inventory Management: A Literature Survey. 
+  from: https://www.mdpi.com/2305-6290/6/2/33 
+Let’s Print Team. (2025). Let’s print: A digital transformation in the printing industry. 
+  International Journal of Advanced Research in Computer and Communication 
+Engineering, 14(2). 
+The power of information sharing: evaluating POS and order data for hierarchical 
+forecasting in multi-echelon supply chains. 
+  from: 
+https://www.tandfonline.com/doi/full/10.1080/00207543.2025.2532756#d1e5647 
+=== PDF PAGE 59 ===
+ 
+ 
+STI College Santa Rosa 51 
+ 
+Ramadhani, I., Nindyasari, R., & Murti, A. C. (2025). Design and development of a web -
+based point of sale system for small-scale retail management. 
+  bit-Tech, 8(1), 181–189. 
+San Sebastian College -Recoletos. (2023). POS inventory system: Automated inventory 
+module for local stores. 
+  Scribd Repository. 
+Tabuk City SME Study. (2023). Efficacy, reliability, and accuracy of inventory system and 
+point-of-sale service for small-medium enterprises in Tabuk City. 
+  International Journal of English Literature and Social Sciences, 7(6). 
+Toroba, J., et al. (2025). Micro -business owners’ inventory management practices in the 
+Philippines. 
+  International Journal of Research and Innovation in Social Science, 9(9). 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+=== PDF PAGE 60 ===
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDICES
+=== PDF PAGE 61 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX A. RESOURCE PERSONS 
+=== PDF PAGE 62 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Resource Person 
+ 
+Mr. Juanito Farraga 
+Client – Owner of Kamayo Magic Touch Computer Services Super 8 Balibago Complex, Santa 
+Rosa, Laguna 
+ 
+ 
+ 
+=== PDF PAGE 63 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX B. RELEVANT SOURCE CODE 
+=== PDF PAGE 64 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+ 
+ 
+ 
+Authentication and Account Access 
+ 
+ 
+  
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Product Management 
+ 
+
+=== PDF PAGE 65 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+ 
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Order and POS Processing 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Inventory Management 
+ 
+
+=== PDF PAGE 66 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Reports and Dashboard 
+ 
+ 
+ 
+ 
+Backup and Restore 
+
+=== PDF PAGE 67 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+ 
+ 
+Database Structure and Routes 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+=== PDF PAGE 68 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX C. EVALUATION TOOL/TEST DOCUMENTS 
+=== PDF PAGE 69 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX D. SAMPLE INPUT/OUTPUT/REPORTS 
+=== PDF PAGE 70 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX E. USER’S GUIDE 
+=== PDF PAGE 71 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Login (For Administrator) 
+  
+1. Open a browser on a desktop or laptop and go to the system’s web address. 
+2. Enter your registered email and password. 
+3. Click Login. 
+ Login (For Employee) 
+ 
+1. Open a browser on a desktop or laptop and go to the system’s web address. 
+2. Enter your registered email and password. 
+3. Click Login. 
+4. If you forgot your password, click Forgot Password and enter your email address to submit 
+a request. 
+
+=== PDF PAGE 72 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Dashboard 
+ 
+1. After logging in, view the summary cards showing active deliveries, available  trucks, 
+available drivers and completed deliveries. 
+2. Check the Raw Materials Overview chart. Each stock status has its own color. 
+3. View recent activities and notifications to see the latest driver updates. 
+4. Use the sidebar to go to the other modules.   
+ 
+
+=== PDF PAGE 73 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Product Inventory 
+ 
+1. From the sidebar, click Products to open the Product Inventory page. 
+2. Check the four summary cards at the top: 
+• Products: the total number of products in the catalog. 
+• Available Products: products that have enough materials to be sold. 
+• Limited by Materials: products whose materials are running low. 
+• Unavailable Products: products that cannot be sold because materials are out of 
+stock. 
+3. To find a product, type its name in the Search print products box. To narrow the 
+list, pick a type from the All-categories dropdown. Then click Search. 
+4. Read the product list. Each row shows the product image and name, its price, and 
+its Material Availability status. Click Show description to see the product’s details. 
+5. To add a new product, click + Add Item. Fill in the required details, then save. The 
+new product will appear in the product list. 
+6. To change a product’s details or price, click Edit on that product’s row. Update the 
+information, then save. 
+7. To remove a product from the active list, click Archive on its row and confirm. 
+Archiving hides the product from the list without deleting it. 
+8. To bring back an archived product, click Archived Products. Find the product, then 
+restore it. It will return to the active product list. 
+ 
+Note: A product marked Materials Unavailable cannot be sold until its raw materials are 
+restocked in the Raw Materials module. 
+
+=== PDF PAGE 74 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Raw Materials 
+ 
+1. Click Raw Materials in the sidebar. 
+2. Type a name in Search materials and click Search. 
+3. Use the Category and Stock Status dropdowns to filter the list. Click Reset to clear 
+them. 
+4. Check each material’s Stock, Minimum Stock, Unit Cost, and Status (In Stock or 
+Out of Stock). 
+5. Click Add Material to add a new material. Fill in the details and save. 
+6. Click Edit to change a material’s details. 
+7. Click Bulk Restock to add delivered supplies. Enter the quantities and the supplier 
+reference, then confirm. 
+8. Click Adjust to correct a quantity. Enter the amount and a note, then save. 
+9. Click History to view a material’s stock changes. 
+10. Use the page numbers at the bottom to move through the list. 
+ 
+Note: Paper is deducted automatically after a sale. Ink must be deducted manually using 
+Adjust. 
+
+=== PDF PAGE 75 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Orders 
+ 
+1. Click Orders in the sidebar. 
+2. Type a product name in Search products and click Search. 
+3. Check each product’s price and stock. Click Show description for details. 
+4. Click Add to Order on a product to add it to the Current Order. Products marked 
+Out of Stock can’t be added. 
+5. Choose the Customer Type (for example, Regular). The discount and total update 
+automatically. 
+6. Check the Subtotal, Discount, and Total in the Current Order panel. 
+7. Click Remove All to clear the Current Order and start over. 
+8. Click Review Sale to check the order and record the payment. 
+9.  Click Review Sale. The Sale Summary page opens. 
+10. Check the items, quantities, and prices. Check the Subtotal, Reseller discount, and 
+Total due. 
+11. To change the order, click Back to Sales. 
+12. If everything is correct, click Record Sale. The sale is saved and the stock is 
+deducted. 
+Note: The system rejects an order if the quantity is more than the available stock. 
+
+=== PDF PAGE 76 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Reports 
+ 
+1. Click Reports in the sidebar. 
+2. Under Filter Reports, set the filters you need: 
+3. Reseller Discount: choose All Sales or only discounted sales. 
+4. Inventory: choose Products or raw materials. 
+5. Movement Type: choose All Movements or a specific type, such as Stock Out. 
+6. Date From and Date To: pick the period to review. 
+7. Click Apply Filters to update the report. 
+8. Click Reset to clear the filters. 
+9. Click a tab to switch reports: 
+10. Recent Stock Movements: stock added and deducted. 
+11. Sales History: completed sales. 
+12. Purchases & Estimated Gross Profit: purchases and estimated profit. 
+13. Restocking History: past restocks. 
+14. Read the table. For stock movements, it shows the item, source, movement type, 
+quantity, remarks, and date and time. 
+15. Click Print / Save PDF to print the report or save it as a PDF. 
+Note: Set the filters first, then click Print / Save PDF, so the printout matches what is on 
+screen. 
+
+=== PDF PAGE 77 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Administrator 
+Manage Shop 
+ 
+1. Click Manage Shop in the sidebar. 
+2. Check the summary line at the top. It shows the number of active Admin 
+accounts, active employees, and the current reseller discount. 
+3. Click Open under a card to use that tool: 
+• Sales discount: set the reseller discount. 
+• View activity history: review past activity. 
+• Back up or recover shop data: save or restore shop data. 
+
+=== PDF PAGE 78 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Sales Discount 
+ 
+1. On the Manage Shop page, click Open under Sales discount. 
+2. Enter the new percentage in the Reseller discount (%) box. 
+3. Click Save discount to apply it or Cancel to keep the old value. 
+4. Click Manage Shop to go back. 
+ 
+
+=== PDF PAGE 79 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Back Up & Recover 
+ 
+1. On the Manage Shop page, click Open under Back up or recover shop data. 
+2. To save a backup, click Download shop backup. A .cmt file is downloaded. Keep 
+it somewhere safe. 
+3. To recover data, click Choose File and select a. cmt backup file. 
+4. Click Review backup and follow the prompts to confirm the restore. 
+5. Check Weekly backups and Automatic safety copies for saved backups and past 
+restores. 
+6. Click Manage Shop to go back. 
+Note: Restoring a backup replaces the current shop data. Download a new backup first. 
+
+=== PDF PAGE 80 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Activity History 
+ 
+1. Click Activity History in the sidebar. 
+2. Click a tab to choose the record to review: 
+• Sales History: completed sales. 
+• Login History: staff sign-ins. 
+• Shop Changes: changes made to shop settings. 
+3. Type a cashier, product, or reference in the search box. 
+4. Pick a Date From and Date To to set the period. 
+5. Click Apply Filters to update the list. Click Reset to clear the filters. 
+6. Read the table. Under Sales History, it shows the sale number, who recorded it, the 
+product, quantity, amount, and date and time. 
+7. Use the page numbers or Previous and Next at the bottom to move through the 
+records. 
+Note: Records are view-only. Use them to check who made each sale or change. 
+ 
+ 
+
+=== PDF PAGE 81 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+ 
+APPENDIX F. PERSONAL TECHNICAL VITAE 
+=== PDF PAGE 82 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Curriculum Vitae of  
+MARC ERICK NEIL CELESTINO 
+Blk 7 lot 58 berne st. Phase 8 garden villas 3 caingin santa rosa laguna 
+Marccelestino2@gmail.com 
+09611117497 
+ 
+ 
+EDUCATIONAL BACKGROUND 
+Level Inclusive Dates Name of school/ Institution 
+Tertiary 2020 - Present STI College Santa Rosa 
+Vocational/Technical 2018 - 2020 Naga City Science High School 
+High School 2014 - 2018 Roxas National High School 
+Elementary 2008 - 2014 Saint Ferdinand College 
+ 
+ 
+PROFESSIONAL OR VOLUNTEER EXPERIENCE 
+Inclusive Dates Nature of Experience/  Job Title Name and Address of Company or Organization 
+N/A N/A N/A 
+  
+  
+  
+ 
+ 
+AFFILIATIONS 
+Inclusive Dates Name of Organization Position 
+2025 - 2026 Computer Society Auditor 
+  
+  
+  
+ 
+ 
+SKILLS 
+SKILLS Level of Competency Date Acquired 
+HTML, CSS Basic 2026 
+SQL Database Basic 2025 
+C# Programming Basic 2024 
+Java Programming Basic 2023 
+  
+TRAININGS, SEMINARS, OR WORKSHOPS ATTENDED 
+Inclusive Dates Title of Training, Seminar, or Workshop 
+ 
+ 
+ 
+ 
+=== PDF PAGE 83 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Curriculum Vitae of  
+VIALH D. GONZALES 
+268, Purok 3, Mainroad, brgy.Inchican, Silang, Cavite 
+gonzalesvialh69@gmail.com 
+09663820554 
+ 
+ 
+EDUCATIONAL BACKGROUND 
+Level Inclusive Dates Name of school/ Institution 
+Tertiary 2023 - Present STI College Santa Rosa 
+Vocational/Technical 2021 - 2023 Don Jose Integrated High School 
+High School 2017 - 2021 Don Jose Integrated High School 
+Elementary 2011 - 2017 Inchican Elementary School 
+ 
+ 
+PROFESSIONAL OR VOLUNTEER EXPERIENCE 
+Inclusive Dates Nature of Experience/  
+Job Title 
+Name and Address of Company or 
+Organization 
+N/A N/A N/A 
+   
+   
+   
+ 
+ 
+AFFILIATIONS 
+Inclusive Dates Name of Organization Position 
+N/A N/A N/A 
+   
+   
+   
+ 
+ 
+ 
+SKILLS 
+SKILLS Level of Competency Date Acquired 
+HTML/CSS/JavaScript Basic 2026 
+SQL Basic 2025 
+C# Programming Basic 2024 
+Java Programming Basic 2023 
+ 
+TRAININGS, SEMINARS, OR WORKSHOPS ATTENDED 
+Inclusive Dates Title of Training, Seminar, or Workshop 
+Nov, 2024 First Aviation Academy & PAGASA Synoptic/Airport Weather Station 
+Exposure 
+  
+  
+ 
+=== PDF PAGE 84 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Curriculum Vitae of 
+KEITH ANDREW G. HALILI 
+Blk 10 Lot 10 Ph. 3 - Cluster Mabuhay City Subd. Brgy. Mamatid Cabuyao Laguna 
+keithandoyhalili@gmail.com 
+09278684728 
+ 
+ 
+EDUCATIONAL BACKGROUND 
+Level Inclusive Dates Name of school/ Institution 
+Tertiary 2023 - Present STI College Santa Rosa 
+Vocational/Technical 2021 - 2023 University of Cabuyao 
+High School 2017 - 2021 Ark of Angels Academy 
+Elementary 2011 - 2017 St. Mary Montessori School of Cabuyao 
+Annex 2  
+ 
+ 
+PROFESSIONAL OR VOLUNTEER EXPERIENCE 
+Inclusive Dates Nature of Experience/  
+Job Title 
+Name and Address of Company or 
+Organization 
+N/A N/A N/A 
+   
+   
+   
+ 
+ 
+AFFILIATIONS 
+Inclusive Dates Name of Organization Position 
+2025 - 2026 Computer Society President 
+2024 - 2025 Computer Society Representative 
+2018 - 2019 Student Body Organization Student Councelor 
+   
+ 
+ 
+SKILLS 
+SKILLS Level of Competency Date Acquired 
+HTML/CSS/JavaScript Basic 2026 
+SQL Basic 2025 
+C# Programming Basic 2024 
+Java Programming Basic 2023 
+ 
+TRAININGS, SEMINARS, OR WORKSHOPS ATTENDED 
+Inclusive Dates Title of Training, Seminar, or Workshop 
+Nov, 2024 First Aviation Academy & PAGASA Synoptic/Airport Weather Station 
+Exposure 
+Nov, 2023 Robotics Seminar – Student Sessio Colegio de Muntinlupa 
+  
+  
+ 
+=== PDF PAGE 85 ===
+ 
+ 
+STI College Santa Rosa  
+ 
+Curriculum Vitae of  
+Kim Andrew M. Tuazon 
+Blk 7 lot 38 Emerald St Amira Town Homes Brgy Sinalhan City of Santa Rosa 
+kimandrew0801@gmail.com 
+ 
+ 
+ 
+ 
+EDUCATIONAL BACKGROUND 
+Level Inclusive Dates Name of school/ Institution 
+Tertiary month year  
+Vocational/Technical month year  
+High School month year  
+Elementary month year  
+ 
+ 
+PROFESSIONAL OR VOLUNTEER EXPERIENCE 
+Inclusive Dates Nature of Experience/  Job Title Name and Address of Company or Organization 
+   
+   
+   
+   
+ 
+ 
+AFFILIATIONS 
+Inclusive Dates Name of Organization Position 
+month year   
+month year   
+month year   
+month year   
+ 
+ 
+SKILLS 
+SKILLS Level of Competency Date Acquired 
+  month year 
+  month year 
+  month year 
+ 
+ 
+TRAININGS, SEMINARS, OR WORKSHOPS ATTENDED 
+Inclusive Dates Title of Training, Seminar, or Workshop 
+month year  
+month year  
+month year  
+month year  
+ 

@@ -47,12 +47,12 @@ class ProductController extends Controller
                     ->orWhereHas('rawMaterials', fn ($materials) => $materials->where('name', 'like', "%{$searchTerm}%"));
             }))
             ->when($categoryFilter, fn ($query) => $query->where('category_id', $categoryFilter))
-            ->when($typeFilter === 'product' && $statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter)))
+            ->when($statusFilter !== 'all', fn ($query) => $query->whereIn('id', app(\App\Services\ProductInventorySummary::class)->matchingIds($statusFilter, $typeFilter)))
             ->latest()->orderByDesc('id')->paginate(5)->withQueryString();
         $categories = Category::orderBy('name')->get();
         $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
-        $productStats = app(\App\Services\ProductInventorySummary::class)->counts();
+        $productStats = app(\App\Services\ProductInventorySummary::class)->counts($typeFilter);
         $markup = $this->pricing->markup();
         $pricing = $this->pricing;
 

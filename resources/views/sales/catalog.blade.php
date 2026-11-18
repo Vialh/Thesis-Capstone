@@ -42,7 +42,11 @@
                         </article>
                     @empty
                         @unless($products->onFirstPage() && ($showPhotocopy || $sizedGroups))
-                            <div class="empty-catalog">No products have been added yet.</div>
+                            <div class="empty-catalog">{{ match ($productType) {
+                                'product' => 'No products match this filter.',
+                                'service' => 'No services match this filter.',
+                                default => 'No products have been added yet.',
+                            } }}</div>
                         @endunless
                     @endforelse
                 </div>

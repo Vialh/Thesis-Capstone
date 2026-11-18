@@ -1,0 +1,223 @@
+diff --git a/app/Http/Controllers/SalesController.php b/app/Http/Controllers/SalesController.php
+index 0f99ce4..5bf61bd 100644
+--- a/app/Http/Controllers/SalesController.php
++++ b/app/Http/Controllers/SalesController.php
+@@ -33,14 +33,21 @@ class SalesController extends Controller
+ 
+     public function index(Request $request, PhotocopyVariants $photocopy, SizedProductVariants $sized): View|\Illuminate\Http\JsonResponse
+     {
+-        $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
++        $filters = $request->validate([
++            'search' => 'nullable|string|max:255',
++            'size' => 'nullable|in:Short,Long,A4,Legal',
++            'product_type' => ['nullable', Rule::in(array_keys(Product::TYPES))],
++        ]);
+         $searchTerm = trim($filters['search'] ?? '');
+         $size = $filters['size'] ?? '';
++        $productType = $filters['product_type'] ?? '';
++        $matchesType = fn (Product $product) => $productType === '' || $product->product_type === $productType;
+         $photocopyProducts = $photocopy->products();
+         $basePhotocopies = Product::with('rawMaterials')->whereNull('archived_at')->whereRaw('LOWER(TRIM(name)) = ?', ['photocopy'])->orderBy('id')->get();
+-        $photocopyCardProducts = $basePhotocopies->all();
++        $matchingBasePhotocopies = $basePhotocopies->filter($matchesType);
++        $photocopyCardProducts = $matchingBasePhotocopies->all();
+         $photocopyOptions = [];
+-        foreach ($photocopyProducts as $product) {
++        foreach ($photocopyProducts->filter($matchesType) as $product) {
+             $variant = PhotocopyVariants::identify($product->name);
+             if (($size !== '' && $size !== $variant['size']) || ($searchTerm !== ''
+                 && ! str_contains(mb_strtolower($product->name.' '.PhotocopyVariants::TYPES[$variant['type']]), mb_strtolower($searchTerm)))) {
+@@ -57,7 +64,7 @@ public function index(Request $request, PhotocopyVariants $photocopy, SizedProdu
+         }
+         $sizedProducts = $sized->products();
+         $sizedGroups = [];
+-        foreach ($sizedProducts as $product) {
++        foreach ($sizedProducts->filter($matchesType) as $product) {
+             $variant = SizedProductVariants::identify($product);
+             if ($searchTerm !== '' && ! str_contains(mb_strtolower($product->name.' '.$variant['family'].' '.$variant['size']), mb_strtolower($searchTerm))) {
+                 continue;
+@@ -84,15 +91,16 @@ public function index(Request $request, PhotocopyVariants $photocopy, SizedProdu
+                 'type' => $product->product_type,
+             ];
+         }
+-        $showPhotocopy = $photocopyOptions || ($basePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
++        $showPhotocopy = $photocopyOptions || ($matchingBasePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
+         $availableIds = app(ProductInventorySummary::class)->matchingIds('available');
+         $products = Product::with('rawMaterials')->whereNull('archived_at')
+             ->whereNotIn('id', [...$photocopyProducts->modelKeys(), ...$basePhotocopies->modelKeys(), ...$sizedProducts->modelKeys()])
++            ->when($productType !== '', fn ($q) => $q->where('product_type', $productType))
+             ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
+             ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
+             ->orderByRaw('CASE WHEN products.product_type = ? OR products.id IN ('.$availableIds->toSql().') THEN 0 ELSE 1 END', ['service', ...$availableIds->getBindings()])
+             ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
+-        $catalog = compact('products', 'photocopyOptions', 'photocopyCardProducts', 'showPhotocopy', 'sizedGroups');
++        $catalog = compact('products', 'photocopyOptions', 'photocopyCardProducts', 'showPhotocopy', 'sizedGroups', 'productType');
+         if ($request->expectsJson()) {
+             return response()->json(['html' => view('sales.catalog', $catalog)->render()])
+                 ->header('Cache-Control', 'no-store, private');
+diff --git a/public/css/sales.css b/public/css/sales.css
+index 685b2af..def34bf 100644
+--- a/public/css/sales.css
++++ b/public/css/sales.css
+@@ -8,9 +8,12 @@ .sales-page .catalog { display: grid; grid-template-columns: repeat(2, minmax(0,
+ .sales-page .catalog .item { min-width: 0; }
+ .sales-page #catalogStatus:empty { display: none; }
+ .sales-page .panel h3 { margin: 0 0 12px; font-size: 1.3125rem; line-height: 1.35; }
+-.sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 100%; }
++.sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; max-width: 100%; }
++.sales-page .catalog-type-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++.sales-page .catalog-type-filters button { min-height: 44px; }
+ .sales-page .search-wrap input, .sales-page .discount-select { min-width: 0; min-height: 46px; font-size: 1.125rem; color: #242b22; }
+-.sales-page .search-wrap input[type="search"] { width: 100%; height: 46px; }
++.sales-page .search-wrap input[type="search"] { width: 100%; }
++.sales-page .search-wrap input[type="search"], .sales-page .search-wrap > button { height: auto; }
+ .sales-page .search-wrap input::placeholder { color: #4e594d; opacity: 1; }
+ .sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 46px; font-size: 1.125rem; }
+ .sales-page .catalog .product-name { font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; }
+diff --git a/resources/views/sales/catalog.blade.php b/resources/views/sales/catalog.blade.php
+index 3fec764..1d7b16a 100644
+--- a/resources/views/sales/catalog.blade.php
++++ b/resources/views/sales/catalog.blade.php
+@@ -42,7 +42,11 @@
+                         </article>
+                     @empty
+                         @unless($products->onFirstPage() && ($showPhotocopy || $sizedGroups))
+-                            <div class="empty-catalog">No products have been added yet.</div>
++                            <div class="empty-catalog">{{ match ($productType) {
++                                'product' => 'No products match this filter.',
++                                'service' => 'No services match this filter.',
++                                default => 'No products have been added yet.',
++                            } }}</div>
+                         @endunless
+                     @endforelse
+                 </div>
+diff --git a/resources/views/sales/index.blade.php b/resources/views/sales/index.blade.php
+index 79f65ac..cc3124f 100644
+--- a/resources/views/sales/index.blade.php
++++ b/resources/views/sales/index.blade.php
+@@ -24,7 +24,6 @@
+         .admin-menu form { margin: 0; }
+         .pos-layout { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 20px; }
+         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
+-        .search-wrap { display: flex; gap: 10px; margin-bottom: 18px; }
+         input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 1rem; background: white; }
+         .catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+         .item { display: grid; grid-template-columns: minmax(0, 1fr) 80px; gap: 8px 14px; align-items: center; padding: 18px; border: 1px solid #e4e8ef; border-radius: 12px; background: #f9fbff; }
+@@ -83,10 +82,19 @@
+         <div class="pos-layout">
+             <section class="panel">
+                 <form class="search-wrap search-control" id="salesSearchForm" role="search" method="GET" action="{{ route('sales.index') }}">
+-                    <input type="search" id="productSearch" name="search" value="{{ $searchTerm }}" placeholder="Search products..." aria-label="Search item">
++                    <input type="search" id="productSearch" name="search" value="{{ $searchTerm }}" placeholder="Search items..." aria-label="Search item">
++                    <input type="hidden" name="product_type" value="{{ $productType }}">
++                    @if($size !== '')<input type="hidden" name="size" value="{{ $size }}">@endif
+                     <button type="submit" id="searchProducts">Search</button>
+                 </form>
+ 
++                <form class="catalog-type-filters" id="catalogTypeFilters" method="GET" action="{{ route('sales.index') }}" aria-label="Filter catalog by item type">
++                    <input type="hidden" name="search" value="{{ $searchTerm }}">
++                    @if($size !== '')<input type="hidden" name="size" value="{{ $size }}">@endif
++                    @foreach(['product' => 'Products', 'service' => 'Services'] as $type => $label)
++                        <button type="submit" name="product_type" data-type="{{ $type }}" value="{{ $productType === $type ? '' : $type }}" aria-pressed="{{ $productType === $type ? 'true' : 'false' }}" aria-controls="salesCatalog" @class(['secondary' => $productType !== $type])>{{ $label }}</button>
++                    @endforeach
++                </form>
+                 <div id="salesCatalog" aria-live="polite">@include('sales.catalog')</div>
+                 <p id="catalogStatus" role="status"></p>
+             </section>
+@@ -241,6 +249,18 @@
+         const productSearch = document.getElementById('productSearch');
+         const catalog = document.getElementById('salesCatalog');
+         const catalogStatus = document.getElementById('catalogStatus');
++        const typeFilters = document.getElementById('catalogTypeFilters');
++        const typeButtons = typeFilters.querySelectorAll('button[data-type]');
++        let productType = @js($productType);
++        const setProductType = (type) => {
++            productType = type;
++            typeButtons.forEach(button => {
++                const active = button.dataset.type === type;
++                button.setAttribute('aria-pressed', String(active));
++                button.classList.toggle('secondary', !active);
++                button.value = active ? '' : button.dataset.type;
++            });
++        };
+         let catalogController;
+         let catalogVersion = 0;
+         let searchTimer;
+@@ -253,20 +273,34 @@
+             try {
+                 const response = await window.RequestErrors.fetch(url, {signal: controller.signal, headers: {Accept: 'application/json'}});
+                 const result = await window.RequestErrors.json(response);
++                if (catalogController !== controller) return;
+                 catalog.innerHTML = result.html;
+                 catalog.querySelectorAll('.item').forEach(item => updateProductButton(item.dataset.productId));
++                setProductType(new URL(url).searchParams.get('product_type') || '');
+                 if (updateHistory) history.pushState({}, '', url);
+                 catalogStatus.textContent = '';
+             } catch (error) {
+-                if (error.name !== 'AbortError') window.RequestErrors.show(catalogStatus, error, 'Could not load products. Please search again or retry the page link.');
++                if (catalogController === controller && error.name !== 'AbortError') {
++                    setProductType(new URLSearchParams(location.search).get('product_type') || '');
++                    window.RequestErrors.show(catalogStatus, error, 'Could not load items. Please try again.');
++                }
+             } finally { if (catalogController === controller) catalog.removeAttribute('aria-busy'); }
+         };
+         const filterProducts = () => {
+             clearTimeout(searchTimer);
+             const url = new URL(@js(route('sales.index')));
+             if (productSearch.value.trim()) url.searchParams.set('search', productSearch.value.trim());
++            if (productType) url.searchParams.set('product_type', productType);
++            const size = new URLSearchParams(location.search).get('size');
++            if (size) url.searchParams.set('size', size);
+             loadCatalog(url);
+         };
++        typeFilters.addEventListener('submit', event => {
++            if (!event.submitter) return;
++            event.preventDefault();
++            setProductType(event.submitter.value);
++            filterProducts();
++        });
+         productSearch.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(filterProducts, 300); });
+         document.getElementById('salesSearchForm').addEventListener('submit', event => { event.preventDefault(); filterProducts(); });
+         catalog.addEventListener('click', event => {
+@@ -278,6 +312,7 @@
+             clearTimeout(searchTimer);
+             const url = new URL(location.href);
+             productSearch.value = url.searchParams.get('search') || '';
++            setProductType(url.searchParams.get('product_type') || '');
+             loadCatalog(url, false);
+         });
+ 
+diff --git a/tests/Feature/SalesCatalogTest.php b/tests/Feature/SalesCatalogTest.php
+index 402aa82..c6f204e 100644
+--- a/tests/Feature/SalesCatalogTest.php
++++ b/tests/Feature/SalesCatalogTest.php
+@@ -12,6 +12,29 @@ class SalesCatalogTest extends TestCase
+ {
+     use RefreshDatabase;
+ 
++    public function test_order_catalog_filters_products_and_grouped_services(): void
++    {
++        $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
++
++        Product::create(['name' => 'Glossy Sticker', 'product_type' => 'product', 'price' => 20, 'stock' => 10]);
++        Product::create(['name' => 'Glossy Lamination', 'product_type' => 'service', 'price' => 30]);
++        Product::create(['name' => 'Photocopy', 'product_type' => 'service', 'price' => 5]);
++
++        $this->get('/sales?product_type=product')->assertOk()
++            ->assertSee('data-type="product" value="" aria-pressed="true"', false)
++            ->assertSee('Glossy Sticker')->assertDontSee('Glossy Lamination')->assertDontSee('class="item photocopy-item"', false);
++
++        $services = $this->getJson('/sales?product_type=service')->assertOk()->json('html');
++        $this->assertStringContainsString('Glossy Lamination', $services);
++        $this->assertStringContainsString('class="item photocopy-item"', $services);
++        $this->assertStringNotContainsString('Glossy Sticker', $services);
++
++        $search = $this->getJson('/sales?product_type=service&search=Glossy')->assertOk()->json('html');
++        $this->assertStringContainsString('Glossy Lamination', $search);
++        $this->assertStringNotContainsString('Glossy Sticker', $search);
++        $this->assertStringNotContainsString('class="item photocopy-item"', $search);
++    }
++
+     public function test_sales_catalog_shows_saved_products_with_price_stock_and_image(): void
+     {
+         $user = User::factory()->create([

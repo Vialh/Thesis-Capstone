@@ -12,6 +12,29 @@ class SalesCatalogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_order_catalog_filters_products_and_grouped_services(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'status' => 'active']));
+
+        Product::create(['name' => 'Glossy Sticker', 'product_type' => 'product', 'price' => 20, 'stock' => 10]);
+        Product::create(['name' => 'Glossy Lamination', 'product_type' => 'service', 'price' => 30]);
+        Product::create(['name' => 'Photocopy', 'product_type' => 'service', 'price' => 5]);
+
+        $this->get('/sales?product_type=product')->assertOk()
+            ->assertSee('data-type="product" value="" aria-pressed="true"', false)
+            ->assertSee('Glossy Sticker')->assertDontSee('Glossy Lamination')->assertDontSee('class="item photocopy-item"', false);
+
+        $services = $this->getJson('/sales?product_type=service')->assertOk()->json('html');
+        $this->assertStringContainsString('Glossy Lamination', $services);
+        $this->assertStringContainsString('class="item photocopy-item"', $services);
+        $this->assertStringNotContainsString('Glossy Sticker', $services);
+
+        $search = $this->getJson('/sales?product_type=service&search=Glossy')->assertOk()->json('html');
+        $this->assertStringContainsString('Glossy Lamination', $search);
+        $this->assertStringNotContainsString('Glossy Sticker', $search);
+        $this->assertStringNotContainsString('class="item photocopy-item"', $search);
+    }
+
     public function test_sales_catalog_shows_saved_products_with_price_stock_and_image(): void
     {
         $user = User::factory()->create([

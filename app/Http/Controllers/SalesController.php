@@ -33,15 +33,22 @@ class SalesController extends Controller
 
     public function index(Request $request, PhotocopyVariants $photocopy, SizedProductVariants $sized): View|\Illuminate\Http\JsonResponse
     {
-        $filters = $request->validate(['search' => 'nullable|string|max:255', 'size' => 'nullable|in:Short,Long,A4,Legal']);
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'size' => 'nullable|in:Short,Long,A4,Legal',
+            'product_type' => ['nullable', Rule::in(array_keys(Product::TYPES))],
+        ]);
         $searchTerm = trim($filters['search'] ?? '');
         $size = $filters['size'] ?? '';
+        $productType = $filters['product_type'] ?? '';
+        $matchesType = fn (Product $product) => $productType === '' || $product->product_type === $productType;
         $photocopyProducts = $photocopy->products();
         $basePhotocopies = Product::with('rawMaterials')->whereNull('archived_at')->whereRaw('LOWER(TRIM(name)) = ?', ['photocopy'])->orderBy('id')->get();
-        $photocopyCardProducts = $basePhotocopies->all();
+        $matchingBasePhotocopies = $basePhotocopies->filter($matchesType);
+        $photocopyCardProducts = $matchingBasePhotocopies->all();
         $photocopyOptions = [];
         $matchingPhotocopies = false;
-        foreach ($photocopyProducts as $product) {
+        foreach ($photocopyProducts->filter($matchesType) as $product) {
             $variant = PhotocopyVariants::identify($product->name);
             if (($size === '' || $size === $variant['size']) && ($searchTerm === ''
                 || str_contains(mb_strtolower($product->name.' '.PhotocopyVariants::TYPES[$variant['type']]), mb_strtolower($searchTerm)))) {
@@ -59,7 +66,7 @@ class SalesController extends Controller
         }
         $sizedProducts = $sized->products();
         $sizedGroups = [];
-        foreach ($sizedProducts as $product) {
+        foreach ($sizedProducts->filter($matchesType) as $product) {
             $variant = SizedProductVariants::identify($product);
             if ($searchTerm !== '' && ! str_contains(mb_strtolower($product->name.' '.$variant['family'].' '.$variant['size']), mb_strtolower($searchTerm))) {
                 continue;
@@ -87,15 +94,16 @@ class SalesController extends Controller
                 'type' => $product->product_type,
             ];
         }
-        $showPhotocopy = $matchingPhotocopies || ($basePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
+        $showPhotocopy = $matchingPhotocopies || ($matchingBasePhotocopies->isNotEmpty() && ($searchTerm === '' || str_contains('photocopy', mb_strtolower($searchTerm))));
         $availableIds = app(ProductInventorySummary::class)->matchingIds('available');
         $products = Product::with('rawMaterials')->whereNull('archived_at')
             ->whereNotIn('id', [...$photocopyProducts->modelKeys(), ...$basePhotocopies->modelKeys(), ...$sizedProducts->modelKeys()])
+            ->when($productType !== '', fn ($q) => $q->where('product_type', $productType))
             ->when($searchTerm !== '', fn ($q) => $q->where('name', 'like', "%{$searchTerm}%"))
             ->when($size !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'not like', 'Photocopy - %')->orWhere('name', 'like', "% - {$size}")))
             ->orderByRaw('CASE WHEN products.product_type = ? OR products.id IN ('.$availableIds->toSql().') THEN 0 ELSE 1 END', ['service', ...$availableIds->getBindings()])
             ->orderBy('name')->orderBy('id')->paginate(12)->withQueryString();
-        $catalog = compact('products', 'photocopyOptions', 'photocopyCardProducts', 'showPhotocopy', 'sizedGroups');
+        $catalog = compact('products', 'photocopyOptions', 'photocopyCardProducts', 'showPhotocopy', 'sizedGroups', 'productType');
         if ($request->expectsJson()) {
             return response()->json(['html' => view('sales.catalog', $catalog)->render()])
                 ->header('Cache-Control', 'no-store, private');

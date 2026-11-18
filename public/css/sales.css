@@ -8,9 +8,12 @@
 .sales-page .catalog .item { min-width: 0; }
 .sales-page #catalogStatus:empty { display: none; }
 .sales-page .panel h3 { margin: 0 0 12px; font-size: 1.3125rem; line-height: 1.35; }
-.sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 100%; }
+.sales-page .search-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; max-width: 100%; }
+.sales-page .catalog-type-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sales-page .catalog-type-filters button { min-height: 44px; }
 .sales-page .search-wrap input, .sales-page .discount-select { min-width: 0; min-height: 46px; font-size: 1.125rem; color: #242b22; }
-.sales-page .search-wrap input[type="search"] { width: 100%; height: 46px; }
+.sales-page .search-wrap input[type="search"] { width: 100%; }
+.sales-page .search-wrap input[type="search"], .sales-page .search-wrap > button { height: auto; }
 .sales-page .search-wrap input::placeholder { color: #4e594d; opacity: 1; }
 .sales-page .search-wrap button, .sales-page .catalog .add-to-cart, .sales-page .checkout { min-height: 46px; font-size: 1.125rem; }
 .sales-page .catalog .product-name { font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; }

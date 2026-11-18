@@ -36,11 +36,13 @@
         .admin-menu form { margin: 0; }
         .panel { background: white; border: 1px solid #e4e8ef; border-radius: 12px; padding: 24px; }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
-        .products-page .content .product-toolbar { flex-direction: row; align-items: center; }
-        .products-page .content #productSearchForm { flex: 0 1 auto; width: min(100%, 525px); flex-wrap: wrap; align-items: center; }
-        .product-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-        #productSearchForm input[type="search"] { flex: 0 1 260px; width: 260px; }
-        #productSearchForm select { width: 165px; }
+        .products-page .content .product-toolbar { display: grid; gap: 8px; margin: 0 0 14px; }
+        .product-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+        #productSearchForm input[type="search"] { flex: 1 1 180px; width: 180px; min-width: min(100%, 145px); margin: 0; }
+        #productSearchForm select { flex: 0 1 165px; width: 165px; margin: 0; }
+        #productSearchForm .product-toolbar-row > :is(input[type="search"], select, button, .button) { box-sizing: border-box; height: 46px; min-height: 46px; }
+        #productSearchForm .product-toolbar-row > :is(button, .button) { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0 12px; white-space: nowrap; }
+        #productSearchForm .product-toolbar-actions > :is(button, .button) { flex: 1 0 auto; }
         .search { display: flex; gap: 8px; flex: 1; max-width: 420px; }
         input, select { width: 100%; border: 1px solid #dce2ea; border-radius: 8px; padding: 11px 12px; font-size: 1rem; background: white; }
         button, .button { border: 0; border-radius: 8px; padding: 11px 16px; background: #2167ed; color: white; font-size: 1rem; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
@@ -126,19 +128,17 @@
             </div>
         @endif
 
-<nav class="toolbar" aria-label="Catalog type" style="justify-content: flex-start">
-    <a class="button {{ $typeFilter === 'product' ? '' : 'secondary' }}" href="{{ route('products.index') }}" @if($typeFilter === 'product') aria-current="page" @endif>Products</a>
-    <a class="button {{ $typeFilter === 'service' ? '' : 'secondary' }}" href="{{ route('products.index', ['type' => 'service']) }}" @if($typeFilter === 'service') aria-current="page" @endif>Services</a>
-</nav>
-@if($typeFilter === 'product')
+@php
+    $itemLabel = $typeFilter === 'service' ? 'Services' : 'Products';
+@endphp
 <div class="stat-grid" data-live-region="product-counts">
     @foreach ([
-        'all' => ['Products', 'total'],
-        'available' => ['Available Products', 'available'],
+        'all' => [$itemLabel, 'total'],
+        'available' => ['Available '.$itemLabel, 'available'],
         'low_stock' => ['Limited by Materials', 'limited'],
-        'out_of_stock' => ['Unavailable Products', 'unavailable'],
+        'out_of_stock' => ['Unavailable '.$itemLabel, 'unavailable'],
     ] as $status => [$label, $count])
-        <a class="stat-card stock-filter" href="{{ route('products.index', ['status' => $status, 'search' => $searchTerm, 'category' => $categoryFilter]) }}" @if($statusFilter === $status) aria-current="true" @endif>
+        <a class="stat-card stock-filter" href="{{ route('products.index', ['type' => $typeFilter, 'status' => $status, 'search' => $searchTerm, 'category' => $categoryFilter]) }}" @if($statusFilter === $status) aria-current="true" @endif>
             <div class="stat-label">{{ $label }}</div>
             <div class="stat-value">{{ $productStats[$count] }}</div>
             @if($status === 'out_of_stock' && $productStats[$count] > 0)
@@ -147,7 +147,6 @@
         </a>
     @endforeach
 </div>
-@endif
 
 @if(auth()->user()->isAdmin())
     <section class="panel product-markup-settings" aria-label="Product mark-up settings">
@@ -168,8 +167,8 @@
 @endif
 
 <div class="panel">
-    <div class="toolbar product-toolbar">
-        <form class="search search-control" id="productSearchForm" role="search" method="GET" action="{{ route('products.index') }}">
+    <form class="product-toolbar" id="productSearchForm" role="search" method="GET" action="{{ route('products.index') }}">
+        <div class="product-toolbar-row">
             <input type="search"
                    id="productSearch" name="search"
                    placeholder="Search print products..."
@@ -183,22 +182,22 @@
                 @endforeach
             </select>
             <button type="submit">Search</button>
-        </form>
-
-        <div class="product-toolbar-actions">
-            @if($typeFilter === 'product')
-                <a href="{{ route('stock.in') }}" class="button secondary">Stock In</a>
-                <a href="{{ route('stock.out') }}" class="button secondary">Stock Out</a>
-                <a href="{{ route('stock.index') }}" class="button secondary">Stock History</a>
-            @endif
+            @foreach(['product' => 'Products', 'service' => 'Services'] as $type => $label)
+                <a class="button {{ $typeFilter === $type ? '' : 'secondary' }}" href="{{ route('products.index', ['type' => $type, 'search' => $searchTerm, 'category' => $categoryFilter]) }}" @if($typeFilter === $type) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+        </div>
+        <div class="product-toolbar-row product-toolbar-actions">
+            <a href="{{ route('stock.in') }}" class="button secondary">Stock In</a>
+            <a href="{{ route('stock.out') }}" class="button secondary">Stock Out</a>
+            <a href="{{ route('stock.index') }}" class="button secondary">Stock History</a>
             <a href="{{ route('products.archived', $typeFilter === 'service' ? ['type' => 'service'] : []) }}" class="button secondary">{{ $typeFilter === 'service' ? 'Archived Services' : 'Archived Products' }}</a>
             <button type="button" class="button" id="openAddItemModal" aria-haspopup="dialog" aria-controls="addItemModal" aria-expanded="false">
                 + Add Item
             </button>
         </div>
-    </div>
+    </form>
 
-    @if($typeFilter === 'product' && $statusFilter !== 'all')<p>Showing {{ match ($statusFilter) { 'available', 'in_stock' => 'available', 'low_stock' => 'limited stock', 'out_of_stock' => 'unavailable' } }} products. <a href="{{ route('products.index') }}">Show all products</a></p>@endif
+    @if($statusFilter !== 'all')<p>Showing {{ match ($statusFilter) { 'available', 'in_stock' => 'available', 'low_stock' => 'limited stock', 'out_of_stock' => 'unavailable' } }} {{ strtolower($itemLabel) }}. <a href="{{ route('products.index', ['type' => $typeFilter, 'search' => $searchTerm, 'category' => $categoryFilter]) }}">Clear status filter</a></p>@endif
 
     <div data-live-region="products">
     <table class="products-table centered-details-table">
