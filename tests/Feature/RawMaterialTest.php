@@ -59,6 +59,29 @@ class RawMaterialTest extends TestCase
         }
     }
 
+    public function test_material_thresholds_control_status_and_filters(): void
+    {
+        $this->login();
+        $data = ['name' => 'Cardstock', 'unit' => 'sheet', 'quantity' => 10, 'minimum_stock' => 5,
+            'restock_level' => 10, 'ceiling_stock' => 20, 'unit_cost' => 1];
+        $this->post(route('raw-materials.store'), $data)->assertSessionHasNoErrors();
+        $material = RawMaterial::firstOrFail();
+        $this->assertSame('10.000', $material->restock_level);
+        $this->assertSame('20.000', $material->ceiling_stock);
+
+        foreach (['out_of_stock' => 0, 'low_stock' => 5, 'needs_restocking' => 10, 'in_stock' => 20, 'over_ceiling' => 21] as $status => $quantity) {
+            $material->update(['quantity' => $quantity]);
+            $this->get(route('raw-materials.index', ['status' => $status]))->assertOk()
+                ->assertViewHas('materials', fn ($materials) => $materials->pluck('id')->all() === [$material->id])
+                ->assertSee(RawMaterial::STOCK_STATUSES[$status].'</span>', false);
+        }
+
+        $this->put(route('raw-materials.update', $material), array_replace($data, ['restock_level' => 4]))
+            ->assertSessionHasErrors('restock_level');
+        $this->put(route('raw-materials.update', $material), array_replace($data, ['ceiling_stock' => 9]))
+            ->assertSessionHasErrors('ceiling_stock');
+    }
+
     public function test_material_units_can_only_change_before_stock_and_movements_exist(): void
     {
         $this->login();

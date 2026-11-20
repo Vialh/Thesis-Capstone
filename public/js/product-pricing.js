@@ -30,16 +30,23 @@
     }
 
     function update(form, preview) {
+        const admin = preview.dataset.admin === 'true';
+        const markupInput = form.elements.markup_percentage;
+        const useSuggestion = form.elements.use_suggested_price;
+        preview.hidden = false;
+        markupInput.disabled = !admin;
+
         const cost = productCost(form);
-        const markup = scaled(preview.dataset.markup, 2);
+        const markup = scaled(markupInput.value, 2);
         const suggested = cost === null || markup === null ? null : (cost * (10000n + markup) + 5000n) / 10000n;
         preview.querySelector('[data-pricing-cost]').textContent = money(cost);
         preview.querySelector('[data-pricing-suggestion]').textContent = money(suggested);
 
-        const useSuggestion = form.elements.use_suggested_price;
+        useSuggestion.disabled = suggested === null;
+        if (useSuggestion.disabled) useSuggestion.checked = false;
         const price = form.elements.price;
-        price.disabled = Boolean(useSuggestion?.checked);
-        price.readOnly = suggested !== null && preview.dataset.admin !== 'true';
+        price.disabled = useSuggestion.checked;
+        price.readOnly = suggested !== null && !admin;
     }
 
     for (const preview of document.querySelectorAll('[data-pricing-preview]')) {

@@ -7,6 +7,12 @@ for (const selector of document.querySelectorAll('[data-product-type]')) {
             group.hidden = hidden;
             for (const input of group.querySelectorAll('input, select')) input.disabled = hidden;
         }
+        const costGroup = form.querySelector('[data-catalog-cost]');
+        if (costGroup) {
+            costGroup.hidden = costGroup.dataset.hasRecipe === 'true';
+            costGroup.querySelector('input').disabled = costGroup.hidden;
+            costGroup.querySelector('label').textContent = service ? 'Base Service Cost (₱)' : 'Unit Purchase Cost (₱)';
+        }
         const materialPicker = form.querySelector('[data-material-picker]');
         if (materialPicker) {
             const hideRecipe = !service && materialPicker.dataset.hasRecipe !== 'true';

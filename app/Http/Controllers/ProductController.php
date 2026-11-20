@@ -53,18 +53,9 @@ class ProductController extends Controller
         $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->whereIn('id', collect(old('materials', []))->pluck('raw_material_id')->filter()->take(100))->orderBy('name')->get();
 
         $productStats = app(\App\Services\ProductInventorySummary::class)->counts($typeFilter);
-        $markup = $this->pricing->markup();
         $pricing = $this->pricing;
 
-        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'statusFilter', 'typeFilter', 'productStats', 'markup', 'pricing'));
-    }
-
-    public function updateMarkup(Request $request)
-    {
-        $input = $request->validate(['markup_percentage' => 'required|numeric|min:0|max:99999.99|decimal:0,2']);
-        $this->pricing->saveMarkup((string) $input['markup_percentage']);
-
-        return redirect()->route('products.index')->with('success', 'Default mark-up updated.');
+        return view('products.index', compact('products', 'categories', 'rawMaterials', 'searchTerm', 'categoryFilter', 'statusFilter', 'typeFilter', 'productStats', 'pricing'));
     }
 
     public function archived()
@@ -91,6 +82,7 @@ class ProductController extends Controller
             ...self::SPECIFICATION_RULES,
             'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
             'use_suggested_price' => 'sometimes|boolean',
+            'markup_percentage' => 'sometimes|nullable|numeric|min:0|max:99999.99|decimal:0,2',
             'materials' => [$request->has('product_type') ? 'sometimes' : 'required', 'array', 'min:1'],
             'stock' => 'sometimes|integer|min:0|max:2147483647',
             'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
@@ -116,7 +108,10 @@ class ProductController extends Controller
         $materials = isset($validated['materials']) ? app(ProductRecipe::class)->make($validated['materials']) : null;
         unset($validated['materials']);
         if (($validated['product_type'] ?? null) === 'service' || $materials !== null) {
-            unset($validated['stock'], $validated['purchase_cost'], $validated['low_stock_threshold']);
+            unset($validated['stock'], $validated['low_stock_threshold']);
+        }
+        if ($materials !== null) {
+            unset($validated['purchase_cost']);
         }
         $this->normalizeSpecifications($validated);
         $this->applyPricing($request, $validated, $materials);
@@ -181,9 +176,7 @@ class ProductController extends Controller
         $categories = Category::orderBy('name')->get();
         $rawMaterials = RawMaterial::automaticConsumption()->whereNull('archived_at')->orderBy('name')->get();
 
-        $markup = $this->pricing->markup();
-
-        return view('products.edit', compact('product', 'categories', 'rawMaterials', 'markup'));
+        return view('products.edit', compact('product', 'categories', 'rawMaterials'));
     }
 
     // Update a product
@@ -198,6 +191,7 @@ class ProductController extends Controller
             ...self::SPECIFICATION_RULES,
             'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
             'use_suggested_price' => 'sometimes|boolean',
+            'markup_percentage' => 'sometimes|nullable|numeric|min:0|max:99999.99|decimal:0,2',
             'stock' => 'sometimes|integer|min:0|max:2147483647',
             'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
             'low_stock_threshold' => 'sometimes|integer|min:0|max:2147483647',
@@ -226,7 +220,7 @@ class ProductController extends Controller
         }
         unset($validated['remove_image']);
         if (($validated['product_type'] ?? $product->product_type) === 'service') {
-            unset($validated['stock'], $validated['purchase_cost'], $validated['low_stock_threshold']);
+            unset($validated['stock'], $validated['low_stock_threshold']);
         }
         $this->normalizeSpecifications($validated);
 
@@ -318,16 +312,21 @@ class ProductController extends Controller
     {
         $useSuggestion = (bool) ($validated['use_suggested_price'] ?? false);
         unset($validated['use_suggested_price']);
-        $markup = $this->pricing->markup();
-        $purchaseCost = ($validated['product_type'] ?? $product?->product_type) === 'service' ? null
-            : (array_key_exists('purchase_cost', $validated) ? $validated['purchase_cost'] : $product?->purchase_cost);
+        $markup = $product?->markup_percentage;
+        if (array_key_exists('markup_percentage', $validated)) {
+            if (! $request->user()->isAdmin()) {
+                throw ValidationException::withMessages(['markup_percentage' => 'Only administrators can edit product mark-up.']);
+            }
+            $markup = $validated['markup_percentage'];
+        }
+        $purchaseCost = array_key_exists('purchase_cost', $validated) ? $validated['purchase_cost'] : $product?->purchase_cost;
         $cost = $this->pricing->cost($product, $recipe, $purchaseCost);
         $suggested = $this->pricing->suggested($cost, $markup);
 
         if ($useSuggestion) {
             if ($suggested === null || $suggested->isGreaterThan(ProductPricing::MAX_PRICE)) {
                 throw ValidationException::withMessages([
-                    'price' => 'A valid suggested selling price is unavailable. Check the product cost and default mark-up.',
+                    'price' => 'A valid suggested selling price is unavailable. Check the cost and mark-up.',
                 ]);
             }
             $validated['price'] = (string) $suggested;

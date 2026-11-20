@@ -12,12 +12,12 @@ use Illuminate\Validation\ValidationException;
 
 class RawMaterialController extends Controller
 {
-    public function index(Request $request, InventoryValuation $valuation)
+    public function index(Request $request)
     {
         $filters = $request->validate([
             'search' => 'nullable|string|max:255',
             'category' => 'nullable|string|max:255',
-            'status' => 'nullable|in:all,in_stock,low_stock,out_of_stock',
+            'status' => ['nullable', \Illuminate\Validation\Rule::in(['all', ...array_keys(RawMaterial::STOCK_STATUSES)])],
         ]);
         $query = RawMaterial::whereNull('archived_at');
         if ($search = $filters['search'] ?? null) {
@@ -26,20 +26,13 @@ class RawMaterialController extends Controller
         if ($category = $filters['category'] ?? null) {
             $query->where('category', $category);
         }
-        match ($filters['status'] ?? 'all') {
-            'low_stock' => $query->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'minimum_stock'),
-            'out_of_stock' => $query->where('quantity', '<=', 0),
-            'in_stock' => $query->where('quantity', '>', 0)->whereColumn('quantity', '>', 'minimum_stock'),
-            default => null,
-        };
+        $query->withStockStatus($filters['status'] ?? 'all');
         $materials = $query->orderBy('name')->orderBy('id')->paginate(5)->withQueryString();
         $categories = $this->categories();
         $totalMaterials = RawMaterial::whereNull('archived_at')->count();
-        $lowStockCount = RawMaterial::whereNull('archived_at')->whereColumn('quantity', '<=', 'minimum_stock')->count();
+        $lowStockCount = RawMaterial::whereNull('archived_at')->withStockStatus('low_stock')->count();
 
-        $inventoryValues = $valuation->summary();
-
-        return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount', 'inventoryValues'));
+        return view('raw-materials.index', compact('materials', 'categories', 'filters', 'totalMaterials', 'lowStockCount'));
     }
 
     public function updateValuation(Request $request, InventoryValuation $valuation)
@@ -113,14 +106,14 @@ class RawMaterialController extends Controller
         $this->validateInkUnit($data);
         $this->validateRoll($data);
         \App\Services\MaterialQuantity::validate($data['unit'], $data['quantity']);
-        \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
-        $material = DB::transaction(function () use ($data) {
-            $material = RawMaterial::create($data);
+        $material = new RawMaterial($data);
+        $this->validateThresholds($material);
+        DB::transaction(function () use ($material) {
+            $material->save();
             ProductActivity::recordForEmployee('created', $material->name, 'added raw material '.$material->name.'.', null, $material->id);
             if ((float) $material->quantity > 0) {
                 $material->movements()->create(['type' => 'stock_in', 'quantity' => $material->quantity, 'quantity_before' => 0, 'quantity_after' => $material->quantity, 'unit_cost' => $material->unit_cost, 'notes' => 'Opening stock']);
             }
-            return $material;
         });
 
         if ($request->expectsJson()) {
@@ -148,8 +141,8 @@ class RawMaterialController extends Controller
             $data = $request->validate($this->rules());
             $this->validateInkUnit(array_replace($material->only(['name', 'category', 'unit']), $data));
             $this->validateRoll(array_replace($material->only(['unit', 'roll_width_ft']), $data));
-            \App\Services\MaterialQuantity::validate($data['unit'], $data['minimum_stock'], 'minimum_stock');
             $material->fill($data);
+            $this->validateThresholds($material);
             if ($material->isDirty(['unit', 'roll_width_ft']) && $material->products()->exists()) {
                 throw ValidationException::withMessages(['roll_width_ft' => 'This material is linked to products. Keep its stock unit and roll width unchanged; add a separate material for a different roll width.']);
             }
@@ -175,7 +168,7 @@ class RawMaterialController extends Controller
     {
         return ['id' => $material->id, 'name' => $material->name, 'quantity' => $material->quantity,
             'unit' => $material->unit, 'is_ink' => $material->isInk(), 'minimum_stock' => $material->minimum_stock,
-            'status' => $material->quantity <= 0 ? 'Out of Stock' : ($material->quantity <= $material->minimum_stock ? 'Low Stock' : 'In Stock'),
+            'status' => RawMaterial::STOCK_STATUSES[$material->stockStatus()],
             'stock_url' => route('raw-materials.stock', $material), 'history_url' => route('raw-materials.history', $material)];
     }
 
@@ -238,8 +231,37 @@ class RawMaterialController extends Controller
         return RawMaterial::whereNull('archived_at')->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
     }
 
+    private function validateThresholds(RawMaterial $material): void
+    {
+        foreach (['minimum_stock', 'restock_level', 'ceiling_stock'] as $field) {
+            if ($material->{$field} !== null) {
+                \App\Services\MaterialQuantity::validate($material->unit, $material->{$field}, $field);
+            }
+        }
+
+        if ($material->restock_level !== null && $material->restock_level < $material->minimum_stock) {
+            throw ValidationException::withMessages(['restock_level' => 'The restock level must be at least the floor.']);
+        }
+
+        if ($material->ceiling_stock !== null && $material->ceiling_stock < ($material->restock_level ?? $material->minimum_stock)) {
+            throw ValidationException::withMessages(['ceiling_stock' => 'The ceiling must be at least the restock level, or the floor if a restock level is unset.']);
+        }
+    }
+
     private function rules(): array
     {
-        return ['roll_width_ft' => 'nullable|numeric|min:0.001|max:999.999|decimal:0,3', 'name' => 'required|string|max:255', 'category' => 'nullable|string|max:255', 'unit' => 'required|string|max:30', 'minimum_stock' => 'required|numeric|min:0|max:999999999.999|decimal:0,3', 'unit_cost' => 'required|numeric|min:0|max:9999999999.99|decimal:0,2', 'description' => 'nullable|string|max:5000'];
+        $stockQuantity = 'numeric|min:0|max:999999999.999|decimal:0,3';
+
+        return [
+            'roll_width_ft' => 'nullable|numeric|min:0.001|max:999.999|decimal:0,3',
+            'name' => 'required|string|max:255',
+            'category' => 'nullable|string|max:255',
+            'unit' => 'required|string|max:30',
+            'minimum_stock' => 'required|'.$stockQuantity,
+            'restock_level' => 'nullable|'.$stockQuantity,
+            'ceiling_stock' => 'nullable|'.$stockQuantity,
+            'unit_cost' => 'required|numeric|min:0|max:9999999999.99|decimal:0,2',
+            'description' => 'nullable|string|max:5000',
+        ];
     }
 }

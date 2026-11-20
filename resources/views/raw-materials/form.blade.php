@@ -26,7 +26,21 @@
             <div id="material_unit_field"><label for="unit">Count this material in</label><input id="unit" name="unit" maxlength="30" placeholder="e.g. sheet, liter, meter" value="{{ $unitLocked ? $material->unit : old('unit', $material->unit) }}" @readonly($unitLocked) required></div>
             <div id="material_roll_field"><label for="roll_width_ft">How wide is the roll? (feet)</label><input id="roll_width_ft" name="roll_width_ft" type="number" min="0.001" max="999.999" step="0.001" placeholder="e.g. 6 for a 6 ft-wide roll" value="{{ old('roll_width_ft', $material->roll_width_ft) }}"></div>
             @unless($material->exists)<div><label for="quantity" id="quantity_label">How much do you have?</label><input id="quantity" type="number" name="quantity" min="0" max="999999999.999" step="0.001" value="{{ old('quantity', 0) }}" required></div>@endunless
-            <div><label for="minimum_stock" id="minimum_label">Remind me to restock below</label><input id="minimum_stock" type="number" name="minimum_stock" min="0" max="999999999.999" step="0.001" value="{{ old('minimum_stock', $material->minimum_stock ?? 0) }}" required></div>
+            <div>
+                <label for="minimum_stock" id="minimum_label">Floor</label>
+                <input id="minimum_stock" type="number" name="minimum_stock" min="0" max="999999999.999" step="0.001" value="{{ old('minimum_stock', $material->minimum_stock ?? 0) }}" aria-describedby="floor-help" required>
+                <small id="floor-help">Stock at or below this level is low.</small>
+            </div>
+            <div>
+                <label for="restock_level" id="restock_label">Restock Level</label>
+                <input id="restock_level" type="number" name="restock_level" min="0" max="999999999.999" step="0.001" value="{{ old('restock_level', $material->restock_level) }}" aria-describedby="restock-help">
+                <small id="restock-help">Optional. Stock at or below this level, but above the floor, needs restocking.</small>
+            </div>
+            <div>
+                <label for="ceiling_stock" id="ceiling_label">Ceiling</label>
+                <input id="ceiling_stock" type="number" name="ceiling_stock" min="0" max="999999999.999" step="0.001" value="{{ old('ceiling_stock', $material->ceiling_stock) }}" aria-describedby="ceiling-help">
+                <small id="ceiling-help">Optional. Stock above this level is flagged as above ceiling.</small>
+            </div>
             <div><label for="unit_cost" id="cost_label">Cost per unit (PHP)</label><input id="unit_cost" type="number" name="unit_cost" min="0" max="9999999999.99" step="0.01" value="{{ old('unit_cost', $material->unit_cost ?? 0) }}" required></div>
             <div><label for="description">Description</label><input id="description" name="description" maxlength="5000" value="{{ old('description', $material->description) }}"></div>
         </div>
@@ -41,12 +55,18 @@
     const rollWidth = document.getElementById('roll_width_ft');
     const stockUnit = document.getElementById('unit');
     const originalUnit = stockUnit.value;
-    materialType.value = Number(rollWidth.value) > 0 ? 'roll' : (stockUnit.value === 'liter' ? 'ink' : (stockUnit.value === 'gram' ? 'toner' : (stockUnit.value === 'sheet' || !stockUnit.value ? 'paper' : 'other')));
+    const existingTarpaulin = stockUnit.value === 'meter' && (
+        /tarpaulin/i.test(document.getElementById('name').value) ||
+        document.getElementById('category').value === 'Banners & Flexible Signage'
+    );
+    materialType.value = Number(rollWidth.value) > 0 || existingTarpaulin
+        ? 'roll'
+        : (stockUnit.value === 'liter' ? 'ink' : (stockUnit.value === 'gram' ? 'toner' : (stockUnit.value === 'sheet' || !stockUnit.value ? 'paper' : 'other')));
     function showMaterialFields() {
         const type = materialType.value;
         document.getElementById('material_unit_field').hidden = type !== 'other';
         document.getElementById('material_roll_field').hidden = type !== 'roll';
-        rollWidth.required = type === 'roll';
+        rollWidth.required = type === 'roll' && (!stockUnit.readOnly || Number(rollWidth.defaultValue) > 0);
         if (!stockUnit.readOnly) {
             const unitsByType = {roll: 'meter', paper: 'sheet', ink: 'liter', toner: 'gram'};
             stockUnit.value = unitsByType[type] ?? stockUnit.value;
@@ -54,7 +74,7 @@
         if (type !== 'roll') rollWidth.value = '';
         const unit = stockUnit.value || 'unit';
         const whole = window.materialUsesWholeQuantities(unit);
-        ['quantity', 'minimum_stock'].forEach(id => {
+        ['quantity', 'minimum_stock', 'restock_level', 'ceiling_stock'].forEach(id => {
             const input = document.getElementById(id);
             if (!input) return;
             input.step = whole ? '1' : '0.001';
@@ -63,7 +83,9 @@
         });
         const quantityLabel = document.getElementById('quantity_label');
         if (quantityLabel) quantityLabel.textContent = type === 'paper' ? 'How many sheets do you have?' : (type === 'roll' ? 'Length remaining (meters)' : (type === 'ink' ? 'Ink available (liters)' : (type === 'toner' ? 'Toner available (grams)' : 'How much do you have?')));
-        document.getElementById('minimum_label').textContent = `Remind me to restock below (${unit + 's'})`;
+        document.getElementById('minimum_label').textContent = `Floor (${unit})`;
+        document.getElementById('restock_label').textContent = `Restock Level (${unit})`;
+        document.getElementById('ceiling_label').textContent = `Ceiling (${unit})`;
         document.getElementById('cost_label').textContent = `Cost per ${unit} (PHP)`;
     }
     materialType.addEventListener('change', () => {

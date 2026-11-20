@@ -58,6 +58,8 @@ body.workspace-page { max-width:100%; overflow-x:clip; overscroll-behavior-x:non
 .workspace-page .content .report-status,
 .workspace-page .material-alert-badge { max-width:100%; white-space:normal; text-align:center; }
 .workspace-page .content .material-actions { display:flex; flex-wrap:nowrap; min-width:0; gap:4px; }
+.workspace-page .content .materials-table :is(th, td) { overflow-wrap:normal; }
+.workspace-page .content .materials-table .status { white-space:nowrap; }
 .workspace-page .content .material-actions .material-row-action {
     flex:0 0 auto;
     min-width:max-content;
@@ -98,9 +100,12 @@ body.workspace-page { max-width:100%; overflow-x:clip; overscroll-behavior-x:non
 .workspace-page .modal { max-width:calc(100vw - 32px); min-width:min(320px,calc(100vw - 32px)); overflow-x:hidden; resize:vertical; }
 .workspace-page .modal .form-grid > * { min-width:0; }
 @media(min-width:1101px) {
-    .workspace-page .materials-table th:first-child { width:22%; }
-    .workspace-page .materials-table th:nth-child(2) { width:20%; }
-    .workspace-page .materials-table th:last-child { width:250px; }
+    .workspace-page .content .materials-table {
+        table-layout:auto;
+        min-width:55rem;
+    }
+    .workspace-page .content .materials-table :is(th, td) { padding-inline:10px; }
+    .workspace-page .content .materials-table .material-actions { justify-content:center; }
     .workspace-page .accounts-table th:first-child { width:17%; }
     .workspace-page .accounts-table th:nth-child(2) { width:23%; }
     .workspace-page .accounts-table th:last-child { width:24%; }
@@ -219,6 +224,20 @@ body.workspace-page .content .topbar .notification-panel {
 .workspace-page .product-image-field .image-upload-preview { margin-top:16px; }
 
 /* One account control and notification menu shared by every workspace page. */
+.workspace-page .content .workspace-header-clock {
+    position: fixed;
+    top: 0;
+    left: calc(var(--sidebar-width) + 30px);
+    z-index: 81;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 80px;
+    color: #1d3153;
+    font: 0.875rem/1.35 Arial, sans-serif;
+    white-space: nowrap;
+}
+.workspace-header-clock strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 body.workspace-page .content .workspace-header-actions {
     position:fixed; top:16px; right:30px; z-index:150;
     display:flex; align-items:center; gap:12px; font:14px/1.3 Arial,sans-serif;
@@ -283,11 +302,12 @@ body.workspace-page .content .workspace-header-actions .notification-read-link:h
 body.workspace-page .content .workspace-header-actions .notification-read-link:focus-visible { outline:2px solid #0076b8; outline-offset:4px; }
 body.workspace-page .content .workspace-header-actions .notification-read-link:disabled { color:#617b98; cursor:default; text-decoration:none; }
 @media(max-width:800px) {
+    .workspace-page .content .workspace-header-clock { left: 72px; height: 72px; }
     body.workspace-page .content .workspace-header-actions { top:10px; right:18px; gap:8px; }
     body.workspace-page .content .workspace-header-actions .notification-panel { position:fixed; top:72px; right:18px; }
 }
-@media(max-width:380px) {
-    body.workspace-page .content .workspace-header-actions .user-summary > span:nth-child(2) { width:85px; }
+@media(max-width:420px) {
+    body.workspace-page .content .workspace-header-actions .user-summary > span:nth-child(2) { display:none; }
 }
 
 /* Page headings scroll beneath the fixed header; account actions stay above it. */
@@ -361,9 +381,6 @@ button.popup-close:focus-visible {
 .inventory-valuation .valuation-danger { background: #ffeded; color: #942220; }
 .inventory-valuation summary { cursor: pointer; color: #174fb5; font-weight: 600; }
 .inventory-valuation .inventory-valuation-form { justify-content: flex-start; align-items: end; margin-top: 12px; }
-.product-markup-settings { margin-bottom: 16px; }
-.product-markup-settings summary { color: #174fb5; cursor: pointer; font-weight: 600; }
-.product-markup-settings form.toolbar { align-items: end; justify-content: flex-start; margin-top: 12px; }
 .product-price-summary small { display: block; margin-top: 3px; }
 .product-pricing-preview { padding: 12px; background: #f3f8fd; border-radius: 10px; }
 .product-pricing-preview dl { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }

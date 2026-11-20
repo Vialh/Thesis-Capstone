@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products</title>
+    <title>{{ $typeFilter === 'service' ? 'Services' : 'Products' }}</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -148,31 +148,13 @@
     @endforeach
 </div>
 
-@if(auth()->user()->isAdmin())
-    <section class="panel product-markup-settings" aria-label="Product mark-up settings">
-        <details @error('markup_percentage') open @enderror>
-            <summary>Default product mark-up · {{ $markup === null ? 'Not configured' : $markup.'%' }}</summary>
-            <form class="toolbar" method="POST" action="{{ route('products.markup.update') }}">
-                @csrf
-                @method('PUT')
-                <div>
-                    <label for="markup_percentage">Default Mark-up (%)</label>
-                    <input id="markup_percentage" name="markup_percentage" type="number" min="0" max="99999.99" step="0.01" required value="{{ old('markup_percentage', $markup) }}">
-                    @error('markup_percentage')<p class="field-error" role="alert">{{ $message }}</p>@enderror
-                </div>
-                <button type="submit">Save Mark-up</button>
-            </form>
-        </details>
-    </section>
-@endif
-
 <div class="panel">
     <form class="product-toolbar" id="productSearchForm" role="search" method="GET" action="{{ route('products.index') }}">
         <div class="product-toolbar-row">
             <input type="search"
                    id="productSearch" name="search"
-                   placeholder="Search print products..."
-                   aria-label="Search print item" value="{{ $searchTerm }}">
+                   placeholder="Search {{ strtolower($itemLabel) }}..."
+                   aria-label="Search {{ strtolower($itemLabel) }}" value="{{ $searchTerm }}">
             @if($statusFilter !== 'all')<input type="hidden" name="status" value="{{ $statusFilter }}">@endif
             @if($typeFilter === 'service')<input type="hidden" name="type" value="service">@endif
             <select name="category" aria-label="Product category" onchange="this.form.requestSubmit()">
@@ -187,12 +169,14 @@
             @endforeach
         </div>
         <div class="product-toolbar-row product-toolbar-actions">
+            @if($typeFilter === 'product')
             <a href="{{ route('stock.in') }}" class="button secondary">Stock In</a>
             <a href="{{ route('stock.out') }}" class="button secondary">Stock Out</a>
             <a href="{{ route('stock.index') }}" class="button secondary">Stock History</a>
+            @endif
             <a href="{{ route('products.archived', $typeFilter === 'service' ? ['type' => 'service'] : []) }}" class="button secondary">{{ $typeFilter === 'service' ? 'Archived Services' : 'Archived Products' }}</a>
             <button type="button" class="button" id="openAddItemModal" aria-haspopup="dialog" aria-controls="addItemModal" aria-expanded="false">
-                + Add Item
+                + Add {{ $typeFilter === 'service' ? 'Service' : 'Product' }}
             </button>
         </div>
     </form>
@@ -229,11 +213,12 @@
                     </td>
 
                     <td class="product-price-summary">
+                        <strong>&#8369; {{ number_format($product->price, 2) }}</strong>
                         @php
                             $cost = $pricing->cost($product, purchaseCost: $product->purchase_cost);
+                            $markup = $product->markup_percentage;
                             $suggested = $pricing->suggested($cost, $markup);
                         @endphp
-                        <strong>₱ {{ number_format($product->price, 2) }}</strong>
                         <small>Cost {{ $cost === null ? 'unavailable' : '₱ '.number_format((string) $cost, 2) }}</small>
                         <small>Mark-up {{ $markup === null ? 'not configured' : $markup.'%' }}</small>
                         <small>Suggested {{ $suggested === null ? 'unavailable' : '₱ '.number_format((string) $suggested, 2) }}</small>
@@ -267,6 +252,7 @@
                                     data-specifications="{{ json_encode($product->specifications ?? []) }}"
                                     data-price="{{ $product->price }}"
                                     data-purchase-cost="{{ $product->purchase_cost }}"
+                                    data-markup-percentage="{{ $product->markup_percentage }}"
                                     data-product-type="{{ $product->product_type }}"
                                     data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->toJson() }}"
 
@@ -363,13 +349,15 @@
                         <div class="form-group" data-physical-fields>
                             <label for="opening_quantity">Opening Stock</label>
                             <input id="opening_quantity" name="stock" type="number" min="0" max="2147483647" step="1" value="{{ old('stock', 0) }}">
+                        </div>
+                        <div class="form-group" data-catalog-cost>
                             <label for="opening_purchase_cost">Unit Purchase Cost (&#8369;)</label>
                             <input id="opening_purchase_cost" name="purchase_cost" type="number" min="0" max="9999999999.99" step="0.01" value="{{ old('purchase_cost') }}">
                         </div>
                         @include('products.specification-fields', ['specificationRows' => old('_product_form', 'create') === 'create' ? old('specifications', []) : []])
                         @include('products.tarpaulin-preset', ['prefix' => 'modal'])
                         @include('products.material-fields', ['prefix' => 'modal', 'formContext' => 'create', 'selectedMaterials' => old('_product_form', 'create') === 'create' ? old('materials', []) : []])
-                        @include('products.pricing-preview', ['useSuggestion' => old('_product_form') === 'create' ? old('use_suggested_price', false) : $markup !== null])
+                        @include('products.pricing-preview', ['pricingPrefix' => 'modal', 'markupValue' => old('_product_form') === 'create' ? old('markup_percentage') : null, 'useSuggestion' => old('_product_form') === 'create' && old('use_suggested_price', false)])
                     </div>
 
                     <div class="modal-actions">
@@ -438,14 +426,14 @@
                         </div>
 
                         @include('products.type-field', ['typePrefix' => 'edit', 'selectedType' => old('_product_form') === 'edit' ? old('product_type', $typeFilter) : $typeFilter])
-                        <div class="form-group" id="editPurchaseCostGroup" data-physical-fields data-has-recipe="{{ old('_product_form') === 'edit' && old('materials') ? 'true' : 'false' }}">
+                        <div class="form-group" id="editPurchaseCostGroup" data-catalog-cost data-has-recipe="{{ old('_product_form') === 'edit' && old('materials') ? 'true' : 'false' }}">
                             <label for="edit_purchase_cost">Unit Purchase Cost (&#8369;)</label>
                             <input type="number" id="edit_purchase_cost" name="purchase_cost" step="0.01" min="0" max="9999999999.99" @disabled(! array_key_exists('purchase_cost', old()))>
                             @error('purchase_cost')<p class="field-error" id="edit_purchase_cost_error" role="alert">{{ $message }}</p>@enderror
                         </div>
                         @include('products.specification-fields', ['specificationRows' => old('_product_form') === 'edit' ? old('specifications', []) : []])
                         @include('products.material-fields', ['prefix' => 'edit', 'formContext' => 'edit', 'hasExistingRecipe' => old('_product_form') === 'edit' && old('materials'), 'standaloneProduct' => array_key_exists('purchase_cost', old()), 'selectedMaterials' => old('_product_form', 'create') === 'edit' ? old('materials', []) : []])
-                        @include('products.pricing-preview', ['useSuggestion' => old('_product_form') === 'edit' && old('use_suggested_price', false)])
+                        @include('products.pricing-preview', ['pricingPrefix' => 'edit', 'markupValue' => old('_product_form') === 'edit' ? old('markup_percentage') : null, 'useSuggestion' => old('_product_form') === 'edit' && old('use_suggested_price', false)])
                     </div>
 
                     <div class="modal-actions">
@@ -651,6 +639,7 @@
                     detail: JSON.parse(button.dataset.specifications || '[]'),
                 }));
                 document.getElementById('edit_price').value = button.dataset.price;
+                editProductForm.elements.markup_percentage.value = button.dataset.markupPercentage;
                 const suggestion = editProductForm.elements.use_suggested_price;
                 if (suggestion) suggestion.checked = false;
                 const materials = JSON.parse(button.dataset.materials || '[]');
@@ -680,6 +669,9 @@
             if (input) input.value = value ?? '';
         });
         const failedProductButton = [...document.querySelectorAll('.open-edit-modal')].find(button => button.dataset.productId === @js((string) old('_product_id', '')));
+        @if(!array_key_exists('markup_percentage', old()))
+        editProductForm.elements.markup_percentage.value = failedProductButton?.dataset.markupPercentage ?? '';
+        @endif
         editImageInput.dataset.savedImage = failedProductButton?.dataset.image || '';
         setSavedPhotoRemoval(@js((bool) old('remove_image', false)));
         document.getElementById('removeSavedPhotoControl').hidden = !editImageInput.dataset.savedImage;

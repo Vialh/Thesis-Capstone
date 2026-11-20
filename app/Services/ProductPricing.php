@@ -6,23 +6,10 @@ use App\Models\Product;
 use App\Models\RawMaterial;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use Illuminate\Support\Facades\DB;
 
 class ProductPricing
 {
     public const MAX_PRICE = '99999999.99';
-
-    public function markup(): ?string
-    {
-        return DB::table('shop_settings')->where('key', 'product_markup')->value('value');
-    }
-
-    public function saveMarkup(string $percentage): void
-    {
-        DB::table('shop_settings')->upsert([
-            ['key' => 'product_markup', 'value' => $percentage, 'created_at' => now(), 'updated_at' => now()],
-        ], ['key'], ['value', 'updated_at']);
-    }
 
     public function cost(?Product $product, ?array $recipe = null, ?string $purchaseCost = null): ?BigDecimal
     {

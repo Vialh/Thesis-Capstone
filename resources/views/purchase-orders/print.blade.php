@@ -29,6 +29,12 @@
         <h1>Purchase Order</h1>
         <p>{{ \App\Services\ShopSettings::get()['name'] }}</p>
         @include('purchase-orders.details')
+        <dl class="purchase-order-details">
+            <div><dt>Created By</dt><dd>{{ $creation?->recorded_by_name ?? 'Not recorded' }}</dd></div>
+            <div><dt>Created At</dt><dd>{{ ($creation?->created_at ?? $order->created_at)?->timezone('Asia/Manila')->format('F j, Y, g:i A \P\H\T') ?? 'Not recorded' }}</dd></div>
+            <div><dt>Completed By</dt><dd>{{ $completion?->recorded_by_name ?? ($order->status === 'completed' ? 'Not recorded' : '—') }}</dd></div>
+            <div><dt>Completed At</dt><dd>{{ $completion?->created_at ? $completion->created_at->timezone('Asia/Manila')->format('F j, Y, g:i A').' PHT' : ($order->status === 'completed' ? 'Not recorded' : 'Not completed') }}</dd></div>
+        </dl>
     </main>
 </body>
 </html>

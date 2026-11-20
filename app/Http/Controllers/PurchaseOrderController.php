@@ -156,7 +156,16 @@ class PurchaseOrderController extends Controller
 
     public function print(PurchaseOrder $purchaseOrder)
     {
-        return view('purchase-orders.print', ['order' => $purchaseOrder->load('items')]);
+        $creation = $purchaseOrder->events()->where('action', 'created')->oldest('id')->first();
+        $completion = $purchaseOrder->status === 'completed'
+            ? $purchaseOrder->events()->where('status', 'completed')->oldest('id')->first()
+            : null;
+
+        return view('purchase-orders.print', [
+            'order' => $purchaseOrder->load('items'),
+            'creation' => $creation,
+            'completion' => $completion,
+        ]);
     }
 
     private function form(PurchaseOrder $order)

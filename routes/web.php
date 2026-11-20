@@ -136,8 +136,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/reports/print', [ReportController::class, 'index'])->name('reports.print');
 
     // Products
-    Route::put('/products/markup', [ProductController::class, 'updateMarkup'])
-        ->middleware('admin')->name('products.markup.update');
     Route::get('/products/{product}/image', [ProductController::class, 'image'])->name('products.image');
     Route::get('/products/archived', [ProductController::class, 'archived'])
         ->name('products.archived');

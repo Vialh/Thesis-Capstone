@@ -22,6 +22,8 @@ class PurchaseOrderTest extends TestCase
 
     public function test_multiple_materials_can_be_received_separately_and_completed_once(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-18 03:15:00 UTC'));
+        $creator = auth()->user()->name;
         $paper = RawMaterial::create(['name' => 'Order paper', 'unit' => 'sheet', 'quantity' => 2]);
         $roll = RawMaterial::create(['name' => 'Order roll', 'unit' => 'meter', 'quantity' => 1]);
         $this->post(route('purchase-orders.store'), [
@@ -35,7 +37,8 @@ class PurchaseOrderTest extends TestCase
         $this->assertSame('23.50', $order->total_cost);
         $this->get(route('purchase-orders.edit', $order))->assertOk()->assertSee('items[1][quantity_ordered]');
         $this->get(route('purchase-orders.index', ['search' => 'Order roll']))->assertOk()->assertSee($order->number);
-        $this->get(route('purchase-orders.print', $order))->assertOk()->assertSee('Order paper')->assertSee('Order roll');
+        $this->get(route('purchase-orders.print', $order))->assertOk()->assertSee('Order paper')->assertSee('Order roll')
+            ->assertSee($creator)->assertSee('November 18, 2026, 11:15 AM PHT')->assertSee('Not completed');
 
         foreach (['approved', 'ordered'] as $status) {
             $this->patch(route('purchase-orders.status', $order), ['status' => $status])->assertSessionHasNoErrors();
@@ -54,11 +57,16 @@ class PurchaseOrderTest extends TestCase
         $this->assertSame('partially_received', $order->fresh()->status);
 
         $roll->update(['archived_at' => null]);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-19 07:45:00 UTC'));
+        $this->actingAs(User::factory()->create(['name' => 'Receiving Clerk', 'role' => 'employee', 'status' => 'active']));
+        $this->withSession(['user_last_activity' => now()->timestamp]);
         $this->post(route('purchase-orders.complete', $order))->assertSessionHasNoErrors();
         $this->post(route('purchase-orders.complete', $order))->assertSessionHasNoErrors();
         $this->assertSame('7.000', $paper->fresh()->quantity);
         $this->assertSame('3.125', $roll->fresh()->quantity);
         $this->assertSame('completed', $order->fresh()->status);
+        $this->get(route('purchase-orders.print', $order))->assertOk()
+            ->assertSee($creator)->assertSee('Receiving Clerk')->assertSee('November 19, 2026, 3:45 PM PHT');
     }
 
     public function test_order_tracks_edits_and_partial_deliveries_without_increasing_stock_before_receipt(): void

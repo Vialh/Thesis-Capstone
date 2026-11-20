@@ -137,17 +137,6 @@
 
 .dashboard-intro { display: grid; grid-template-columns: minmax(220px, 1.1fr) minmax(0, 3fr); gap: 18px; align-items: center; margin-bottom: 18px; }
 .dashboard-welcome { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 5px 4px; min-width: 0; }
-.dashboard-clock {
-    display: grid;
-    gap: 3px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: #e5f5ff;
-    color: #102449;
-    font-size: 0.9375rem;
-    line-height: 1.35;
-}
-.dashboard-clock strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .dashboard-welcome-icon,
 .dashboard-panel-title .panel-icon,
 .dashboard-metric .metric-icon,

@@ -15,12 +15,14 @@
             </div>
             @endforeach
             @if($product->rawMaterials->isEmpty())
-                <div class="form-group" data-physical-fields>
+                <div class="form-group" data-catalog-cost>
                     <label for="purchase_cost">Unit Purchase Cost (&#8369;)</label>
                     <input id="purchase_cost" name="purchase_cost" type="number" min="0" max="9999999999.99" step="0.01" value="{{ old('purchase_cost', $product->purchase_cost) }}">
                     @error('purchase_cost')<p class="field-error" id="purchase_cost_error" role="alert">{{ $message }}</p>@enderror
-                    <p>{{ $product->stock }} in stock · <a href="{{ route('stock.in') }}">Stock In</a> · <a href="{{ route('stock.out') }}">Stock Out</a></p>
                 </div>
+                @unless($product->isService())
+                    <p>{{ $product->stock }} in stock · <a href="{{ route('stock.in') }}">Stock In</a> · <a href="{{ route('stock.out') }}">Stock Out</a></p>
+                @endunless
             @endif
             <div class="form-group full">
                 <label for="category_id">Category</label>
@@ -30,7 +32,7 @@
             <div class="form-group full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>@error('description')<p class="field-error" id="description_error" role="alert">{{ $message }}</p>@enderror</div>
             @include('products.specification-fields', ['specificationRows' => old('specifications_present') ? old('specifications', []) : ($product->specifications ?? [])])
             @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'hasExistingRecipe' => $product->rawMaterials->isNotEmpty(), 'standaloneProduct' => $product->rawMaterials->isEmpty(), 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->all())])
-            @include('products.pricing-preview', ['useSuggestion' => old('use_suggested_price', false)])
+            @include('products.pricing-preview', ['pricingPrefix' => 'edit_page', 'markupValue' => old('markup_percentage', $product->markup_percentage), 'useSuggestion' => old('use_suggested_price', false)])
             <div class="form-group full">
                 <label for="image">Product Image</label>
                 <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" @if($errors->has('image')) aria-describedby="image_error" @endif @if($errors->has('image')) aria-invalid="true" @endif>
@@ -45,7 +47,7 @@
             </div>
             @endif
         </div>
-        <div class="form-actions"><a class="button secondary" href="{{ route('products.index') }}">Cancel</a><button type="submit">Update Product</button></div>
+        <div class="form-actions"><a class="button secondary" href="{{ route('products.index', $product->isService() ? ['type' => 'service'] : []) }}">Cancel</a><button type="submit">Save Changes</button></div>
     </form>
 </section>
 @endsection

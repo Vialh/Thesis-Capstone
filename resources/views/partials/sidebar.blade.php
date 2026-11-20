@@ -15,7 +15,8 @@
             ['sales.index', 'sales.*', 'wallet', 'Orders'],
             ['reports.index', 'reports.*', 'chart', 'Reports'],
         ] as [$route, $pattern, $icon, $label])
-            <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard')) ? 'active' : '' }}" @if(request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard'))) aria-current="page" @endif title="{{ $label }}"><span class="nav-icon"><x-icon :name="$icon" /></span><span class="nav-text">{{ $label }}</span></a>
+            @php($active = request()->routeIs($pattern) || ($route === 'admin.dashboard' && request()->routeIs('employee.dashboard')))
+            <a href="{{ route($route) }}" class="{{ $active ? 'active' : '' }}" @if($active) aria-current="page" @endif title="{{ $label }}"><span class="nav-icon"><x-icon :name="$icon" /></span><span class="nav-text">{{ $label }}</span></a>
         @endforeach
         @if(auth()->user()?->isAdmin())
             <div class="nav-label">Shop Controls</div>

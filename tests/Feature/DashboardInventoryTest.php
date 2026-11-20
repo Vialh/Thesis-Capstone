@@ -60,6 +60,7 @@ class DashboardInventoryTest extends TestCase
         $response = $this->actingAs($admin)->get('/admin/dashboard');
 
         $response->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'data-dashboard-clock'));
         $response->assertSee('1');
         $response->assertSee('₱ 1,000.00');
     }
@@ -117,6 +118,8 @@ class DashboardInventoryTest extends TestCase
             $page->assertSee('workspace-header-actions')->assertSee('Recent item activity')
                 ->assertSee('class="notification-count">2</span>', false);
             $this->assertSame(1, substr_count($page->getContent(), 'id="notificationMenu"'));
+            $this->assertSame(1, substr_count($page->getContent(), 'data-dashboard-clock'));
+            $page->assertSee('data-time-zone="Asia/Manila"', false);
         }
 
 

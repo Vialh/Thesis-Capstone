@@ -203,7 +203,6 @@ button:disabled, .catalog .add-to-cart:disabled, .checkout:disabled {
 
 /* Compact controls for the raw materials list. */
 .materials-table .status, .products-table .stock-pill { display: inline-flex; align-items: center; white-space: nowrap; width: max-content; }
-.materials-table th:nth-child(6), .materials-table td:nth-child(6) { min-width: 116px; }
 .material-actions { display: grid; grid-template-columns: auto auto; gap: 8px; min-width: 190px; }
 .material-actions .material-row-action, .product-actions .button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; margin: 0; padding: 7px 10px; border: 1px solid rgba(36, 74, 115, .18); border-radius: 5px; background: rgba(36, 74, 115, .11); color: #171b20; font-family: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.4; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 120ms, border-color 120ms; }
 .material-actions .material-row-action:hover, .product-actions .button:hover { background: rgba(36, 74, 115, .17); border-color: rgba(36, 74, 115, .25); }
@@ -239,7 +238,7 @@ button:disabled, .catalog .add-to-cart:disabled, .checkout:disabled {
 .product-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 160px; }
 .product-actions form { display: flex !important; }
 .product-actions .button { width: 100%; }
-.products-table td:nth-child(2), .materials-table td:nth-child(5) { white-space: nowrap; }
+.products-table td:nth-child(2) { white-space: nowrap; }
 
 /* Stock adjustments open above the workspace, including on narrow screens. */
 .stock-adjust-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 80px #13234440; text-align: left; white-space: normal; }

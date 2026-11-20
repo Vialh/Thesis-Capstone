@@ -1,4 +1,5 @@
 @php
+    $headerNow = now('Asia/Manila');
     $productActivities = collect();
     $readActivityIds = collect();
     $unreadProductActivityCount = 0;
@@ -17,6 +18,11 @@
     $privateUnreadCount = auth()->user()->unreadNotifications()->count();
     $notificationCount = $unreadProductActivityCount + $privateUnreadCount;
 @endphp
+<time class="workspace-header-clock" data-dashboard-clock data-time-zone="{{ $headerNow->timezoneName }}" datetime="{{ $headerNow->toIso8601String() }}">
+    <span data-dashboard-date>{{ $headerNow->format('F j, Y') }}</span>
+    <strong data-dashboard-time>{{ $headerNow->format('g:i:s A') }}</strong>
+</time>
+<script src="{{ asset('js/dashboard-clock.js') }}" defer></script>
 <div class="top-right workspace-header-actions">
                     <div class="notification-wrap" id="notificationMenu">
                         <button class="notification-toggle" id="notificationToggle" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel" data-read-url="{{ route('admin.product-activities.read') }}" data-csrf-token="{{ csrf_token() }}">

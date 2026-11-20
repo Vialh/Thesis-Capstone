@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Models\User;
+use App\Services\InventoryValuation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,19 +31,19 @@ class InventoryValuationTest extends TestCase
             ->assertRedirect(route('raw-materials.index'));
         $this->get(route('raw-materials.index', ['search' => 'missing']))
             ->assertOk()
-            ->assertSee('₱ 95.00')
-            ->assertSee('₱ 92.93')
-            ->assertSee('₱ 7.07')
-            ->assertSee('Approaching ceiling')
-            ->assertSee('1 stocked product is missing a purchase cost')
-            ->assertSee('Edit Unknown cost')
-            ->assertSee(route('products.edit', $unknownCost).'#purchase_cost')
-            ->assertDontSee(route('products.edit', $product).'#purchase_cost');
+            ->assertDontSee('Inventory Value Summary');
+        $summary = app(InventoryValuation::class)->summary();
+        $this->assertSame('95.00', (string) $summary['planning']);
+        $this->assertSame('92.93', (string) $summary['stock']);
+        $this->assertSame('7.07', (string) $summary['difference']);
+        $this->assertSame('approaching', $summary['status']);
+        $this->assertSame([$unknownCost->id], $summary['productsMissingCost']->modelKeys());
         $this->get(route('products.edit', $unknownCost))->assertOk()->assertSee('id="purchase_cost"', false);
 
         $this->put(route('raw-materials.valuation.update'), ['ceiling_value' => '90.00'])->assertSessionHasNoErrors();
-        $this->get(route('raw-materials.index'))
-            ->assertOk()->assertSee('Amount Over Ceiling')->assertSee('₱ 2.93')->assertSee('Stock value exceeds the ceiling.');
+        $summary = app(InventoryValuation::class)->summary();
+        $this->assertSame('exceeded', $summary['status']);
+        $this->assertSame('-2.93', (string) $summary['difference']);
     }
 
     public function test_only_administrators_can_configure_inventory_values(): void
@@ -50,6 +51,6 @@ class InventoryValuationTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'employee', 'status' => 'active']));
         $this->put(route('raw-materials.valuation.update'), ['ceiling_value' => 100])->assertForbidden();
         $this->get(route('raw-materials.index'))->assertOk()
-            ->assertSee('Inventory Value Summary')->assertDontSee('Edit planning and ceiling values');
+            ->assertDontSee('Inventory Value Summary')->assertDontSee('Edit planning and ceiling values');
     }
 }
