@@ -3,6 +3,7 @@
 @section('heading', 'Stock Movement History')
 @section('content')
 <div class="container">
+    @include('products.partials.active-catalog-link')
 
     <div class="actions">
         <a href="{{ route('stock.in') }}" class="btn">

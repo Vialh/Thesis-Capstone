@@ -4,9 +4,7 @@
 @section('content')
 <div class="container">
 
-    <a href="{{ url('/dashboard') }}" class="back">
-        <x-icon name="arrow-left" /> Back to Dashboard
-    </a>
+    @include('products.partials.active-catalog-link')
 
     <form action="{{ route('stock.out.store') }}" method="POST">
         @csrf

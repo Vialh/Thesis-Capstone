@@ -5,9 +5,7 @@
 
 @section('content')
 <div class="panel">
-    <div class="toolbar">
-        <a class="button secondary" href="{{ route('products.index', $typeFilter === 'service' ? ['type' => 'service'] : []) }}">View Active Catalog</a>
-    </div>
+    @include('products.partials.active-catalog-link')
     <table class="archived-products-table centered-details-table">
         <thead>
             <tr><th>Product</th><th>Price</th><th>Archived Date</th><th>Actions</th></tr>

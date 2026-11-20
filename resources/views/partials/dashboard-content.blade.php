@@ -16,7 +16,7 @@
     <div class="dashboard-metrics" data-live-region="dashboard-metrics">
         <a class="dashboard-metric metric-products" href="{{ route('products.index') }}">
             <span class="metric-icon"><x-icon name="package" /></span>
-            <span class="metric-label">Total Products</span>
+            <span class="metric-label">Total Products &amp; Services</span>
             <strong>{{ number_format($productCount) }}</strong>
 
         </a>

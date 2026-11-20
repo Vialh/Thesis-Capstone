@@ -3,6 +3,7 @@
 @section('heading', 'Stock In')
 @section('content')
 <section class="panel auxiliary-panel">
+    @include('products.partials.active-catalog-link')
 
     <form action="{{ route('stock.in.store') }}" method="POST">
         @csrf
