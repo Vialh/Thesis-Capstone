@@ -216,11 +216,11 @@
                         <strong>&#8369; {{ number_format($product->price, 2) }}</strong>
                         @php
                             $cost = $pricing->cost($product, purchaseCost: $product->purchase_cost);
-                            $markup = $product->markup_percentage;
+                            $markup = $product->markup_amount;
                             $suggested = $pricing->suggested($cost, $markup);
                         @endphp
                         <small>Cost {{ $cost === null ? 'unavailable' : '₱ '.number_format((string) $cost, 2) }}</small>
-                        <small>Mark-up {{ $markup === null ? 'not configured' : $markup.'%' }}</small>
+                        <small>Mark-up {{ $markup === null ? 'not configured' : '₱ '.number_format((float) $markup, 2) }}</small>
                         <small>Suggested {{ $suggested === null ? 'unavailable' : '₱ '.number_format((string) $suggested, 2) }}</small>
                     </td>
 
@@ -252,7 +252,7 @@
                                     data-specifications="{{ json_encode($product->specifications ?? []) }}"
                                     data-price="{{ $product->price }}"
                                     data-purchase-cost="{{ $product->purchase_cost }}"
-                                    data-markup-percentage="{{ $product->markup_percentage }}"
+                                    data-markup-amount="{{ $product->markup_amount }}"
                                     data-product-type="{{ $product->product_type }}"
                                     data-materials="{{ $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->toJson() }}"
 
@@ -357,7 +357,7 @@
                         @include('products.specification-fields', ['specificationRows' => old('_product_form', 'create') === 'create' ? old('specifications', []) : []])
                         @include('products.tarpaulin-preset', ['prefix' => 'modal'])
                         @include('products.material-fields', ['prefix' => 'modal', 'formContext' => 'create', 'selectedMaterials' => old('_product_form', 'create') === 'create' ? old('materials', []) : []])
-                        @include('products.pricing-preview', ['pricingPrefix' => 'modal', 'markupValue' => old('_product_form') === 'create' ? old('markup_percentage') : null, 'useSuggestion' => old('_product_form') === 'create' && old('use_suggested_price', false)])
+                        @include('products.pricing-preview', ['pricingPrefix' => 'modal', 'markupValue' => old('_product_form') === 'create' ? old('markup_amount') : null, 'useSuggestion' => old('_product_form') === 'create' && old('use_suggested_price', false)])
                     </div>
 
                     <div class="modal-actions">
@@ -433,7 +433,7 @@
                         </div>
                         @include('products.specification-fields', ['specificationRows' => old('_product_form') === 'edit' ? old('specifications', []) : []])
                         @include('products.material-fields', ['prefix' => 'edit', 'formContext' => 'edit', 'hasExistingRecipe' => old('_product_form') === 'edit' && old('materials'), 'standaloneProduct' => array_key_exists('purchase_cost', old()), 'selectedMaterials' => old('_product_form', 'create') === 'edit' ? old('materials', []) : []])
-                        @include('products.pricing-preview', ['pricingPrefix' => 'edit', 'markupValue' => old('_product_form') === 'edit' ? old('markup_percentage') : null, 'useSuggestion' => old('_product_form') === 'edit' && old('use_suggested_price', false)])
+                        @include('products.pricing-preview', ['pricingPrefix' => 'edit', 'markupValue' => old('_product_form') === 'edit' ? old('markup_amount') : null, 'useSuggestion' => old('_product_form') === 'edit' && old('use_suggested_price', false)])
                     </div>
 
                     <div class="modal-actions">
@@ -639,7 +639,7 @@
                     detail: JSON.parse(button.dataset.specifications || '[]'),
                 }));
                 document.getElementById('edit_price').value = button.dataset.price;
-                editProductForm.elements.markup_percentage.value = button.dataset.markupPercentage;
+                editProductForm.elements.markup_amount.value = button.dataset.markupAmount;
                 const suggestion = editProductForm.elements.use_suggested_price;
                 if (suggestion) suggestion.checked = false;
                 const materials = JSON.parse(button.dataset.materials || '[]');
@@ -669,8 +669,8 @@
             if (input) input.value = value ?? '';
         });
         const failedProductButton = [...document.querySelectorAll('.open-edit-modal')].find(button => button.dataset.productId === @js((string) old('_product_id', '')));
-        @if(!array_key_exists('markup_percentage', old()))
-        editProductForm.elements.markup_percentage.value = failedProductButton?.dataset.markupPercentage ?? '';
+        @if(!array_key_exists('markup_amount', old()))
+        editProductForm.elements.markup_amount.value = failedProductButton?.dataset.markupAmount ?? '';
         @endif
         editImageInput.dataset.savedImage = failedProductButton?.dataset.image || '';
         setSavedPhotoRemoval(@js((bool) old('remove_image', false)));

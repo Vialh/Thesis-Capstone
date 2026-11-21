@@ -6,10 +6,12 @@ use App\Models\Product;
 use App\Models\RawMaterial;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Facades\DB;
 
 class ProductPricing
 {
     public const MAX_PRICE = '99999999.99';
+    public const MARKUP_LIMIT_MESSAGE = 'Mark-up must be less than 50% of the selling price.';
 
     public function cost(?Product $product, ?array $recipe = null, ?string $purchaseCost = null): ?BigDecimal
     {
@@ -34,7 +36,26 @@ class ProductPricing
     public function suggested(?BigDecimal $cost, ?string $markup): ?BigDecimal
     {
         return $cost !== null && $markup !== null
-            ? $cost->multipliedBy(BigDecimal::of($markup)->multipliedBy('0.01')->plus(1))->toScale(2, RoundingMode::HalfUp)
+            ? $cost->plus($markup)->toScale(2)
             : null;
+    }
+
+    public function convertLegacyMarkups(): void
+    {
+        Product::query()->whereNotNull('markup_percentage')->whereNull('markup_amount')
+            ->with('rawMaterials')->chunkById(200, function ($products) {
+                foreach ($products as $product) {
+                    $cost = $this->cost($product, purchaseCost: $product->purchase_cost);
+                    if ($cost === null) {
+                        continue;
+                    }
+
+                    $amount = $cost->multipliedBy((string) $product->markup_percentage)
+                        ->multipliedBy('0.01')->toScale(2, RoundingMode::HalfUp);
+                    if ($amount->isLessThanOrEqualTo(self::MAX_PRICE)) {
+                        DB::table('products')->where('id', $product->id)->update(['markup_amount' => (string) $amount]);
+                    }
+                }
+            });
     }
 }

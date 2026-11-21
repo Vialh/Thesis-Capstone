@@ -1,7 +1,8 @@
-<div class="form-group full product-pricing-preview" data-pricing-preview data-admin="{{ auth()->user()->isAdmin() ? 'true' : 'false' }}" hidden>
-    <label for="{{ $pricingPrefix }}_markup_percentage">Mark-up (%)</label>
-    <input id="{{ $pricingPrefix }}_markup_percentage" name="markup_percentage" type="number" min="0" max="99999.99" step="0.01" value="{{ $markupValue }}" disabled>
-    @error('markup_percentage')<p class="field-error" id="{{ $pricingPrefix }}_markup_percentage_error" role="alert">{{ $message }}</p>@enderror
+<div class="form-group full product-pricing-preview" data-pricing-preview data-markup-limit-message="{{ \App\Services\ProductPricing::MARKUP_LIMIT_MESSAGE }}" data-admin="{{ auth()->user()->isAdmin() ? 'true' : 'false' }}" hidden>
+    <label for="{{ $pricingPrefix }}_markup_amount">Mark-up (₱)</label>
+    <input id="{{ $pricingPrefix }}_markup_amount" name="markup_amount" type="number" min="0" max="{{ \App\Services\ProductPricing::MAX_PRICE }}" step="0.01" value="{{ $markupValue }}" disabled>
+    @error('markup_amount')<p class="field-error" id="{{ $pricingPrefix }}_markup_amount_error" role="alert">{{ $message }}</p>@enderror
+    <p class="field-error" data-markup-limit-error role="alert" hidden></p>
     <dl>
         <div><dt>Cost</dt><dd data-pricing-cost>Unavailable</dd></div>
         <div><dt>Suggested Selling Price</dt><dd data-pricing-suggestion>Unavailable</dd></div>

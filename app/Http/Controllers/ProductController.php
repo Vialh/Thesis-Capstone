@@ -82,7 +82,7 @@ class ProductController extends Controller
             ...self::SPECIFICATION_RULES,
             'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
             'use_suggested_price' => 'sometimes|boolean',
-            'markup_percentage' => 'sometimes|nullable|numeric|min:0|max:99999.99|decimal:0,2',
+            'markup_amount' => 'sometimes|nullable|numeric|min:0|max:'.ProductPricing::MAX_PRICE.'|decimal:0,2',
             'materials' => [$request->has('product_type') ? 'sometimes' : 'required', 'array', 'min:1'],
             'stock' => 'sometimes|integer|min:0|max:2147483647',
             'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
@@ -191,7 +191,7 @@ class ProductController extends Controller
             ...self::SPECIFICATION_RULES,
             'price' => [Rule::requiredIf(! $request->boolean('use_suggested_price')), 'nullable', 'numeric', 'min:0', 'max:'.ProductPricing::MAX_PRICE, 'decimal:0,2'],
             'use_suggested_price' => 'sometimes|boolean',
-            'markup_percentage' => 'sometimes|nullable|numeric|min:0|max:99999.99|decimal:0,2',
+            'markup_amount' => 'sometimes|nullable|numeric|min:0|max:'.ProductPricing::MAX_PRICE.'|decimal:0,2',
             'stock' => 'sometimes|integer|min:0|max:2147483647',
             'purchase_cost' => 'sometimes|nullable|numeric|min:0|max:9999999999.99|decimal:0,2',
             'low_stock_threshold' => 'sometimes|integer|min:0|max:2147483647',
@@ -312,12 +312,12 @@ class ProductController extends Controller
     {
         $useSuggestion = (bool) ($validated['use_suggested_price'] ?? false);
         unset($validated['use_suggested_price']);
-        $markup = $product?->markup_percentage;
-        if (array_key_exists('markup_percentage', $validated)) {
+        $markup = $product?->markup_amount;
+        if (array_key_exists('markup_amount', $validated)) {
             if (! $request->user()->isAdmin()) {
-                throw ValidationException::withMessages(['markup_percentage' => 'Only administrators can edit product mark-up.']);
+                throw ValidationException::withMessages(['markup_amount' => 'Only administrators can edit product mark-up.']);
             }
-            $markup = $validated['markup_percentage'];
+            $markup = $validated['markup_amount'];
         }
         $purchaseCost = array_key_exists('purchase_cost', $validated) ? $validated['purchase_cost'] : $product?->purchase_cost;
         $cost = $this->pricing->cost($product, $recipe, $purchaseCost);
@@ -335,6 +335,10 @@ class ProductController extends Controller
             throw ValidationException::withMessages([
                 'price' => 'Use the suggested selling price or ask an administrator to set a different price.',
             ]);
+        }
+        if ($markup !== null && BigDecimal::of($markup)->isPositive()
+            && BigDecimal::of($markup)->multipliedBy(2)->isGreaterThanOrEqualTo($validated['price'])) {
+            throw ValidationException::withMessages(['markup_amount' => ProductPricing::MARKUP_LIMIT_MESSAGE]);
         }
     }
 

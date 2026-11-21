@@ -71,10 +71,14 @@ class ShopBackup
             if ($json === false || strlen($json) > 40 * 1024 * 1024) throw new \RuntimeException();
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
             $schema = $this->schema();
-            $singleItemSchema = array_diff_key($schema, ['purchase_order_items' => true]);
+            $percentageSchema = $schema;
+            $percentageSchema['products'] = array_values(array_diff($schema['products'], ['markup_amount']));
+            $preMarkupSchema = $percentageSchema;
+            $preMarkupSchema['products'] = array_values(array_diff($percentageSchema['products'], ['markup_percentage']));
+            $singleItemSchema = array_diff_key($preMarkupSchema, ['purchase_order_items' => true]);
             $preClassificationSchema = $singleItemSchema;
             foreach (['products', 'sales'] as $table) {
-                $preClassificationSchema[$table] = array_values(array_diff($schema[$table], ['product_type']));
+                $preClassificationSchema[$table] = array_values(array_diff($preMarkupSchema[$table], ['product_type']));
             }
             $preSpecificationSchema = $preClassificationSchema;
             foreach (self::SPECIFICATION_COLUMNS as $table => $columns) {
@@ -84,7 +88,7 @@ class ShopBackup
             $legacySchema = $previousSchema;
             $legacySchema['products'] = array_values(array_diff($previousSchema['products'], ['purchase_cost']));
             $backupSchema = $data['schema'] ?? null;
-            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ! in_array($backupSchema, [$schema, $singleItemSchema, $preClassificationSchema, $preSpecificationSchema, $previousSchema, $legacySchema], true)) throw new \RuntimeException();
+            if (($data['format'] ?? null) !== 'cmt-shop-v1' || ! in_array($backupSchema, [$schema, $percentageSchema, $preMarkupSchema, $singleItemSchema, $preClassificationSchema, $preSpecificationSchema, $previousSchema, $legacySchema], true)) throw new \RuntimeException();
             if (array_keys($data['tables'] ?? []) !== array_keys($backupSchema)) throw new \RuntimeException();
             foreach ($data['tables'] as $table => $rows) {
                 if (! is_array($rows)) throw new \RuntimeException();
@@ -93,9 +97,10 @@ class ShopBackup
                     if ($keys !== $data['schema'][$table]) throw new \RuntimeException();
                 }
             }
+            $data['convert_legacy_markups'] = $backupSchema === $percentageSchema;
             if ($backupSchema !== $schema) {
                 $data['schema'] = $schema;
-                $data['tables']['products'] = array_map(fn ($product) => $product + ['purchase_cost' => null], $data['tables']['products']);
+                $data['tables']['products'] = array_map(fn ($product) => $product + ['purchase_cost' => null, 'markup_percentage' => null, 'markup_amount' => null], $data['tables']['products']);
                 $data['tables'] += array_fill_keys(self::PURCHASE_ORDER_TABLES, []);
                 foreach (self::SPECIFICATION_COLUMNS as $table => $columns) {
                     $defaults = array_fill_keys($columns, null);
@@ -202,6 +207,9 @@ class ShopBackup
                     if (! DB::table('admin_audit_logs')->where('id', $row['id'])->exists()) DB::table('admin_audit_logs')->insert($row);
                 }
                 // Mark all existing authenticated sessions as stale, including file-backed sessions.
+                if ($data['convert_legacy_markups'] ?? false) {
+                    app(ProductPricing::class)->convertLegacyMarkups();
+                }
                 DB::table('shop_settings')->updateOrInsert(['key' => 'session_epoch'], ['value' => (string) Str::uuid(), 'created_at' => now(), 'updated_at' => now()]);
                 DB::table('users')->update(['remember_token' => null]);
                 if (config('session.driver') === 'database') DB::table(config('session.table', 'sessions'))->delete();

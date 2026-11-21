@@ -31,14 +31,14 @@
 
     function update(form, preview) {
         const admin = preview.dataset.admin === 'true';
-        const markupInput = form.elements.markup_percentage;
+        const markupInput = form.elements.markup_amount;
         const useSuggestion = form.elements.use_suggested_price;
         preview.hidden = false;
         markupInput.disabled = !admin;
 
         const cost = productCost(form);
         const markup = scaled(markupInput.value, 2);
-        const suggested = cost === null || markup === null ? null : (cost * (10000n + markup) + 5000n) / 10000n;
+        const suggested = cost === null || markup === null ? null : cost + markup;
         preview.querySelector('[data-pricing-cost]').textContent = money(cost);
         preview.querySelector('[data-pricing-suggestion]').textContent = money(suggested);
 
@@ -47,6 +47,14 @@
         const price = form.elements.price;
         price.disabled = useSuggestion.checked;
         price.readOnly = suggested !== null && !admin;
+
+        const sellingPrice = useSuggestion.checked ? suggested : scaled(price.value, 2);
+        const exceedsLimit = markup !== null && markup > 0n && sellingPrice !== null && markup * 2n >= sellingPrice;
+        const error = preview.querySelector('[data-markup-limit-error]');
+        error.textContent = exceedsLimit ? preview.dataset.markupLimitMessage : '';
+        const serverError = preview.querySelector('[id$="_markup_amount_error"]');
+        error.hidden = !exceedsLimit || serverError?.textContent.trim() === error.textContent;
+        markupInput.setCustomValidity(error.textContent);
     }
 
     for (const preview of document.querySelectorAll('[data-pricing-preview]')) {

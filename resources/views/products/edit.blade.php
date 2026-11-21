@@ -32,7 +32,7 @@
             <div class="form-group full"><label for="description">Description</label><textarea id="description" name="description">{{ old('description', $product->description) }}</textarea>@error('description')<p class="field-error" id="description_error" role="alert">{{ $message }}</p>@enderror</div>
             @include('products.specification-fields', ['specificationRows' => old('specifications_present') ? old('specifications', []) : ($product->specifications ?? [])])
             @include('products.material-fields', ['prefix' => 'edit_page', 'formContext' => 'edit', 'hasExistingRecipe' => $product->rawMaterials->isNotEmpty(), 'standaloneProduct' => $product->rawMaterials->isEmpty(), 'selectedMaterials' => old('materials', $product->rawMaterials->map(fn ($material) => ['raw_material_id' => $material->id, 'quantity' => $material->pivot->quantity_per_unit, 'print_width_ft' => $material->pivot->print_width_ft, 'print_height_ft' => $material->pivot->print_height_ft, 'allowance_cm' => $material->pivot->allowance_cm])->all())])
-            @include('products.pricing-preview', ['pricingPrefix' => 'edit_page', 'markupValue' => old('markup_percentage', $product->markup_percentage), 'useSuggestion' => old('use_suggested_price', false)])
+            @include('products.pricing-preview', ['pricingPrefix' => 'edit_page', 'markupValue' => old('markup_amount', $product->markup_amount), 'useSuggestion' => old('use_suggested_price', false)])
             <div class="form-group full">
                 <label for="image">Product Image</label>
                 <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" @if($errors->has('image')) aria-describedby="image_error" @endif @if($errors->has('image')) aria-invalid="true" @endif>
