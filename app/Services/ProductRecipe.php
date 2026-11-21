@@ -18,7 +18,7 @@ class ProductRecipe
             }
             $pivot = ['quantity_per_unit' => $row['quantity'] ?? null, 'print_width_ft' => null, 'print_height_ft' => null, 'allowance_cm' => 0];
             if (($row['mode'] ?? 'fixed') === 'size') {
-                if (! $material?->roll_width_ft || $material->unit !== 'meter') {
+                if (! $material?->roll_width_ft || strtolower(trim($material->unit)) !== 'meter') {
                     throw ValidationException::withMessages(["materials.$index.raw_material_id" => 'Size calculation requires a roll material measured in meters.']);
                 }
                 $width = (float) ($row['print_width_ft'] ?? 0);

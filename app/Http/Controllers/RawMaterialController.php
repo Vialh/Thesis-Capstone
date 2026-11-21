@@ -143,7 +143,8 @@ class RawMaterialController extends Controller
             $this->validateRoll(array_replace($material->only(['unit', 'roll_width_ft']), $data));
             $material->fill($data);
             $this->validateThresholds($material);
-            if ($material->isDirty(['unit', 'roll_width_ft']) && $material->products()->exists()) {
+            $changesExistingWidth = $material->isDirty('roll_width_ft') && $material->getOriginal('roll_width_ft') !== null;
+            if (($material->isDirty('unit') || $changesExistingWidth) && $material->products()->exists()) {
                 throw ValidationException::withMessages(['roll_width_ft' => 'This material is linked to products. Keep its stock unit and roll width unchanged; add a separate material for a different roll width.']);
             }
             if ($material->isDirty('unit') && $material->hasStockOrMovements()) {
@@ -221,7 +222,7 @@ class RawMaterialController extends Controller
 
     private function validateRoll(array $data): void
     {
-        if (! empty($data['roll_width_ft']) && $data['unit'] !== 'meter') {
+        if (! empty($data['roll_width_ft']) && strtolower(trim($data['unit'])) !== 'meter') {
             throw ValidationException::withMessages(['unit' => 'Use meter as the stock unit for rolls. Opening stock and minimum stock are lengths in meters.']);
         }
     }

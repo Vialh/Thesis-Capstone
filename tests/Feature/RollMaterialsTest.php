@@ -77,6 +77,29 @@ class RollMaterialsTest extends TestCase
         $this->assertSame('6.000', $roll->fresh()->roll_width_ft);
     }
 
+    public function test_stocked_tarpaulin_with_legacy_meter_unit_can_save_its_first_width(): void
+    {
+        $roll = RawMaterial::create([
+            'name' => '10 oz tarpaulin', 'category' => 'Banners & Flexible Signage',
+            'unit' => 'Meter', 'quantity' => 260, 'unit_cost' => 2.50,
+        ]);
+        $product = Product::create(['name' => 'Existing print', 'price' => 100]);
+        $product->rawMaterials()->attach($roll, ['quantity_per_unit' => 1.5]);
+
+        $this->get(route('raw-materials.edit', $roll))->assertOk()
+            ->assertSee('value="roll" selected', false)->assertSee('Roll Width (feet)');
+
+        $this->put(route('raw-materials.update', $roll), [
+            'name' => $roll->name, 'category' => $roll->category, 'unit' => 'Meter',
+            'minimum_stock' => 0, 'unit_cost' => 2.50, 'roll_width_ft' => 6,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('6.000', $roll->fresh()->roll_width_ft);
+        $this->assertSame('260.000', $roll->fresh()->quantity);
+        $this->assertSame(1.5, (float) $product->rawMaterials()->firstOrFail()->pivot->quantity_per_unit);
+        $this->post('/products', $this->data($roll->fresh(), 3, 4))->assertSessionHasNoErrors();
+    }
+
     public function test_edit_recalculates_and_preserves_dimensions(): void
     {
         $roll = $this->roll();

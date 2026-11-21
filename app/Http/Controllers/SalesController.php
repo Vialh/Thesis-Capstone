@@ -209,7 +209,7 @@ class SalesController extends Controller
 
     private function tarpaulinRolls(): \Illuminate\Database\Eloquent\Builder
     {
-        return RawMaterial::whereNull('archived_at')->where('unit', 'meter')->where('roll_width_ft', '>=', 2)
+        return RawMaterial::whereNull('archived_at')->whereRaw('LOWER(TRIM(unit)) = ?', ['meter'])->where('roll_width_ft', '>=', 2)
             ->where(fn ($query) => $query->where('category', 'Banners & Flexible Signage')->orWhere('name', 'like', '%tarpaulin%'));
     }
 

@@ -8,12 +8,37 @@
         @if($material->exists) @method('PUT') @endif
 
         <div class="form-grid">
-            <div class="form-group full"><label for="material_type">Material Type</label><select id="material_type" @disabled($unitLocked)><option value="paper">Paper (count by sheet)</option><option value="roll">Tarpaulin / roll material (measure by length)</option><option value="ink">Ink (liters)</option><option value="toner">Toner (grams)</option><option value="other">Other material</option></select></div>
+            @php
+                $stockUnit = $unitLocked ? $material->unit : old('unit', $material->unit);
+                $normalizedUnit = strtolower(trim($stockUnit ?? ''));
+                $selectedCategory = old('category', $material->category);
+                $rollWidth = old('roll_width_ft', $material->roll_width_ft);
+                $isTarpaulin = $normalizedUnit === 'meter' && (
+                    stripos(old('name', $material->name) ?? '', 'tarpaulin') !== false
+                    || strcasecmp($selectedCategory ?? '', 'Banners & Flexible Signage') === 0
+                );
+                $materialType = match (true) {
+                    $rollWidth > 0 || $isTarpaulin => 'roll',
+                    $normalizedUnit === 'liter' => 'ink',
+                    $normalizedUnit === 'gram' => 'toner',
+                    in_array($normalizedUnit, ['', 'sheet'], true) => 'paper',
+                    default => 'other',
+                };
+            @endphp
+            <div class="form-group full">
+                <label for="material_type">Material Type</label>
+                <select id="material_type" @disabled($unitLocked)>
+                    <option value="paper" @selected($materialType === 'paper')>Paper (count by sheet)</option>
+                    <option value="roll" @selected($materialType === 'roll')>Tarpaulin / roll material (measure by length)</option>
+                    <option value="ink" @selected($materialType === 'ink')>Ink (liters)</option>
+                    <option value="toner" @selected($materialType === 'toner')>Toner (grams)</option>
+                    <option value="other" @selected($materialType === 'other')>Other material</option>
+                </select>
+            </div>
             <div><label for="name">Material Name</label><input id="name" name="name" maxlength="255" value="{{ old('name', $material->name) }}" required></div>
             <div>
                 <label for="category">Category</label>
                 @php
-                    $selectedCategory = old('category', $material->category);
                     $categoryOptions = $categories->merge(['Paper', 'Inks', 'Banners & Flexible Signage', 'Self-Adhesive Films & Stickers', 'Laminating Films', $selectedCategory])->filter()->unique()->sort();
                 @endphp
                 <select id="category" name="category">
@@ -23,8 +48,8 @@
                     @endforeach
                 </select>
             </div>
-            <div id="material_unit_field"><label for="unit">Count this material in</label><input id="unit" name="unit" maxlength="30" placeholder="e.g. sheet, liter, meter" value="{{ $unitLocked ? $material->unit : old('unit', $material->unit) }}" @readonly($unitLocked) required></div>
-            <div id="material_roll_field"><label for="roll_width_ft">How wide is the roll? (feet)</label><input id="roll_width_ft" name="roll_width_ft" type="number" min="0.001" max="999.999" step="0.001" placeholder="e.g. 6 for a 6 ft-wide roll" value="{{ old('roll_width_ft', $material->roll_width_ft) }}"></div>
+            <div id="material_unit_field"><label for="unit">Count this material in</label><input id="unit" name="unit" maxlength="30" placeholder="e.g. sheet, liter, meter" value="{{ $stockUnit }}" @readonly($unitLocked) required></div>
+            <div id="material_roll_field" @if($materialType !== 'roll') hidden @endif><label for="roll_width_ft">Roll Width (feet)</label><input id="roll_width_ft" name="roll_width_ft" type="number" min="0.001" max="999.999" step="0.001" placeholder="e.g. 6 for a 6 ft-wide roll" value="{{ $rollWidth }}"></div>
             @unless($material->exists)<div><label for="quantity" id="quantity_label">How much do you have?</label><input id="quantity" type="number" name="quantity" min="0" max="999999999.999" step="0.001" value="{{ old('quantity', 0) }}" required></div>@endunless
             <div>
                 <label for="minimum_stock" id="minimum_label">Floor</label>
@@ -55,13 +80,6 @@
     const rollWidth = document.getElementById('roll_width_ft');
     const stockUnit = document.getElementById('unit');
     const originalUnit = stockUnit.value;
-    const existingTarpaulin = stockUnit.value === 'meter' && (
-        /tarpaulin/i.test(document.getElementById('name').value) ||
-        document.getElementById('category').value === 'Banners & Flexible Signage'
-    );
-    materialType.value = Number(rollWidth.value) > 0 || existingTarpaulin
-        ? 'roll'
-        : (stockUnit.value === 'liter' ? 'ink' : (stockUnit.value === 'gram' ? 'toner' : (stockUnit.value === 'sheet' || !stockUnit.value ? 'paper' : 'other')));
     function showMaterialFields() {
         const type = materialType.value;
         document.getElementById('material_unit_field').hidden = type !== 'other';
